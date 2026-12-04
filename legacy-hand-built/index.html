@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Making Software</title>
+<meta name="description" content="A reference manual for people who design and build software. Written and illustrated by Dan Hollick." />
+<link rel="stylesheet" href="assets/fonts/ebgaramond.css" />
+<link rel="stylesheet" href="assets/fonts/fonts.css" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ============================ header ============================ -->
+  <header>
+    <div class="site-header">
+      <div class="wordmark">
+        <svg viewBox="0 0 530 46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Making Software">
+          <defs>
+            <filter id="pixelate" x="0" y="0">
+              <feFlood x="1" y="1" width="9" height="9">
+                <animate attributeName="height" from="0" to="9" dur="0.6s" fill="freeze" />
+                <animate attributeName="width" from="0" to="9" dur="0.6s" fill="freeze" />
+              </feFlood>
+              <feComposite width="9" height="9" />
+              <feTile result="a" />
+              <feComposite in="SourceGraphic" in2="a" operator="in" />
+            </filter>
+            <clipPath id="wclip"><rect x="0" y="0" width="530" height="46" /></clipPath>
+          </defs>
+          <text x="0" y="43" fill="var(--cobalt-600)" filter="url(#pixelate)" clip-path="url(#wclip)"
+                font-family="'Departure Mono', monospace" font-size="60" letter-spacing="-0.055em"
+                style="text-transform:uppercase">Making Software</text>
+        </svg>
+      </div>
+      <div class="header-note">
+        <p>A reference manual for people who design and build software.</p>
+        <p><strong>Written and illustrated by Dan Hollick.</strong></p>
+      </div>
+    </div>
+    <div class="dotrule" style="margin-top: 34px;"></div>
+  </header>
+
+  <!-- ============================ intro spread ============================ -->
+  <section class="grid3" aria-label="Introduction">
+    <div class="s1 prose">
+      <p class="lead">Have you ever wondered how a touch screen knows you are touching it? Well, it has these layers of transparent metal electrodes embedded in the display. When your finger gets close to the screen it causes a disturbance in the magnetic field that the electrodes sense.</p>
+    </div>
+
+    <figure class="fig s2">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_001</span>
+        <span class="fig__side">[ 3.5" FLOPPY DISK ]</span>
+        <span class="fig__year">&copy; 1986</span>
+        <svg viewBox="0 0 900 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exploded diagram of a 3.5 inch floppy disk">
+          <line class="dash" x1="300" y1="24" x2="300" y2="730" />
+          <line class="dash" x1="600" y1="24" x2="600" y2="730" />
+
+          <!-- top shell -->
+          <path class="fill-1" d="M300 46 H520 L600 126 V300 H300 Z" />
+          <path class="wire-thin" d="M520 46 L520 126 L600 126" />
+          <!-- shutter -->
+          <rect class="fill-2" x="342" y="46" width="176" height="118" />
+          <rect class="fill-paper" x="356" y="58" width="46" height="46" />
+          <rect class="wire-thin" x="342" y="150" width="176" height="6" />
+          <!-- hd notch -->
+          <rect class="fill-paper" x="528" y="34" width="40" height="13" />
+          <!-- write protect tab -->
+          <rect class="fill-3" x="302" y="62" width="16" height="46" />
+          <!-- dust liner -->
+          <rect class="fill-0" x="322" y="196" width="176" height="62" rx="4" />
+          <path class="dash" d="M336 210 H484" />
+          <path class="dash" d="M336 244 H484" />
+          <!-- shutter spring -->
+          <path class="wire-thin" d="M400 176 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9 l8 -9 l8 9" />
+          <!-- magnetic disk -->
+          <circle class="fill-0" cx="450" cy="446" r="100" />
+          <circle class="fill-2" cx="450" cy="446" r="28" />
+          <circle class="fill-paper" cx="450" cy="446" r="9" />
+          <circle class="wire-thin" cx="450" cy="446" r="52" stroke-dasharray="2 4" />
+          <path class="wire-thin" d="M418 392 a44 44 0 0 1 20 -10" />
+          <!-- write protect notch on shell edge -->
+          <rect class="fill-paper" x="588" y="330" width="14" height="34" />
+          <!-- bottom shell -->
+          <path class="fill-1" d="M300 566 H600 V660 L520 740 H300 Z" />
+          <path class="wire-thin" d="M600 660 L520 660 L520 740" />
+          <rect class="fill-0" x="330" y="596" width="120" height="80" />
+          <circle class="fill-2" cx="392" cy="636" r="16" />
+
+          <!-- left callouts -->
+          <g class="lead-line">
+            <line x1="196" y1="96" x2="298" y2="96" />
+            <line x1="196" y1="226" x2="320" y2="226" />
+            <line x1="196" y1="446" x2="348" y2="446" />
+            <line x1="196" y1="650" x2="298" y2="650" />
+          </g>
+          <g class="lbl" text-anchor="end">
+            <text x="190" y="99">Top shell</text>
+            <text x="190" y="229">Dust liner</text>
+            <text x="190" y="449">Magnetic disk</text>
+            <text x="190" y="653">Bottom shell</text>
+          </g>
+
+          <!-- right callouts -->
+          <g class="lead-line">
+            <line x1="574" y1="40" x2="706" y2="40" />
+            <line x1="522" y1="104" x2="706" y2="104" />
+            <line x1="474" y1="446" x2="706" y2="446" />
+            <line x1="606" y1="348" x2="706" y2="348" />
+            <line x1="452" y1="176" x2="706" y2="176" />
+          </g>
+          <g class="lbl">
+            <text x="712" y="43">HD notch</text>
+            <text x="712" y="107">Shutter</text>
+            <text x="712" y="179">Shutter spring</text>
+            <text x="712" y="351">Write protect notch</text>
+            <text x="712" y="449">Hub</text>
+          </g>
+          <text class="lbl lbl--sm" x="712" y="576">Lifter</text>
+          <g class="lead-line"><line x1="596" y1="600" x2="706" y2="572" /></g>
+          <text class="lbl lbl--sm" x="190" y="80" text-anchor="end">Write protect tab</text>
+          <g class="lead-line"><line x1="196" y1="76" x2="300" y2="80" /></g>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <section class="grid3" aria-label="Touch screens and blurs">
+    <figure class="fig s1">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_002</span>
+        <svg viewBox="0 0 720 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Layers of a touch screen with a grid of electrodes">
+          <!-- finger -->
+          <ellipse class="fill-2" cx="360" cy="72" rx="46" ry="34" />
+          <ellipse class="fill-paper" cx="360" cy="72" rx="20" ry="13" />
+          <path class="dash" d="M360 110 v28" />
+          <path class="dash" d="M300 108 q60 34 120 0" />
+
+          <!-- plates, back to front -->
+          <g>
+            <polygon class="fill-0" points="120,368 400,288 600,358 320,438" />
+            <g class="wire-thin">
+              <line x1="190" y1="350.5" x2="470" y2="270.5" />
+              <line x1="260" y1="333" x2="540" y2="253" />
+              <line x1="330" y1="315.5" x2="610" y2="235.5" />
+              <line x1="190" y1="385.5" x2="260" y2="325.5" />
+              <line x1="330" y1="420.5" x2="400" y2="360.5" />
+            </g>
+          </g>
+          <g>
+            <polygon class="fill-1" points="120,292 400,212 600,282 320,362" />
+            <g class="wire-thin">
+              <line x1="190" y1="274.5" x2="470" y2="194.5" />
+              <line x1="260" y1="257" x2="540" y2="177" />
+              <line x1="330" y1="239.5" x2="610" y2="159.5" />
+              <line x1="190" y1="309.5" x2="260" y2="249.5" />
+              <line x1="330" y1="344.5" x2="400" y2="284.5" />
+            </g>
+          </g>
+          <g>
+            <polygon class="fill-2" points="120,216 400,136 600,206 320,286" />
+            <g class="wire-thin">
+              <line x1="190" y1="198.5" x2="470" y2="118.5" />
+              <line x1="260" y1="181" x2="540" y2="101" />
+              <line x1="330" y1="163.5" x2="610" y2="83.5" />
+              <line x1="190" y1="233.5" x2="260" y2="173.5" />
+              <line x1="330" y1="268.5" x2="400" y2="208.5" />
+            </g>
+          </g>
+          <g>
+            <polygon class="fill-3" points="120,140 400,60 600,130 320,210" opacity="0.55" />
+            <g class="wire-thin">
+              <line x1="190" y1="122.5" x2="470" y2="42.5" />
+              <line x1="260" y1="105" x2="540" y2="25" />
+              <line x1="330" y1="87.5" x2="610" y2="7.5" />
+              <line x1="190" y1="157.5" x2="260" y2="97.5" />
+              <line x1="330" y1="192.5" x2="400" y2="132.5" />
+            </g>
+          </g>
+          <!-- disturbed cells -->
+          <polygon class="fill-3" points="330,110 400,90 440,110 370,130" opacity="0.9" />
+          <polygon class="fill-3" points="370,130 440,110 480,130 410,150" opacity="0.55" />
+          <!-- stack edges -->
+          <g class="wire-thin">
+            <line x1="120" y1="140" x2="120" y2="368" />
+            <line x1="600" y1="130" x2="600" y2="358" />
+          </g>
+        </svg>
+      </div>
+      <figcaption>Because the electrodes are laid out on a grid, they can report back the x and y co-ordinates of the disturbance to the operating system. Pretty neat.</figcaption>
+    </figure>
+
+    <div class="s1 prose">
+      <p>Or maybe you've wondered why we call it a Gaussian blur? When we blur an image, we look at all the neighbouring pixels and multiply them by a matrix of weights called a kernel.</p>
+      <p class="pull" style="margin-top:1.4em">The most common type of kernel has a gaussian distribution, meaning it gets stronger towards the middle and weaker at the edges. This produces a more realistic blur without being too computationally expensive.</p>
+    </div>
+  </section>
+
+  <section class="grid3" aria-label="Gaussian kernel and curves">
+    <figure class="fig s2">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_003</span>
+        <svg viewBox="0 0 720 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A gaussian surface over a grid of weighted cells">
+          <!-- floor cells -->
+          <g class="wire-thin">
+            <polygon points="140,368 400,294 590,362 330,436" />
+            <line x1="192" y1="353" x2="382" y2="421" />
+            <line x1="244" y1="338" x2="434" y2="406" />
+            <line x1="296" y1="323" x2="486" y2="391" />
+            <line x1="348" y1="308.5" x2="538" y2="376.5" />
+            <line x1="205" y1="350" x2="395" y2="276" />
+            <line x1="270" y1="331.5" x2="460" y2="257.5" />
+            <line x1="335" y1="313" x2="525" y2="239" />
+            <line x1="400" y1="294.5" x2="590" y2="220.5" />
+          </g>
+          <!-- gaussian wireframe: rhombus rings lifted by a bell curve -->
+          <g class="wire" opacity="0.9">
+            <polygon points="185,330 365,278 545,332 365,384" />
+            <polygon points="222,300 365,258 508,302 365,344" />
+            <polygon points="256,262 365,230 474,264 365,296" />
+            <polygon points="290,222 365,200 440,224 365,246" />
+            <polygon points="320,190 365,176 410,192 365,206" />
+            <line x1="185" y1="330" x2="222" y2="300" /><line x1="222" y1="300" x2="256" y2="262" />
+            <line x1="256" y1="262" x2="290" y2="222" /><line x1="290" y1="222" x2="320" y2="190" />
+            <line x1="545" y1="332" x2="508" y2="302" /><line x1="508" y1="302" x2="474" y2="264" />
+            <line x1="474" y1="264" x2="440" y2="224" /><line x1="440" y1="224" x2="410" y2="192" />
+            <line x1="365" y1="384" x2="365" y2="344" /><line x1="365" y1="344" x2="365" y2="296" />
+            <line x1="365" y1="296" x2="365" y2="246" /><line x1="365" y1="246" x2="365" y2="206" />
+            <line x1="365" y1="278" x2="365" y2="258" /><line x1="365" y1="258" x2="365" y2="230" />
+            <line x1="365" y1="230" x2="365" y2="200" /><line x1="365" y1="200" x2="365" y2="176" />
+          </g>
+          <!-- kernel matrix -->
+          <g transform="translate(596 240)">
+            <rect class="fill-paper" x="0" y="0" width="120" height="120" />
+            <g class="wire-thin">
+              <rect class="fill-0" x="0" y="0" width="40" height="40" /><rect class="fill-0" x="40" y="0" width="40" height="40" /><rect class="fill-0" x="80" y="0" width="40" height="40" />
+              <rect class="fill-0" x="0" y="40" width="40" height="40" /><rect class="fill-3" x="40" y="40" width="40" height="40" /><rect class="fill-0" x="80" y="40" width="40" height="40" />
+              <rect class="fill-0" x="0" y="80" width="40" height="40" /><rect class="fill-0" x="40" y="80" width="40" height="40" /><rect class="fill-0" x="80" y="80" width="40" height="40" />
+            </g>
+            <g class="lbl" text-anchor="middle">
+              <text x="20" y="26">1</text><text x="60" y="26">2</text><text x="100" y="26">1</text>
+              <text x="20" y="66">2</text><text x="60" y="66" fill="#fff">4</text><text x="100" y="66">2</text>
+              <text x="20" y="106">1</text><text x="60" y="106">2</text><text x="100" y="106">1</text>
+            </g>
+            <text class="lbl lbl--sm" x="0" y="-8">3 x 3 kernel</text>
+          </g>
+        </svg>
+      </div>
+    </figure>
+
+    <div class="s1 prose">
+      <p>Every shape you see on screen had to be described mathematically first. A letter in a font, a logo, an icon, all of it is stored as a handful of curves and points.</p>
+      <p style="margin-top:1.2em">Curves like this one are called Bézier curves, and they are defined by a start point, an end point and one or two control points that pull the line towards them.</p>
+    </div>
+  </section>
+
+  <section class="grid3" aria-label="Curves, rasterisation and the CRT">
+    <figure class="fig s1">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_004</span>
+        <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Bezier curve with control points">
+          <g class="wire-thin" opacity="0.5">
+            <line x1="60" y1="360" x2="680" y2="360" />
+            <line x1="60" y1="60" x2="60" y2="360" />
+          </g>
+          <path class="wire" d="M90 340 C 210 50, 500 50, 640 300" />
+          <path class="dash" d="M90 340 L210 90" />
+          <path class="dash" d="M640 300 L530 90" />
+          <rect class="fill-2" x="202" y="82" width="16" height="16" />
+          <rect class="fill-2" x="522" y="82" width="16" height="16" />
+          <circle class="fill-paper" cx="90" cy="340" r="6" />
+          <circle class="fill-paper" cx="640" cy="300" r="6" />
+          <!-- point + tangent at t = 0.08 -->
+          <circle class="fill-3" cx="126" cy="308" r="6" />
+          <path class="wire-thin" d="M96 330 L186 258" stroke-dasharray="2 3" />
+          <g class="lbl"><text x="150" y="282">t = 0.08</text></g>
+          <g class="lbl lbl--sm"><text x="176" y="60">Control</text><text x="500" y="60">Control</text></g>
+        </svg>
+      </div>
+    </figure>
+
+    <figure class="fig s1">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_005</span>
+        <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Letterforms rasterised onto a pixel grid">
+          <defs>
+            <filter id="pixelA" x="0" y="0">
+              <feFlood x="1" y="1" width="14" height="14">
+                <animate attributeName="height" from="0" to="14" dur="0.6s" fill="freeze" />
+                <animate attributeName="width" from="0" to="14" dur="0.6s" fill="freeze" />
+              </feFlood>
+              <feComposite width="14" height="14" />
+              <feTile result="a" />
+              <feComposite in="SourceGraphic" in2="a" operator="in" />
+            </filter>
+            <pattern id="pxgrid" width="14" height="14" patternUnits="userSpaceOnUse">
+              <path d="M14 0 H0 V14" fill="none" stroke="var(--cobalt-200)" stroke-width="0.5" />
+            </pattern>
+          </defs>
+          <rect x="60" y="40" width="600" height="330" fill="url(#pxgrid)" />
+          <text x="120" y="320" font-family="'EB Garamond', serif" font-size="270" fill="var(--cobalt-400)"
+                filter="url(#pixelA)">Aa</text>
+          <rect x="60" y="40" width="600" height="330" fill="url(#pxgrid)" />
+        </svg>
+      </div>
+    </figure>
+
+    <div class="s1 prose">
+      <p>But of course, our screens are made of pixels and struggle to display smooth curves. So we have to take these curves and figure out how to display them so that they represent the shapes as accurately as possible.</p>
+      <p class="pull" style="margin-top:1.6em">If you've ever wondered about any of these things or if they've sparked your curiosity, then this is for you.</p>
+    </div>
+  </section>
+
+  <div class="marquee-rule" aria-hidden="true">
+    <span>Making software</span><span>·</span><span>Making software</span><span>·</span><span>Making software</span><span>·</span><span>Making software</span>
+  </div>
+
+  <!-- ============================ early access ============================ -->
+  <section class="grid3" aria-label="Early access">
+    <figure class="fig s2">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_006</span>
+        <span class="fig__side">[ Cathode ray tube display ]</span>
+        <span class="fig__year">&copy; 1980</span>
+        <svg viewBox="0 0 760 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross section of a cathode ray tube">
+          <!-- tube outline -->
+          <path class="fill-0" d="M110 214 H196 L292 96 H596 Q666 96 686 132 V388 Q666 424 596 424 H292 L196 306 H110 Z" />
+          <!-- thick lead glass front -->
+          <path class="fill-2" d="M636 96 H596 Q666 96 686 132 V388 Q666 424 596 424 H636 Q700 400 700 260 Q700 120 636 96 Z" />
+          <!-- phosphor coating -->
+          <path class="wire-thin" d="M662 116 V404" stroke-width="3" opacity="0.7" />
+          <!-- electron gun -->
+          <rect class="fill-2" x="126" y="242" width="46" height="36" />
+          <rect class="fill-paper" x="172" y="250" width="16" height="20" />
+          <path class="wire-thin" d="M126 214 l0 28 l18 0 l0 -28" />
+          <!-- anodes -->
+          <rect class="fill-3" x="206" y="244" width="10" height="32" opacity="0.8" />
+          <rect class="fill-3" x="226" y="244" width="10" height="32" opacity="0.6" />
+          <!-- deflection coils -->
+          <path class="fill-2" d="M252 214 L292 176 L292 214 Z" opacity="0.85" />
+          <path class="fill-2" d="M252 306 L292 344 L292 306 Z" opacity="0.85" />
+          <!-- electron beam -->
+          <path class="dash" d="M188 260 H648" stroke="var(--cobalt-500)" />
+          <path class="dash" d="M330 260 L652 150" />
+          <path class="dash" d="M330 260 L652 372" />
+          <!-- light rays -->
+          <g class="dash" stroke="var(--cobalt-300)">
+            <line x1="712" y1="200" x2="756" y2="186" />
+            <line x1="712" y1="260" x2="756" y2="260" />
+            <line x1="712" y1="320" x2="756" y2="334" />
+          </g>
+          <!-- callouts -->
+          <g class="lead-line">
+            <line x1="150" y1="242" x2="150" y2="150" /><line x1="86" y1="146" x2="272" y2="146" />
+            <line x1="230" y1="180" x2="230" y2="120" /><line x1="96" y1="116" x2="360" y2="116" />
+            <line x1="300" y1="336" x2="300" y2="452" /><line x1="120" y1="456" x2="470" y2="456" />
+            <line x1="330" y1="230" x2="470" y2="248" />
+            <line x1="690" y1="260" x2="600" y2="330" />
+          </g>
+          <g class="lbl">
+            <text x="86" y="140">Electron gun</text>
+            <text x="96" y="110">Anodes</text>
+            <text x="120" y="470">Deflecting magnets</text>
+            <text x="476" y="252">Electron beam</text>
+            <text x="476" y="336" text-anchor="end">Phosphorescent coating</text>
+          </g>
+          <text class="lbl lbl--sm" x="206" y="316">Vacuum tube</text>
+          <text class="lbl lbl--sm" x="700" y="440" text-anchor="end">Thick lead glass</text>
+          <text class="lbl lbl--sm" x="756" y="252" text-anchor="end">Light</text>
+        </svg>
+      </div>
+    </figure>
+
+    <div class="s1 cta-block">
+      <h2>Early Access</h2>
+      <p style="margin:0">You can now buy the book in early access. Just remember that it isn't finished yet - I'll be chipping away at it and releasing new chapters when they are ready.</p>
+      <a class="btn" href="https://www.makingsoftware.com/early-access">Get early access ($99)</a>
+      <p class="mailing">Want some free chapters? <a href="#" data-mailing>Join the mailing list</a>
+        <span class="mailing__note" data-mailing-note hidden>Mail signup is disabled in this local recreation.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================ table of contents ============================ -->
+  <section class="toc" id="chapters" aria-label="Table of contents">
+    <div class="toc__head">
+      <h2 class="toc__title"><a href="#chapters">Table of Contents.</a></h2>
+      <span class="toc__ver">V1.0</span>
+      <span class="toc__spacer"></span>
+      <button class="toggle" type="button" id="tocToggle" aria-label="Switch between progress and word counts">
+        <span class="on" data-mode="words">Words</span>
+        <span class="sep">/</span>
+        <span class="off" data-mode="progress">Progress</span>
+      </button>
+    </div>
+
+    <div class="toc__cols">
+      <div class="toc-group">
+        <div class="toc-group__head"><span class="toc-group__num">1.</span> Pixels and Color</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/how-does-a-screen-work">How does a screen work?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.6K words" data-progress="76%">3.6K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/what-is-a-color-space">What is a color space?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="6.2K words" data-progress="100%">6.2K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/blending-modes">Blending modes.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="1.9K words" data-progress="100%">1.9K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/digital-images">Digital images.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.5K words" data-progress="100%">3.5K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/touch-screens">Touch screens.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="1.4K words" data-progress="100%">1.4K words</span></div>
+
+        <div class="toc-group__head" style="margin-top:38px"><span class="toc-group__num">2.</span> Fonts and Vectors</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/drawing-curves">Drawing curves.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="2.0K words" data-progress="100%">2.0K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/how-to-make-a-font">How to make a font.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="6.1K words" data-progress="100%">6.1K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/rasterisation-and-anti-aliasing">Rasterisation and anti-aliasing.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="1.8K words" data-progress="100%">1.8K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/scalable-vector-graphics">Scalable Vector Graphics.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="4.4K words" data-progress="100%">4.4K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/boolean-operations">Boolean operations.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.2K words" data-progress="100%">3.2K words</span></div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group__head"><span class="toc-group__num">3.</span> 3D and Graphics</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/how-does-a-gpu-work">How does a GPU work?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.6K words" data-progress="100%">3.6K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/shaders">Shaders.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="4.6K words" data-progress="100%">4.6K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/rays-and-sdfs">Rays and SDFs.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="2.0K words" data-progress="100%">2.0K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/blurs-noise-and-other-effects">Blurs, noise and other effects.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="2.8K words" data-progress="100%">2.8K words</span></div>
+
+        <div class="toc-group__head" style="margin-top:38px"><span class="toc-group__num">4.</span> AI and ML</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/neural-nets-and-transformers">Neural nets and transformers.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/gradient-descent-and-backpropagation">Gradient descent and backpropagation.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/embeddings-and-attention">Embeddings and attention.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/generating-images">Generating images.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+
+        <div class="toc-group__head" style="margin-top:38px"><span class="toc-group__num">5.</span> Data and Compression</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/bits-bytes-and-binary">Bits, bytes and binary.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.1K words" data-progress="100%">3.1K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/entropy-and-compression">Entropy and compression.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="5.1K words" data-progress="100%">5.1K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/image-compression">Image compression.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="5.4K words" data-progress="100%">5.4K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/cryptography">Cryptography.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.4K words" data-progress="100%">3.4K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/how-is-data-stored">How is data stored?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="4.9K words" data-progress="100%">4.9K words</span></div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group__head"><span class="toc-group__num">6.</span> Networking and the Web</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/sending-and-receiving-data">Sending and receiving data.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.0K words" data-progress="100%">3.0K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/how-the-internet-works">How the internet works.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.7K words" data-progress="100%">3.7K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/what-is-a-browser">What is a browser?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+
+        <div class="toc-group__head" style="margin-top:38px"><span class="toc-group__num">7.</span> Code and Compilation</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/what-is-code">What is code?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/compilers-and-interpreters">Compilers and interpreters.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="Soon" data-progress="Soon">Soon</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/what-makes-code-fast">What makes code fast?</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.2K words" data-progress="100%">3.2K words</span></div>
+
+        <div class="toc-group__head" style="margin-top:38px"><span class="toc-group__num">8.</span> Misc</div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/qr-and-barcodes">QR and barcodes.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="2.1K words" data-progress="100%">2.1K words</span></div>
+        <div class="toc-row"><a href="https://www.makingsoftware.com/chapters/quantum-computing">Quantum computing.</a><span class="toc-row__leader"></span><span class="toc-row__val" data-words="3.9K words" data-progress="100%">3.9K words</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ progress ============================ -->
+  <section class="progress-block" aria-label="Current progress">
+    <div class="progress-block__head">
+      <h3>Current progress:</h3>
+      <div class="bar" role="img" aria-label="77 percent of the book is written"><span class="bar__fill"></span></div>
+    </div>
+    <div class="stat"><span class="stat__k">Finished chapters:</span><span class="stat__leader"></span><span class="stat__v">24 / 31</span></div>
+    <div class="stat"><span class="stat__k">Current word count:</span><span class="stat__leader"></span><span class="stat__v">84.7K</span></div>
+    <div class="stat"><span class="stat__k">Words/chapter:</span><span class="stat__leader"></span><span class="stat__v">3.5K</span></div>
+    <div class="stat"><span class="stat__k">Est word count:</span><span class="stat__leader"></span><span class="stat__val stat__v">109.4K</span></div>
+    <div class="stat"><span class="stat__k">Images/chapter:</span><span class="stat__leader"></span><span class="stat__v">39</span></div>
+    <div class="stat"><span class="stat__k">Current image count:</span><span class="stat__leader"></span><span class="stat__v">928</span></div>
+  </section>
+
+  <!-- ============================ hard disk ============================ -->
+  <figure class="fig" style="margin:0">
+    <div class="fig__art fig__art--grid">
+      <span class="fig__tag">Fig_007</span>
+      <span class="fig__side">[ 3.5" Hard disk drive ]</span>
+      <span class="fig__year">&copy; 2003</span>
+      <svg viewBox="0 0 1200 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exploded diagram of a hard disk drive">
+        <!-- cover ghost -->
+        <rect class="dash" x="180" y="46" width="700" height="360" rx="10" />
+        <!-- chassis -->
+        <rect class="fill-0" x="110" y="140" width="700" height="330" rx="12" />
+        <!-- platter -->
+        <circle class="fill-1" cx="410" cy="310" r="152" />
+        <circle class="wire-thin" cx="410" cy="310" r="126" stroke-dasharray="2 5" />
+        <!-- spindle -->
+        <circle class="fill-2" cx="410" cy="310" r="54" />
+        <circle class="fill-paper" cx="410" cy="310" r="14" />
+        <g class="wire-thin">
+          <circle cx="410" cy="272" r="4" /><circle cx="443" cy="292" r="4" /><circle cx="443" cy="328" r="4" />
+          <circle cx="410" cy="348" r="4" /><circle cx="377" cy="328" r="4" /><circle cx="377" cy="292" r="4" />
+        </g>
+        <!-- actuator pivot -->
+        <circle class="fill-2" cx="880" cy="330" r="30" />
+        <circle class="fill-paper" cx="880" cy="330" r="9" />
+        <!-- actuator arm -->
+        <path class="fill-2" d="M880 300 L640 236 L612 268 L862 350 Z" />
+        <!-- read write head -->
+        <path class="fill-3" d="M612 268 L566 246 L556 266 L604 288 Z" />
+        <!-- flex cable -->
+        <path class="dash" d="M910 316 q80 -60 120 -140" />
+        <!-- callouts -->
+        <g class="lead-line">
+          <line x1="880" y1="280" x2="880" y2="150" /><line x1="742" y1="146" x2="1000" y2="146" />
+          <line x1="906" y1="330" x2="1010" y2="330" />
+          <line x1="770" y1="240" x2="1010" y2="240" />
+          <line x1="566" y1="246" x2="500" y2="120" /><line x1="300" y1="116" x2="504" y2="116" />
+          <line x1="410" y1="158" x2="410" y2="96" />
+          <line x1="344" y1="248" x2="150" y2="296" />
+        </g>
+        <g class="lbl">
+          <text x="742" y="140">Actuator</text>
+          <text x="1016" y="243">Actuator arm</text>
+          <text x="1016" y="333">Actuator axis</text>
+          <text x="300" y="110" text-anchor="start">Read/write head</text>
+          <text class="lbl--sm" x="410" y="90" text-anchor="middle">Spindle</text>
+        </g>
+        <text class="lbl" x="144" y="300" text-anchor="end">Platters</text>
+      </svg>
+    </div>
+  </figure>
+
+  <!-- ============================ questions ============================ -->
+  <section aria-label="Common questions">
+    <h2 class="faq__title">Common Questions.</h2>
+    <div class="faq">
+      <div class="faq__list" role="tablist" aria-label="Questions">
+        <button class="faq__item" role="tab" aria-selected="false" data-q="Is any of this written by AI?">
+          <span class="q">Is any of this written by AI?</span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="false" data-q="How do you make the illustrations?">
+          <span class="q">How do you make the illustrations?</span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="false" data-q="When will it launch?">
+          <span class="q">When will it launch?</span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="true" data-q="Is this a physical book?">
+          <span class="q">Is this a physical book?</span>
+          <span class="faq__nav">
+            <span class="faq__arrow" role="button" tabindex="0" data-dir="-1" aria-label="Previous question">&#8593;</span>
+            <span class="faq__arrow" role="button" tabindex="0" data-dir="1" aria-label="Next question">&#8595;</span>
+          </span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="false" data-q="What font is that?">
+          <span class="q">What font is that?</span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="false" data-q="Can you write about x?">
+          <span class="q">Can you write about x?</span>
+        </button>
+        <button class="faq__item" role="tab" aria-selected="false" data-q="Will you offer discounts or PPP?">
+          <span class="q">Will you offer discounts or PPP?</span>
+        </button>
+      </div>
+
+      <div class="faq__panel">
+        <div class="faq__row">
+          <span class="faq__key">In:</span>
+          <span class="faq__q-text" data-faq-title>Is this a physical book?</span>
+        </div>
+        <div class="faq__row">
+          <span class="faq__key">Out:</span>
+          <div class="faq__answer" data-faq-answer>
+            <p>No, it's a digital book <em>for now</em>.</p>
+            <p>Once it's fully ready, I'm going to do a print run but there's a ton of work involved in making a physical book and I want to do it properly.</p>
+            <p>I want it to be like a <em>really fucking nice</em> coffee table style book. People who buy the advanced digital edition will get first dibs on pre-ordering any print editions, so if that's something you're interested in, make sure you get that one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ second cta ============================ -->
+  <section class="grid3" aria-label="Early access again">
+    <div class="s1 cta-block">
+      <h2>Early Access</h2>
+      <p style="margin:0">You can now buy the book in early access. Just remember that it isn't finished yet - I'll be chipping away at it and releasing new chapters when they are ready.</p>
+      <a class="btn" href="https://www.makingsoftware.com/early-access">Get early access ($99)</a>
+      <p class="mailing">Want some free chapters? <a href="#" data-mailing>Join the mailing list</a>
+        <span class="mailing__note" data-mailing-note hidden>Mail signup is disabled in this local recreation.</span>
+      </p>
+    </div>
+
+    <figure class="fig s2">
+      <div class="fig__art fig__art--grid">
+        <span class="fig__tag">Fig_008</span>
+        <span class="fig__side">[ Mechanical keyswitch ]</span>
+        <span class="fig__year">&copy; 1989</span>
+        <svg viewBox="0 0 900 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cutaway of a mechanical keyboard switch">
+          <!-- pressure arrow -->
+          <path class="wire" d="M240 40 V96 M232 86 L240 98 L248 86" />
+          <text class="lbl" x="256" y="46">Pressure</text>
+
+          <!-- keycap -->
+          <path class="fill-2" d="M320 60 H540 L584 112 H276 Z" />
+          <!-- stem -->
+          <path class="fill-3" d="M410 112 H450 V136 H470 V156 H450 V196 H410 V156 H390 V136 H410 Z" />
+
+          <!-- housing -->
+          <path class="fill-1" d="M330 130 H370 V112 M530 112 V130 H570 V330 H330 Z" />
+          <!-- spring -->
+          <path class="wire" d="M394 200 l56 0 l-56 12 l56 12 l-56 12 l56 12 l-56 12 l56 12 l-56 12" />
+          <!-- shaft -->
+          <path class="wire-thin" d="M430 292 V330" />
+          <!-- contacts -->
+          <path class="fill-2" d="M394 340 H426 L426 366 H394 Z" />
+          <path class="fill-2" d="M434 340 H466 L466 366 H434 Z" />
+          <path class="dash" d="M426 352 h8" />
+          <!-- rubber boot -->
+          <path class="fill-0" d="M400 366 q30 34 70 0 z" />
+
+          <!-- chassis -->
+          <path class="fill-0" d="M280 380 H620 V420 H280 Z" />
+          <rect class="fill-1" x="300" y="330" width="30" height="50" />
+
+          <!-- callouts -->
+          <g class="lead-line">
+            <line x1="430" y1="86" x2="660" y2="70" />
+            <line x1="430" y1="146" x2="700" y2="146" />
+            <line x1="420" y1="240" x2="700" y2="222" />
+            <line x1="570" y1="300" x2="700" y2="300" />
+            <line x1="450" y1="356" x2="700" y2="356" />
+            <line x1="420" y1="400" x2="700" y2="410" />
+            <line x1="300" y1="356" x2="200" y2="356" />
+            <line x1="400" y1="382" x2="220" y2="300" />
+          </g>
+          <g class="lbl">
+            <text x="666" y="72">Key cap</text>
+            <text x="706" y="149">Shaft</text>
+            <text x="706" y="225">Spring</text>
+            <text x="706" y="303">Switch housing</text>
+            <text x="706" y="359">Metal contact</text>
+            <text x="706" y="413">Chassis</text>
+          </g>
+          <text class="lbl" x="194" y="359" text-anchor="end">Stem</text>
+          <text class="lbl" x="214" y="296" text-anchor="end">Rubber boot</text>
+        </svg>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ============================ footer ============================ -->
+  <footer class="page-foot">
+    <span class="stars">* * *</span>
+    <div>
+      <div class="bar-line">| Making Software |</div>
+    </div>
+    <div class="sub">
+      <div>A reference manual for people who design and build software.</div>
+      <div>Written and illustrated by Dan Hollick</div>
+    </div>
+    <div class="copy">| &copy; 1990 |</div>
+  </footer>
+</div>
+
+<div class="stipple"></div>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# test artifacts and packaging leftovers, not part of the site
+verify/
+__pycache__/
+*.pyc
+.wrangler/
+*.zip
+site/_vercel/
