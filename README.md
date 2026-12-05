@@ -148,3 +148,6 @@ text as captured from the public site.
 | /chapters/rays-and-sdfs | completed by Instinct (Dan's intro kept) |
 | /chapters/sending-and-receiving-data | completed by Instinct (Dan's intro kept) |
 | /chapters/how-the-internet-works | completed by Instinct (Dan's intro kept) |
+| /chapters/entropy-and-compression | completed by Instinct (Dan's intro kept) |
+| /chapters/cryptography | completed by Instinct (Dan's text kept up to the AES rounds) |
+| /chapters/how-to-make-a-font | completed by Instinct (Dan's text kept up to the em square) |
