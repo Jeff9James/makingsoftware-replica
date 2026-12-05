@@ -143,3 +143,5 @@ text as captured from the public site.
 | /chapters/digital-images | completed by Instinct (Dan's intro kept) |
 | /chapters/how-does-a-gpu-work | completed by Instinct (Dan's intro kept) |
 | /chapters/scalable-vector-graphics | completed by Instinct (Dan's intro kept) |
+| /chapters/boolean-operations | completed by Instinct (Dan's intro kept) |
+| /chapters/blurs-noise-and-other-effects | completed by Instinct (Dan's intro kept) |

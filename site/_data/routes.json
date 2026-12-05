@@ -18,16 +18,16 @@
   {
     "route": "/chapters/blurs-noise-and-other-effects",
     "title": "Making Software: Blurs, noise and other effects.",
-    "words_in_html": 1025,
-    "state": "locked",
+    "words_in_html": 1808,
+    "state": "completed-unofficial",
     "words_claimed": 2803,
     "section": ""
   },
   {
     "route": "/chapters/boolean-operations",
     "title": "Making Software: Boolean operations.",
-    "words_in_html": 1102,
-    "state": "locked",
+    "words_in_html": 1761,
+    "state": "completed-unofficial",
     "words_claimed": 3210,
     "section": ""
   },
