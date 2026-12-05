@@ -120,3 +120,16 @@ public site serves.
   a path command; the drawing still animates.
 - Live-only behaviour that depends on the backend (mailing-list signup, Stripe
   checkout, license validation, analytics beacons) will fail silently offline.
+
+## Chapter authorship (important)
+
+This replica originally captured only the free previews of paywalled chapters and
+short stubs of unpublished ones. The chapters below were **completed or written by
+Instinct for Jeff** - they are *not* Dan Hollick's text, only a guess at what he
+might write, in his style. Each completed chapter shows an "Unofficial" banner at
+its start on the page. Chapters not listed here contain Dan Hollick's original
+text as captured from the public site.
+
+| Chapter | Status |
+| --- | --- |
+| /chapters/generating-images | written by Instinct (was unpublished stub) |
