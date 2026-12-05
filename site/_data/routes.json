@@ -130,8 +130,8 @@
   {
     "route": "/chapters/how-the-internet-works",
     "title": "Making Software: How the internet works.",
-    "words_in_html": 1695,
-    "state": "locked",
+    "words_in_html": 2594,
+    "state": "completed-unofficial",
     "words_claimed": 3701,
     "section": ""
   },
@@ -192,8 +192,8 @@
   {
     "route": "/chapters/rays-and-sdfs",
     "title": "Making Software: Rays and SDFs.",
-    "words_in_html": 277,
-    "state": "locked",
+    "words_in_html": 1068,
+    "state": "completed-unofficial",
     "words_claimed": 1957,
     "section": ""
   },
@@ -208,8 +208,8 @@
   {
     "route": "/chapters/sending-and-receiving-data",
     "title": "Making Software: Sending and receiving data.",
-    "words_in_html": 1553,
-    "state": "locked",
+    "words_in_html": 2260,
+    "state": "completed-unofficial",
     "words_claimed": 3010,
     "section": ""
   },

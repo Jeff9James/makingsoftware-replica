@@ -145,3 +145,6 @@ text as captured from the public site.
 | /chapters/scalable-vector-graphics | completed by Instinct (Dan's intro kept) |
 | /chapters/boolean-operations | completed by Instinct (Dan's intro kept) |
 | /chapters/blurs-noise-and-other-effects | completed by Instinct (Dan's intro kept) |
+| /chapters/rays-and-sdfs | completed by Instinct (Dan's intro kept) |
+| /chapters/sending-and-receiving-data | completed by Instinct (Dan's intro kept) |
+| /chapters/how-the-internet-works | completed by Instinct (Dan's intro kept) |
