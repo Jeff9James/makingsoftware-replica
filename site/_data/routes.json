@@ -34,8 +34,8 @@
   {
     "route": "/chapters/code-and-compilation/compilers-and-interpreters",
     "title": "Making Software: Compilers and interpreters.",
-    "words_in_html": 287,
-    "state": "not-written",
+    "words_in_html": 3172,
+    "state": "completed-unofficial",
     "words_claimed": 2879,
     "section": "Code and compilation"
   },
@@ -74,8 +74,8 @@
   {
     "route": "/chapters/embeddings-and-attention",
     "title": "Making Software: Embeddings and attention.",
-    "words_in_html": 292,
-    "state": "not-written",
+    "words_in_html": 3445,
+    "state": "completed-unofficial",
     "words_claimed": 111,
     "section": ""
   },
@@ -98,8 +98,8 @@
   {
     "route": "/chapters/gradient-descent-and-backpropagation",
     "title": "Making Software: Gradient descent and backpropagation.",
-    "words_in_html": 273,
-    "state": "not-written",
+    "words_in_html": 3703,
+    "state": "completed-unofficial",
     "words_claimed": 87,
     "section": ""
   },
@@ -160,8 +160,8 @@
   {
     "route": "/chapters/neural-nets-and-transformers",
     "title": "Making Software: Neural nets and transformers.",
-    "words_in_html": 287,
-    "state": "not-written",
+    "words_in_html": 3105,
+    "state": "completed-unofficial",
     "words_claimed": 102,
     "section": ""
   },
@@ -232,16 +232,16 @@
   {
     "route": "/chapters/what-is-a-browser",
     "title": "Making Software: What is a browser?",
-    "words_in_html": 300,
-    "state": "not-written",
+    "words_in_html": 3362,
+    "state": "completed-unofficial",
     "words_claimed": 103,
     "section": ""
   },
   {
     "route": "/chapters/what-is-code",
     "title": "Making Software: What is code?",
-    "words_in_html": 282,
-    "state": "not-written",
+    "words_in_html": 2255,
+    "state": "completed-unofficial",
     "words_claimed": 2163,
     "section": ""
   },

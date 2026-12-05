@@ -151,3 +151,9 @@ text as captured from the public site.
 | /chapters/entropy-and-compression | completed by Instinct (Dan's intro kept) |
 | /chapters/cryptography | completed by Instinct (Dan's text kept up to the AES rounds) |
 | /chapters/how-to-make-a-font | completed by Instinct (Dan's text kept up to the em square) |
+| /chapters/what-is-code | completed by Instinct (Dan's intro kept) |
+| /chapters/code-and-compilation/compilers-and-interpreters | completed by Instinct (Dan's intro kept) |
+| /chapters/what-is-a-browser | completed by Instinct (Dan's intro kept) |
+| /chapters/neural-nets-and-transformers | completed by Instinct (Dan's intro kept) |
+| /chapters/gradient-descent-and-backpropagation | completed by Instinct (Dan's intro kept) |
+| /chapters/embeddings-and-attention | completed by Instinct (Dan's intro kept) |
