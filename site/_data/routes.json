@@ -114,8 +114,8 @@
   {
     "route": "/chapters/how-does-a-gpu-work",
     "title": "Making Software: How does a GPU work?",
-    "words_in_html": 1145,
-    "state": "locked",
+    "words_in_html": 2091,
+    "state": "completed-unofficial",
     "words_claimed": 3593,
     "section": ""
   },
@@ -200,8 +200,8 @@
   {
     "route": "/chapters/scalable-vector-graphics",
     "title": "Making Software: Scalable Vector Graphics.",
-    "words_in_html": 2059,
-    "state": "locked",
+    "words_in_html": 3037,
+    "state": "completed-unofficial",
     "words_claimed": 4411,
     "section": ""
   },

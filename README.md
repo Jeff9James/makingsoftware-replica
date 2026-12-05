@@ -141,3 +141,5 @@ text as captured from the public site.
 | /chapters/what-makes-code-fast | completed by Instinct (Dan's intro kept) |
 | /chapters/blending-modes | completed by Instinct (Dan's intro kept) |
 | /chapters/digital-images | completed by Instinct (Dan's intro kept) |
+| /chapters/how-does-a-gpu-work | completed by Instinct (Dan's intro kept) |
+| /chapters/scalable-vector-graphics | completed by Instinct (Dan's intro kept) |
