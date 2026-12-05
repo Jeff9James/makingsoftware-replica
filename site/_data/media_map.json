@@ -532,5 +532,19 @@
  "/diagrams/rays-and-sdfs/pipeline.png": "/media/dg-rays-and-sdfs-pipeline.png",
  "/diagrams/rays-and-sdfs/stepheat.png": "/media/dg-rays-and-sdfs-stepheat.png",
  "/diagrams/rays-and-sdfs/optable.png": "/media/dg-rays-and-sdfs-optable.png",
- "/diagrams/rays-and-sdfs/scene.png": "/media/dg-rays-and-sdfs-scene.png"
+ "/diagrams/rays-and-sdfs/scene.png": "/media/dg-rays-and-sdfs-scene.png",
+ "/diagrams/touch-screens/stack.png": "/media/dg-touch-screens-stack.png",
+ "/diagrams/touch-screens/ito.png": "/media/dg-touch-screens-ito.png",
+ "/diagrams/touch-screens/divider.png": "/media/dg-touch-screens-divider.png",
+ "/diagrams/touch-screens/xy.png": "/media/dg-touch-screens-xy.png",
+ "/diagrams/touch-screens/grid.png": "/media/dg-touch-screens-grid.png",
+ "/diagrams/touch-screens/mutual.png": "/media/dg-touch-screens-mutual.png",
+ "/diagrams/touch-screens/mutual2.png": "/media/dg-touch-screens-mutual2.png",
+ "/diagrams/touch-screens/heat.png": "/media/dg-touch-screens-heat.png",
+ "/diagrams/touch-screens/scan.png": "/media/dg-touch-screens-scan.png",
+ "/diagrams/touch-screens/ghost.png": "/media/dg-touch-screens-ghost.png",
+ "/diagrams/touch-screens/gestures.png": "/media/dg-touch-screens-gestures.png",
+ "/diagrams/touch-screens/fatfinger.png": "/media/dg-touch-screens-fatfinger.png",
+ "/diagrams/touch-screens/latency.png": "/media/dg-touch-screens-latency.png",
+ "/diagrams/touch-screens/timeline.png": "/media/dg-touch-screens-timeline.png"
 }
