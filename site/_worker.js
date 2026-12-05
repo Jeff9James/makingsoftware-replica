@@ -59,6 +59,19 @@ export default {
       return new Response('image not mirrored', { status: 404 });
     }
 
+    // Chunk dir '[...slug]' is stored as '_slug_' (brackets are not reliably
+    // served by Pages: the lookup falls through to an HTML page, which the
+    // browser refuses as a script and the chapter page crashes).
+    if (url.pathname === '/_vercel/insights/script.js') {
+      return new Response('', { headers: { 'content-type': 'application/javascript' } });
+    }
+    const dp = decode(url.pathname);
+    if (dp.includes('/chunks/app/chapters/[...slug]/')) {
+      const alt = new URL(url.toString());
+      alt.pathname = dp.replace('/chapters/[...slug]/', '/chapters/_slug_/');
+      return env.ASSETS.fetch(new Request(alt.toString(), request));
+    }
+
     const res = await env.ASSETS.fetch(request);
     if (res.status !== 404) return res;
 

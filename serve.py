@@ -69,6 +69,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         raw = self.path.split("?")[0].split("#")[0]
         decoded = urllib.parse.unquote(raw)
+        # chunk dir '[...slug]' is stored as '_slug_' (see site/_worker.js)
+        if "/chunks/app/chapters/[...slug]/" in decoded:
+            raw = decoded = decoded.replace("/chapters/[...slug]/", "/chapters/_slug_/")
 
         # literal on-disk name that still contains percent-escapes (Next chunks
         # under app/chapters/%5B...slug%5D/ are saved that way)

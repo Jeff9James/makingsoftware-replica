@@ -22,7 +22,9 @@ handled by `site/_worker.js` (Pages advanced mode):
 1. `/_next/image?url=...` - the site's own JavaScript loads every illustration
    through Next's image proxy at runtime. The worker maps the request through
    `site/_data/media_map.json` to the captured file in `/media/`.
-2. `_next/static/chunks/app/chapters/%5B...slug%5D/...` - literal
+2. `_next/static/chunks/app/chapters/%5B...slug%5D/...` - stored on disk as
+`_slug_/` and rewritten by the worker (the literal bracket dir was served as
+HTML on Pages and crashed chapter pages with a ChunkLoadError); formerly literal
    percent-encoded chunk names; retried re-encoded when the first lookup 404s.
 
 Deploy, from the repository root:
