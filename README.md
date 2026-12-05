@@ -139,3 +139,5 @@ text as captured from the public site.
 | /chapters/drawing-curves | completed by Instinct (Dan's text kept to the cut-off) |
 | /chapters/qr-and-barcodes | completed by Instinct (Dan's intro kept) |
 | /chapters/what-makes-code-fast | completed by Instinct (Dan's intro kept) |
+| /chapters/blending-modes | completed by Instinct (Dan's intro kept) |
+| /chapters/digital-images | completed by Instinct (Dan's intro kept) |

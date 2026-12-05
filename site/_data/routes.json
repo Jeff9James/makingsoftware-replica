@@ -10,8 +10,8 @@
   {
     "route": "/chapters/blending-modes",
     "title": "Making Software: Blending modes.",
-    "words_in_html": 711,
-    "state": "locked",
+    "words_in_html": 1474,
+    "state": "completed-unofficial",
     "words_claimed": 1902,
     "section": ""
   },
@@ -58,8 +58,8 @@
   {
     "route": "/chapters/digital-images",
     "title": "Making Software: Digital images.",
-    "words_in_html": 1092,
-    "state": "locked",
+    "words_in_html": 2073,
+    "state": "completed-unofficial",
     "words_claimed": 3473,
     "section": ""
   },
