@@ -132,4 +132,5 @@ text as captured from the public site.
 
 | Chapter | Status |
 | --- | --- |
-| /chapters/generating-images | written by Instinct (was unpublished stub) |
+|  /chapters/generating-images | written by Instinct (was unpublished stub) |
+| /chapters/bits-bytes-and-binary | completed by Instinct (Dan's intro kept) |
