@@ -66,8 +66,8 @@
   {
     "route": "/chapters/drawing-curves",
     "title": "Making Software: Drawing curves.",
-    "words_in_html": 1415,
-    "state": "locked",
+    "words_in_html": 1596,
+    "state": "completed-unofficial",
     "words_claimed": 1958,
     "section": ""
   },
@@ -184,8 +184,8 @@
   {
     "route": "/chapters/rasterisation-and-anti-aliasing",
     "title": "Making Software: Rasterisation and anti-aliasing.",
-    "words_in_html": 1125,
-    "state": "locked",
+    "words_in_html": 1765,
+    "state": "completed-unofficial",
     "words_claimed": 1780,
     "section": ""
   },
@@ -224,8 +224,8 @@
   {
     "route": "/chapters/touch-screens",
     "title": "Making Software: Touch screens.",
-    "words_in_html": 631,
-    "state": "locked",
+    "words_in_html": 1233,
+    "state": "completed-unofficial",
     "words_claimed": 1384,
     "section": ""
   },

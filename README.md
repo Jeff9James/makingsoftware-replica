@@ -134,3 +134,6 @@ text as captured from the public site.
 | --- | --- |
 |  /chapters/generating-images | written by Instinct (was unpublished stub) |
 | /chapters/bits-bytes-and-binary | completed by Instinct (Dan's intro kept) |
+| /chapters/touch-screens | completed by Instinct (Dan's intro kept) |
+| /chapters/rasterisation-and-anti-aliasing | completed by Instinct (Dan's intro kept) |
+| /chapters/drawing-curves | completed by Instinct (Dan's text kept to the cut-off) |
