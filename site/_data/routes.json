@@ -168,8 +168,8 @@
   {
     "route": "/chapters/qr-and-barcodes",
     "title": "Making Software: QR and barcodes.",
-    "words_in_html": 807,
-    "state": "locked",
+    "words_in_html": 1609,
+    "state": "completed-unofficial",
     "words_claimed": 2080,
     "section": ""
   },
@@ -248,8 +248,8 @@
   {
     "route": "/chapters/what-makes-code-fast",
     "title": "Making Software: What makes code fast?",
-    "words_in_html": 1602,
-    "state": "locked",
+    "words_in_html": 2390,
+    "state": "completed-unofficial",
     "words_claimed": 3231,
     "section": ""
   },

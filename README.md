@@ -137,3 +137,5 @@ text as captured from the public site.
 | /chapters/touch-screens | completed by Instinct (Dan's intro kept) |
 | /chapters/rasterisation-and-anti-aliasing | completed by Instinct (Dan's intro kept) |
 | /chapters/drawing-curves | completed by Instinct (Dan's text kept to the cut-off) |
+| /chapters/qr-and-barcodes | completed by Instinct (Dan's intro kept) |
+| /chapters/what-makes-code-fast | completed by Instinct (Dan's intro kept) |
