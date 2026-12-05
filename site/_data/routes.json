@@ -1,310 +1,310 @@
 [
-  {
-    "route": "/chapters/bits-bytes-and-binary",
-    "title": "Making Software: Bits, bytes and binary.",
-    "words_in_html": 1505,
-    "state": "completed-unofficial",
-    "words_claimed": 3097,
-    "section": ""
-  },
-  {
-    "route": "/chapters/blending-modes",
-    "title": "Making Software: Blending modes.",
-    "words_in_html": 1474,
-    "state": "completed-unofficial",
-    "words_claimed": 1902,
-    "section": ""
-  },
-  {
-    "route": "/chapters/blurs-noise-and-other-effects",
-    "title": "Making Software: Blurs, noise and other effects.",
-    "words_in_html": 1808,
-    "state": "completed-unofficial",
-    "words_claimed": 2803,
-    "section": ""
-  },
-  {
-    "route": "/chapters/boolean-operations",
-    "title": "Making Software: Boolean operations.",
-    "words_in_html": 1761,
-    "state": "completed-unofficial",
-    "words_claimed": 3210,
-    "section": ""
-  },
-  {
-    "route": "/chapters/code-and-compilation/compilers-and-interpreters",
-    "title": "Making Software: Compilers and interpreters.",
-    "words_in_html": 3172,
-    "state": "completed-unofficial",
-    "words_claimed": 2879,
-    "section": "Code and compilation"
-  },
-  {
-    "route": "/chapters/color-spaces-models-and-gamuts",
-    "title": "Making Software: What is a color space?",
-    "words_in_html": 7182,
-    "state": "public",
-    "words_claimed": 6207,
-    "section": ""
-  },
-  {
-    "route": "/chapters/cryptography",
-    "title": "Making Software: Cryptography.",
-    "words_in_html": 4134,
-    "state": "completed-unofficial",
-    "words_claimed": 3438,
-    "section": ""
-  },
-  {
-    "route": "/chapters/digital-images",
-    "title": "Making Software: Digital images.",
-    "words_in_html": 2073,
-    "state": "completed-unofficial",
-    "words_claimed": 3473,
-    "section": ""
-  },
-  {
-    "route": "/chapters/drawing-curves",
-    "title": "Making Software: Drawing curves.",
-    "words_in_html": 1596,
-    "state": "completed-unofficial",
-    "words_claimed": 1958,
-    "section": ""
-  },
-  {
-    "route": "/chapters/embeddings-and-attention",
-    "title": "Making Software: Embeddings and attention.",
-    "words_in_html": 3445,
-    "state": "completed-unofficial",
-    "words_claimed": 111,
-    "section": ""
-  },
-  {
-    "route": "/chapters/entropy-and-compression",
-    "title": "Making Software: Entropy and compression.",
-    "words_in_html": 4465,
-    "state": "completed-unofficial",
-    "words_claimed": 5149,
-    "section": ""
-  },
-  {
-    "route": "/chapters/generating-images",
-    "title": "Making Software: Generating images.",
-    "words_in_html": 1669,
-    "state": "completed-unofficial",
-    "words_claimed": 72,
-    "section": ""
-  },
-  {
-    "route": "/chapters/gradient-descent-and-backpropagation",
-    "title": "Making Software: Gradient descent and backpropagation.",
-    "words_in_html": 3703,
-    "state": "completed-unofficial",
-    "words_claimed": 87,
-    "section": ""
-  },
-  {
-    "route": "/chapters/how-a-screen-works",
-    "title": "Making Software: How does a screen work?",
-    "words_in_html": 4446,
-    "state": "public",
-    "words_claimed": 3601,
-    "section": ""
-  },
-  {
-    "route": "/chapters/how-does-a-gpu-work",
-    "title": "Making Software: How does a GPU work?",
-    "words_in_html": 2091,
-    "state": "completed-unofficial",
-    "words_claimed": 3593,
-    "section": ""
-  },
-  {
-    "route": "/chapters/how-is-data-stored",
-    "title": "Making Software: How is data stored?",
-    "words_in_html": 5605,
-    "state": "public",
-    "words_claimed": 4856,
-    "section": ""
-  },
-  {
-    "route": "/chapters/how-the-internet-works",
-    "title": "Making Software: How the internet works.",
-    "words_in_html": 2594,
-    "state": "completed-unofficial",
-    "words_claimed": 3701,
-    "section": ""
-  },
-  {
-    "route": "/chapters/how-to-make-a-font",
-    "title": "Making Software: How to make a font.",
-    "words_in_html": 6033,
-    "state": "completed-unofficial",
-    "words_claimed": 6058,
-    "section": ""
-  },
-  {
-    "route": "/chapters/image-compression",
-    "title": "Making Software: Image compression.",
-    "words_in_html": 6015,
-    "state": "public",
-    "words_claimed": 5357,
-    "section": ""
-  },
-  {
-    "route": "/chapters",
-    "title": "Making Software",
-    "words_in_html": 420,
-    "state": "public"
-  },
-  {
-    "route": "/chapters/neural-nets-and-transformers",
-    "title": "Making Software: Neural nets and transformers.",
-    "words_in_html": 3105,
-    "state": "completed-unofficial",
-    "words_claimed": 102,
-    "section": ""
-  },
-  {
-    "route": "/chapters/qr-and-barcodes",
-    "title": "Making Software: QR and barcodes.",
-    "words_in_html": 1609,
-    "state": "completed-unofficial",
-    "words_claimed": 2080,
-    "section": ""
-  },
-  {
-    "route": "/chapters/quantum-computing",
-    "title": "Making Software: Quantum computing.",
-    "words_in_html": 4809,
-    "state": "public",
-    "words_claimed": 3891,
-    "section": ""
-  },
-  {
-    "route": "/chapters/rasterisation-and-anti-aliasing",
-    "title": "Making Software: Rasterisation and anti-aliasing.",
-    "words_in_html": 1765,
-    "state": "completed-unofficial",
-    "words_claimed": 1780,
-    "section": ""
-  },
-  {
-    "route": "/chapters/rays-and-sdfs",
-    "title": "Making Software: Rays and SDFs.",
-    "words_in_html": 1068,
-    "state": "completed-unofficial",
-    "words_claimed": 1957,
-    "section": ""
-  },
-  {
-    "route": "/chapters/scalable-vector-graphics",
-    "title": "Making Software: Scalable Vector Graphics.",
-    "words_in_html": 3037,
-    "state": "completed-unofficial",
-    "words_claimed": 4411,
-    "section": ""
-  },
-  {
-    "route": "/chapters/sending-and-receiving-data",
-    "title": "Making Software: Sending and receiving data.",
-    "words_in_html": 2260,
-    "state": "completed-unofficial",
-    "words_claimed": 3010,
-    "section": ""
-  },
-  {
-    "route": "/chapters/shaders",
-    "title": "Making Software: Shaders.",
-    "words_in_html": 5224,
-    "state": "public",
-    "words_claimed": 4561,
-    "section": ""
-  },
-  {
-    "route": "/chapters/touch-screens",
-    "title": "Making Software: Touch screens.",
-    "words_in_html": 1233,
-    "state": "completed-unofficial",
-    "words_claimed": 1384,
-    "section": ""
-  },
-  {
-    "route": "/chapters/what-is-a-browser",
-    "title": "Making Software: What is a browser?",
-    "words_in_html": 3362,
-    "state": "completed-unofficial",
-    "words_claimed": 103,
-    "section": ""
-  },
-  {
-    "route": "/chapters/what-is-code",
-    "title": "Making Software: What is code?",
-    "words_in_html": 2255,
-    "state": "completed-unofficial",
-    "words_claimed": 2163,
-    "section": ""
-  },
-  {
-    "route": "/chapters/what-makes-code-fast",
-    "title": "Making Software: What makes code fast?",
-    "words_in_html": 2390,
-    "state": "completed-unofficial",
-    "words_claimed": 3231,
-    "section": ""
-  },
-  {
-    "route": "/course",
-    "title": "Illustration tutorial \u2014 Making Software",
-    "words_in_html": 255,
-    "state": "public"
-  },
-  {
-    "route": "/early-access",
-    "title": "Early access \u2014 Making Software",
-    "words_in_html": 259,
-    "state": "public"
-  },
-  {
-    "route": "/further-reading",
-    "title": "Further Reading - Making Software",
-    "words_in_html": 344,
-    "state": "public"
-  },
-  {
-    "route": "/glossary",
-    "title": "Glossary - Making Software",
-    "words_in_html": 6241,
-    "state": "public"
-  },
-  {
-    "route": "/",
-    "title": "Making Software",
-    "words_in_html": 1565,
-    "state": "public"
-  },
-  {
-    "route": "/log-in",
-    "title": "Sign in - Making Software",
-    "words_in_html": 48,
-    "state": "public"
-  },
-  {
-    "route": "/profile",
-    "title": "Sign in - Making Software",
-    "words_in_html": 48,
-    "state": "public"
-  },
-  {
-    "route": "/terms",
-    "title": "Terms and Conditions - Making Software",
-    "words_in_html": 624,
-    "state": "public"
-  },
-  {
-    "route": "/validate-license",
-    "title": "Making Software",
-    "words_in_html": 57,
-    "state": "public"
-  }
+ {
+  "route": "/chapters/bits-bytes-and-binary",
+  "title": "Making Software: Bits, bytes and binary.",
+  "words_in_html": 2134,
+  "state": "completed-unofficial",
+  "words_claimed": 3097,
+  "section": ""
+ },
+ {
+  "route": "/chapters/blending-modes",
+  "title": "Making Software: Blending modes.",
+  "words_in_html": 1474,
+  "state": "completed-unofficial",
+  "words_claimed": 1902,
+  "section": ""
+ },
+ {
+  "route": "/chapters/blurs-noise-and-other-effects",
+  "title": "Making Software: Blurs, noise and other effects.",
+  "words_in_html": 1808,
+  "state": "completed-unofficial",
+  "words_claimed": 2803,
+  "section": ""
+ },
+ {
+  "route": "/chapters/boolean-operations",
+  "title": "Making Software: Boolean operations.",
+  "words_in_html": 1761,
+  "state": "completed-unofficial",
+  "words_claimed": 3210,
+  "section": ""
+ },
+ {
+  "route": "/chapters/code-and-compilation/compilers-and-interpreters",
+  "title": "Making Software: Compilers and interpreters.",
+  "words_in_html": 3172,
+  "state": "completed-unofficial",
+  "words_claimed": 2879,
+  "section": "Code and compilation"
+ },
+ {
+  "route": "/chapters/color-spaces-models-and-gamuts",
+  "title": "Making Software: What is a color space?",
+  "words_in_html": 7182,
+  "state": "public",
+  "words_claimed": 6207,
+  "section": ""
+ },
+ {
+  "route": "/chapters/cryptography",
+  "title": "Making Software: Cryptography.",
+  "words_in_html": 4134,
+  "state": "completed-unofficial",
+  "words_claimed": 3438,
+  "section": ""
+ },
+ {
+  "route": "/chapters/digital-images",
+  "title": "Making Software: Digital images.",
+  "words_in_html": 2073,
+  "state": "completed-unofficial",
+  "words_claimed": 3473,
+  "section": ""
+ },
+ {
+  "route": "/chapters/drawing-curves",
+  "title": "Making Software: Drawing curves.",
+  "words_in_html": 1596,
+  "state": "completed-unofficial",
+  "words_claimed": 1958,
+  "section": ""
+ },
+ {
+  "route": "/chapters/embeddings-and-attention",
+  "title": "Making Software: Embeddings and attention.",
+  "words_in_html": 3445,
+  "state": "completed-unofficial",
+  "words_claimed": 111,
+  "section": ""
+ },
+ {
+  "route": "/chapters/entropy-and-compression",
+  "title": "Making Software: Entropy and compression.",
+  "words_in_html": 4465,
+  "state": "completed-unofficial",
+  "words_claimed": 5149,
+  "section": ""
+ },
+ {
+  "route": "/chapters/generating-images",
+  "title": "Making Software: Generating images.",
+  "words_in_html": 1669,
+  "state": "completed-unofficial",
+  "words_claimed": 72,
+  "section": ""
+ },
+ {
+  "route": "/chapters/gradient-descent-and-backpropagation",
+  "title": "Making Software: Gradient descent and backpropagation.",
+  "words_in_html": 3703,
+  "state": "completed-unofficial",
+  "words_claimed": 87,
+  "section": ""
+ },
+ {
+  "route": "/chapters/how-a-screen-works",
+  "title": "Making Software: How does a screen work?",
+  "words_in_html": 4446,
+  "state": "public",
+  "words_claimed": 3601,
+  "section": ""
+ },
+ {
+  "route": "/chapters/how-does-a-gpu-work",
+  "title": "Making Software: How does a GPU work?",
+  "words_in_html": 2091,
+  "state": "completed-unofficial",
+  "words_claimed": 3593,
+  "section": ""
+ },
+ {
+  "route": "/chapters/how-is-data-stored",
+  "title": "Making Software: How is data stored?",
+  "words_in_html": 5605,
+  "state": "public",
+  "words_claimed": 4856,
+  "section": ""
+ },
+ {
+  "route": "/chapters/how-the-internet-works",
+  "title": "Making Software: How the internet works.",
+  "words_in_html": 2594,
+  "state": "completed-unofficial",
+  "words_claimed": 3701,
+  "section": ""
+ },
+ {
+  "route": "/chapters/how-to-make-a-font",
+  "title": "Making Software: How to make a font.",
+  "words_in_html": 6033,
+  "state": "completed-unofficial",
+  "words_claimed": 6058,
+  "section": ""
+ },
+ {
+  "route": "/chapters/image-compression",
+  "title": "Making Software: Image compression.",
+  "words_in_html": 6015,
+  "state": "public",
+  "words_claimed": 5357,
+  "section": ""
+ },
+ {
+  "route": "/chapters",
+  "title": "Making Software",
+  "words_in_html": 420,
+  "state": "public"
+ },
+ {
+  "route": "/chapters/neural-nets-and-transformers",
+  "title": "Making Software: Neural nets and transformers.",
+  "words_in_html": 3105,
+  "state": "completed-unofficial",
+  "words_claimed": 102,
+  "section": ""
+ },
+ {
+  "route": "/chapters/qr-and-barcodes",
+  "title": "Making Software: QR and barcodes.",
+  "words_in_html": 1609,
+  "state": "completed-unofficial",
+  "words_claimed": 2080,
+  "section": ""
+ },
+ {
+  "route": "/chapters/quantum-computing",
+  "title": "Making Software: Quantum computing.",
+  "words_in_html": 4809,
+  "state": "public",
+  "words_claimed": 3891,
+  "section": ""
+ },
+ {
+  "route": "/chapters/rasterisation-and-anti-aliasing",
+  "title": "Making Software: Rasterisation and anti-aliasing.",
+  "words_in_html": 1765,
+  "state": "completed-unofficial",
+  "words_claimed": 1780,
+  "section": ""
+ },
+ {
+  "route": "/chapters/rays-and-sdfs",
+  "title": "Making Software: Rays and SDFs.",
+  "words_in_html": 1068,
+  "state": "completed-unofficial",
+  "words_claimed": 1957,
+  "section": ""
+ },
+ {
+  "route": "/chapters/scalable-vector-graphics",
+  "title": "Making Software: Scalable Vector Graphics.",
+  "words_in_html": 3037,
+  "state": "completed-unofficial",
+  "words_claimed": 4411,
+  "section": ""
+ },
+ {
+  "route": "/chapters/sending-and-receiving-data",
+  "title": "Making Software: Sending and receiving data.",
+  "words_in_html": 2260,
+  "state": "completed-unofficial",
+  "words_claimed": 3010,
+  "section": ""
+ },
+ {
+  "route": "/chapters/shaders",
+  "title": "Making Software: Shaders.",
+  "words_in_html": 5224,
+  "state": "public",
+  "words_claimed": 4561,
+  "section": ""
+ },
+ {
+  "route": "/chapters/touch-screens",
+  "title": "Making Software: Touch screens.",
+  "words_in_html": 1233,
+  "state": "completed-unofficial",
+  "words_claimed": 1384,
+  "section": ""
+ },
+ {
+  "route": "/chapters/what-is-a-browser",
+  "title": "Making Software: What is a browser?",
+  "words_in_html": 3362,
+  "state": "completed-unofficial",
+  "words_claimed": 103,
+  "section": ""
+ },
+ {
+  "route": "/chapters/what-is-code",
+  "title": "Making Software: What is code?",
+  "words_in_html": 2139,
+  "state": "completed-unofficial",
+  "words_claimed": 2163,
+  "section": ""
+ },
+ {
+  "route": "/chapters/what-makes-code-fast",
+  "title": "Making Software: What makes code fast?",
+  "words_in_html": 2390,
+  "state": "completed-unofficial",
+  "words_claimed": 3231,
+  "section": ""
+ },
+ {
+  "route": "/course",
+  "title": "Illustration tutorial — Making Software",
+  "words_in_html": 255,
+  "state": "public"
+ },
+ {
+  "route": "/early-access",
+  "title": "Early access — Making Software",
+  "words_in_html": 259,
+  "state": "public"
+ },
+ {
+  "route": "/further-reading",
+  "title": "Further Reading - Making Software",
+  "words_in_html": 344,
+  "state": "public"
+ },
+ {
+  "route": "/glossary",
+  "title": "Glossary - Making Software",
+  "words_in_html": 6241,
+  "state": "public"
+ },
+ {
+  "route": "/",
+  "title": "Making Software",
+  "words_in_html": 1565,
+  "state": "public"
+ },
+ {
+  "route": "/log-in",
+  "title": "Sign in - Making Software",
+  "words_in_html": 48,
+  "state": "public"
+ },
+ {
+  "route": "/profile",
+  "title": "Sign in - Making Software",
+  "words_in_html": 48,
+  "state": "public"
+ },
+ {
+  "route": "/terms",
+  "title": "Terms and Conditions - Making Software",
+  "words_in_html": 624,
+  "state": "public"
+ },
+ {
+  "route": "/validate-license",
+  "title": "Making Software",
+  "words_in_html": 57,
+  "state": "public"
+ }
 ]
