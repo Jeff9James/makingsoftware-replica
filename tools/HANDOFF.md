@@ -6,9 +6,9 @@ section, worked mechanisms, diagrams). Judge depth, not word count.
 ## State
 Done and pushed (21 chapters + home label/byline fix c928079). See git log.
 Remaining chapters, in priority order (base ::fig count vs Dan's real count):
-1. how-to-make-a-font (25 vs 74)
-2. scalable-vector-graphics (0 vs 61)
-3. drawing-curves (dump incomplete: interactive components broke the page dump; inspect
+1. (DONE) how-to-make-a-font 59 figs vs 74
+1. scalable-vector-graphics (0 vs 61)
+2. drawing-curves (dump incomplete: interactive components broke the page dump; inspect
    the live chapter chunk first before writing figures)
 
 ## Workflow per chapter
