@@ -947,5 +947,17 @@
  "/diagrams/blurs-noise-and-other-effects/tinyprogram.png": "/media/dg-blurs-noise-and-other-effects-tinyprogram.png",
  "/diagrams/blurs-noise-and-other-effects/effectsame.png": "/media/dg-blurs-noise-and-other-effects-effectsame.png",
  "/diagrams/blurs-noise-and-other-effects/opcount.png": "/media/dg-blurs-noise-and-other-effects-opcount.png",
- "/diagrams/blurs-noise-and-other-effects/gauss1d.png": "/media/dg-blurs-noise-and-other-effects-gauss1d.png"
+ "/diagrams/blurs-noise-and-other-effects/gauss1d.png": "/media/dg-blurs-noise-and-other-effects-gauss1d.png",
+ "/diagrams/rasterisation-and-anti-aliasing/scanline.png": "/media/dg-rasterisation-and-anti-aliasing-scanline.png",
+ "/diagrams/rasterisation-and-anti-aliasing/evenodd.png": "/media/dg-rasterisation-and-anti-aliasing-evenodd.png",
+ "/diagrams/rasterisation-and-anti-aliasing/winddir.png": "/media/dg-rasterisation-and-anti-aliasing-winddir.png",
+ "/diagrams/rasterisation-and-anti-aliasing/jaggies.png": "/media/dg-rasterisation-and-anti-aliasing-jaggies.png",
+ "/diagrams/rasterisation-and-anti-aliasing/coverage.png": "/media/dg-rasterisation-and-anti-aliasing-coverage.png",
+ "/diagrams/rasterisation-and-anti-aliasing/coveragerow.png": "/media/dg-rasterisation-and-anti-aliasing-coveragerow.png",
+ "/diagrams/rasterisation-and-anti-aliasing/supersample.png": "/media/dg-rasterisation-and-anti-aliasing-supersample.png",
+ "/diagrams/rasterisation-and-anti-aliasing/msaa.png": "/media/dg-rasterisation-and-anti-aliasing-msaa.png",
+ "/diagrams/rasterisation-and-anti-aliasing/subpixels.png": "/media/dg-rasterisation-and-anti-aliasing-subpixels.png",
+ "/diagrams/rasterisation-and-anti-aliasing/subpixeltext.png": "/media/dg-rasterisation-and-anti-aliasing-subpixeltext.png",
+ "/diagrams/rasterisation-and-anti-aliasing/fringes.png": "/media/dg-rasterisation-and-anti-aliasing-fringes.png",
+ "/diagrams/rasterisation-and-anti-aliasing/recap.png": "/media/dg-rasterisation-and-anti-aliasing-recap.png"
 }
