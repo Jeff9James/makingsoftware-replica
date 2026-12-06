@@ -7,7 +7,7 @@ def router(d,x,y,label='R'):
 def host(d,x,y,label):
     d.box(x-40,y-26,80,52,label,WHITE,13)
 
-def figs():
+def figs_a():
     F={}
     # --- TTL countdown
     d=D(1200,320,'ttl'); d.text(600,26,'TIME TO LIVE: EVERY PACKET IS BORN WITH A DEATH SENTENCE',15)
@@ -220,4 +220,77 @@ def figs():
     d.text(750,350,'NO CENTER: IT JUST ROUTES AROUND DAMAGE',11)
     F['nocenter']=d
 
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    d=D(1200,420,'encap'); d.text(600,26,'ENCAPSULATION: EACH LAYER WRAPS THE ONE ABOVE',15)
+    cols=[('DATA',LGREEN,360,60),('TCP HEADER + DATA',LCYAN,440,60),('IP HEADER + TCP + DATA',LBLUE,520,60),('ETHERNET + IP + TCP + DATA + TRAILER',LPINK,640,60)]
+    lab=['APPLICATION','TRANSPORT','NETWORK','DATA LINK']
+    for i,(t,c,w,h) in enumerate(cols):
+        y=80+i*80; d.box(300,y,w+ (0),h,t,c,12); d.text(280,y+h/2,lab[i],12,'end')
+        if i<3: d.arrow(500,y+h+3,500,y+80-3,sw=1)
+    d.text(600,400,'ON THE WAY IN, EACH LAYER PEELS OFF ITS OWN HEADER AND PASSES THE REST UP.',11)
+    F['encap']=d
+    d=D(1200,420,'ipbits'); d.text(600,26,'AN IPv4 ADDRESS IS 32 BITS, WRITTEN AS FOUR BYTES',15)
+    ip=[196,21,4,7]
+    for i,b in enumerate(ip):
+        bits=format(b,'08b')
+        for k,ch in enumerate(bits):
+            x=130+i*260+k*28
+            fill=LBLUE if i<2 else LPINK
+            d.box(x,100,28,40,ch,fill,12)
+        d.text(130+i*260+112,170,str(b),18)
+    d.brace(130,130+2*260-32,90,'/16 NETWORK PREFIX: ROUTERS MATCH THESE 16 BITS',up=True)
+    d.brace(130+2*260,130+4*260-32,200,'HOST PART: PICKED INSIDE THE LOCAL NETWORK')
+    d.text(600,300,'196.21.4.7 / 16  ->  NETWORK 196.21.0.0  (65,536 ADDRESSES)',13)
+    d.text(600,380,'A ROUTER ONLY COMPARES THE PREFIX, NOT THE WHOLE ADDRESS.',11)
+    F['ipbits']=d
+    d=D(1200,420,'arpseq'); d.text(600,26,'ARP: "WHO HAS THIS IP ADDRESS?"',15)
+    d.box(120,60,180,50,'COMPUTER A',LBLUE,13); d.box(510,60,180,50,'COMPUTER B',WHITE,13); d.box(900,60,180,50,'ROUTER',LPINK,13)
+    for x in (210,600,990): d.line(x,110,x,380,dash='4 4',stroke='#aaa')
+    d.arrow(210,170,600,190,sw=2); d.arrow(210,170,990,200,sw=2)
+    d.text(430,150,'BROADCAST: WHO HAS 196.21.0.1?',11)
+    d.text(600,225,'(B IGNORES IT)',11)
+    d.arrow(990,270,210,300,sw=2,stroke='#c00'); d.text(600,265,'REPLY: 196.21.0.1 IS AT MAC AA:BB:...',11)
+    d.arrow(210,340,990,350,sw=2); d.text(600,325,'IP PACKET IN AN ETHERNET FRAME TO THE ROUTER MAC',11)
+    d.text(600,405,'THE ANSWER IS CACHED, SO THE QUESTION IS ASKED ONCE PER NEIGHBOUR, NOT PER PACKET.',11)
+    F['arpseq']=d
+    d=D(1200,460,'ipheader'); d.text(600,26,'THE IPv4 HEADER, 32 BITS PER ROW',15)
+    rows=[[('VERSION',4),('IHL',4),('TOS',8),('TOTAL LENGTH',16)],[('IDENTIFICATION',16),('FLAGS',3),('FRAGMENT OFFSET',13)],[('TTL',8),('PROTOCOL',8),('HEADER CHECKSUM',16)],[('SOURCE ADDRESS',32)],[('DESTINATION ADDRESS',32)]]
+    colors=[LBLUE,LCYAN,LPINK,YELLOW,LGREEN]
+    for r,row in enumerate(rows):
+        x=140
+        for (n,b) in row:
+            w=b*28.75; d.box(x,70+r*60,w,50,n+'\n'+str(b),colors[r],11); x+=w
+    for i in (0,8,16,24,31): d.text(140+i*28.75+(14 if i==31 else 0),55,str(i),10)
+    d.text(600,400,'20 BYTES MINIMUM. TTL IS THE ONE ROUTERS CHANGE AT EVERY HOP.',12)
+    d.text(600,430,'THE CHECKSUM COVERS ONLY THE HEADER, SO IT MUST BE RECOMPUTED ON EVERY HOP.',11)
+    F['ipheader']=d
+    d=D(1200,420,'frag'); d.text(600,26,'FRAGMENTATION: A BIG PACKET MEETS A SMALL LINK',15)
+    d.box(80,100,360,60,'1 PACKET: 3000 BYTES PAYLOAD',LBLUE,13)
+    d.text(260,180,'LINK A: MTU 4000',11)
+    d.arrow(450,130,540,130,sw=2); d.text(495,100,'LINK B\nMTU 1500',11)
+    for i,(t,w) in enumerate([('FRAGMENT 1\n1480 B  offset 0',200),('FRAGMENT 2\n1480 B  offset 1480',200),('FRAGMENT 3\n40 B  offset 2960',100)]):
+        d.box(560+i*210,90,w,80,t,[LPINK,LCYAN,LGREEN][i],10)
+    d.text(840,205,'EACH FRAGMENT GETS ITS OWN IP HEADER. SAME IDENTIFICATION VALUE.',11)
+    d.text(600,260,'THE DESTINATION REASSEMBLES BY IDENTIFICATION + OFFSET. LOSE ONE FRAGMENT AND THE WHOLE PACKET IS LOST.',11)
+    d.text(600,330,'ETHERNET LINKS TYPICALLY ALLOW 1500 BYTES. MODERN HOSTS PROBE THE PATH MTU INSTEAD OF FRAGMENTING.',11)
+    F['frag']=d
+    d=D(1200,420,'fwdtable'); d.text(600,26,'A FORWARDING TABLE: LONGEST PREFIX WINS',15)
+    rows=[['PREFIX','NEXT HOP','LINK'],['196.21.0.0/16','10.0.0.2','PORT 1'],['196.21.4.0/24','10.0.0.3','PORT 2'],['41.0.0.0/8','10.0.0.4','PORT 3'],['0.0.0.0/0 (DEFAULT)','10.0.0.9','PORT 4']]
+    d.table(100,70,rows,[260,160,140],46,12,fills=lambda r,c:(YELLOW if r==2 else WHITE))
+    d.text(900,150,'PACKET TO 196.21.4.7',14); d.text(900,190,'MATCHES /16 AND /24.\n/24 IS MORE SPECIFIC: PORT 2.',12)
+    d.text(600,370,'THE DEFAULT ROUTE CATCHES EVERYTHING ELSE: "NOT MINE, SEND IT TOWARD THE REST OF THE INTERNET."',11)
+    F['fwdtable']=d
+    d=D(1200,380,'v4v6'); d.text(600,26,'IPv4 vs IPv6: HOW MANY ADDRESSES',15)
+    d.box(120,80,300,70,'IPv4: 32 BITS\n~4.3 BILLION',LPINK,14)
+    d.box(120,200,960,70,'IPv6: 128 BITS  ~3.4 x 10^38',LCYAN,14)
+    d.text(600,310,'IPv6 NEEDS NO TRICKS LIKE NAT TO GIVE EVERY DEVICE ITS OWN ADDRESS.',12)
+    d.text(600,350,'(BAR LENGTHS NOT TO SCALE: TO SCALE, IPv4 WOULD BE LESS THAN A PIXEL.)',11)
+    F['v4v6']=d
     return F

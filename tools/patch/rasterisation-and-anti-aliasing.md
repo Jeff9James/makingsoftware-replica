@@ -29,3 +29,8 @@
 
 @@ without you ever noticing a single staircase
 ::dg recap | Ancient algorithms, still on the hot path |
+
+@@ We then loop through the points starting at
+::dg bresenham | Bresenham's line, pixel by pixel |
+@@ We only need to keep doing this for an eighth
+::dg midcircle | Midpoint circle: one eighth, mirrored |

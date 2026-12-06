@@ -81,3 +81,22 @@
 
 @@ Which is the real lesson of boolean operations.
 ::dg recap | The whole idea in four lines |
+
+@@ We can, of course, combine these filters together
+::dg venn3 | Three sets, seven regions |
+@@ The last two operations follow the same pattern.
+::dg xorderiv | XOR as union minus intersection |
+@@ These four little tables
+::dg demorgan | De Morgan's law |
+@@ The classic approach, going back to
+::dg crossparity | Inside or outside: count crossings |
+@@ That's really it.
+::dg compound | Results can have holes and several pieces |
+@@ A robust boolean library spends most of its code on this
+::dg tangent | Tangent shapes |
+@@ The curved versions are worse.
+::dg bezierints | Curve and curve intersections |
+@@ All four operations earn their place
+::dg subtractab | Subtract is not symmetric |
+@@ Which is the real lesson of boolean operations.
+::dg crescent | Subtract as a design tool |

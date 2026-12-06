@@ -64,3 +64,10 @@
 ::dg tinyprogram | The kernel is a program, convolution is its interpreter |
 
 ::dg effectsame | The whole toolbox in one table |
+
+@@ This process, of moving the kernel
+::dg slide1d | Sliding a kernel along a row |
+@@ Obviously, this gets a bit strange when we are near the edges
+::dg edgepad | Edge handling |
+@@ There's a clever trick that makes Gaussian blurs much faster
+::dg separable | Separable blur |

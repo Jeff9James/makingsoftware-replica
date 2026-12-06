@@ -79,7 +79,7 @@ def outline(d,A,Bp,keepA,keepB,sw=4,col='#d33'):
     for pc,ins in split_pieces(Bp,A):
         if keepB(ins): d.raw('<path d="%s" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round"/>'%(path_of(pc),'#2244ff',sw))
 OPS=[('UNION',lambda a:not a,lambda b:not b,'union','A + B'),('INTERSECT',lambda a:a,lambda b:b,'intersect','A x B'),('SUBTRACT (A - B)',lambda a:not a,lambda b:b,'subtract','A - B'),('EXCLUDE (XOR)',lambda a:True,lambda b:True,'exclude','A XOR B')]
-def figs():
+def figs_a():
     F={}
     # shapes
     A=circ(130,120,80); Bp=rect(110,90,150,110)
@@ -287,4 +287,97 @@ def figs():
     rows=[('LOGIC','TRUE / FALSE QUESTIONS ABOUT MEMBERSHIP'),('TABLES','OR, AND, XOR, NOT'),('GEOMETRY','FIND CROSSINGS, CLASSIFY PIECES, KEEP THE RIGHT ONES'),('REALITY','EDGE CASES AND ROUNDING MAKE IT HARD')]
     for i,(a,b) in enumerate(rows): d.box(150,70+i*80,240,62,a,[LBLUE,LCYAN,YELLOW,LPINK][i],14); d.box(410,70+i*80,640,62,b,WHITE,13)
     F['recap']=d
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def two(d,x,y,r=60,off=45,fa='#A0B4FF',fb='#FF9A9A',op=0.7):
+    d.raw('<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity="%s" stroke="#000" stroke-width="2"/>'%(x-off/2,y,r,fa,op))
+    d.raw('<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity="%s" stroke="#000" stroke-width="2"/>'%(x+off/2,y,r,fb,op))
+
+def figs_b():
+    F={}
+    d=D(1200,360,'subtractab'); d.text(600,26,'SUBTRACT IS NOT SYMMETRIC: A - B IS NOT B - A',15)
+    for i,(lab,keep) in enumerate([('A - B','a'),('B - A','b')]):
+        cx=330+i*540; cy=170
+        d.raw('<defs><clipPath id="c%d"><circle cx="%d" cy="%d" r="80"/></clipPath><clipPath id="e%d"><rect x="0" y="0" width="1200" height="400"/></clipPath></defs>'%(i,cx-45 if keep=='a' else cx+45,cy,i))
+        ca=(cx-45,'#A0B4FF'); cb=(cx+45,'#FF9A9A')
+        main,other=(ca,cb) if keep=='a' else (cb,ca)
+        d.raw('<circle cx="%d" cy="%d" r="80" fill="%s" stroke="none"/>'%(main[0],cy,main[1]))
+        d.raw('<circle cx="%d" cy="%d" r="80" fill="#fff" stroke="none"/>'%(other[0],cy))
+        d.raw('<circle cx="%d" cy="%d" r="80" fill="none" stroke="#999" stroke-dasharray="4 4"/>'%(other[0],cy))
+        d.text(cx,290,lab,16)
+    d.text(600,335,'THE DASHED OUTLINE IS THE SHAPE THAT WAS CUT AWAY. THE TOP SHAPE IS THE ONE THAT CUTS.',11)
+    F['subtractab']=d
+    d=D(1200,360,'xorderiv'); d.text(600,26,'XOR = UNION MINUS INTERSECTION',15)
+    items=[('A + B','#A0B4FF','#A0B4FF'),('A x B','#fff','#E0B0FF'),('A XOR B','#A0B4FF','#fff')]
+    for i,(lab,_,_) in enumerate(items):
+        cx=200+i*400; cy=160
+        if i==0:
+            d.raw('<circle cx="%d" cy="%d" r="70" fill="#C7D2FF" stroke="#000" stroke-width="2"/><circle cx="%d" cy="%d" r="70" fill="#C7D2FF" stroke="#000" stroke-width="2"/>'%(cx-40,cy,cx+40,cy))
+        elif i==1:
+            d.raw('<defs><clipPath id="xi"><circle cx="%d" cy="%d" r="70"/></clipPath></defs><circle cx="%d" cy="%d" r="70" fill="#fff" stroke="#bbb"/><circle cx="%d" cy="%d" r="70" fill="#fff" stroke="#bbb"/><circle cx="%d" cy="%d" r="70" fill="#E0B0FF" stroke="#000" stroke-width="2" clip-path="url(#xi)"/>'%(cx-40,cy,cx-40,cy,cx+40,cy,cx+40,cy))
+        else:
+            d.raw('<circle cx="%d" cy="%d" r="70" fill="#C7D2FF" stroke="#000" stroke-width="2"/><circle cx="%d" cy="%d" r="70" fill="#C7D2FF" stroke="#000" stroke-width="2"/><defs><clipPath id="xj"><circle cx="%d" cy="%d" r="70"/></clipPath></defs><circle cx="%d" cy="%d" r="70" fill="#fff" stroke="#000" stroke-width="2" clip-path="url(#xj)"/>'%(cx-40,cy,cx+40,cy,cx-40,cy,cx+40,cy))
+        d.text(cx,280,lab,15)
+    d.text(400,160,'-',34); d.text(800,160,'=',34)
+    d.text(600,335,'KEEP EVERYTHING IN EITHER SHAPE, THEN PUNCH OUT THE OVERLAP.',11)
+    F['xorderiv']=d
+    d=D(1200,380,'demorgan'); d.text(600,26,"DE MORGAN'S LAW: NOT(A AND B) = (NOT A) OR (NOT B)",15)
+    rows=[['A','B','A AND B','NOT(A AND B)','NOT A','NOT B','(NOT A) OR (NOT B)'],['0','0','0','1','1','1','1'],['0','1','0','1','1','0','1'],['1','0','0','1','0','1','1'],['1','1','1','0','0','0','0']]
+    d.table(80,70,rows,[90,90,140,190,110,110,330],50,12,fills=lambda r,c:(YELLOW if c in (3,6) else WHITE))
+    d.text(600,340,'THE TWO HIGHLIGHTED COLUMNS MATCH ROW BY ROW. SAME RULE FOR SHAPES: THE OUTSIDE OF AN INTERSECTION IS THE UNION OF THE OUTSIDES.',11)
+    F['demorgan']=d
+    d=D(1200,380,'venn3'); d.text(600,26,'THREE SETS MAKE SEVEN REGIONS (PLUS THE OUTSIDE)',15)
+    cx,cy=380,200
+    for (x,y,c) in [(cx-45,cy-30,'#A0B4FF'),(cx+45,cy-30,'#FF9A9A'),(cx,cy+50,'#FFF1A8')]:
+        d.raw('<circle cx="%d" cy="%d" r="95" fill="%s" fill-opacity="0.6" stroke="#000" stroke-width="2"/>'%(x,y,c))
+    for (x,y,t) in [(cx-80,cy-55,'A'),(cx+80,cy-55,'B'),(cx,cy+105,'C'),(cx,cy-60,'AB'),(cx-40,cy+10,'AC'),(cx+40,cy+10,'BC'),(cx,cy-8,'ABC')]:
+        d.text(x,y,t,13)
+    rows=[['REGION','MEANING'],['A','ONLY A'],['AB','A AND B, NOT C'],['ABC','ALL THREE'],['EVERYTHING ELSE','NONE OF THEM (0 IN THE TABLE)']]
+    d.table(650,100,rows,[170,340],44,12)
+    d.text(820,340,'N SETS GIVE 2^N - 1 REGIONS. FOR 3 THAT IS 7.',11)
+    F['venn3']=d
+    d=D(1200,380,'crossparity'); d.text(600,26,'IS A POINT INSIDE? COUNT THE CROSSINGS ON A RAY',15)
+    d.poly([(180,260),(240,100),(420,80),(520,200),(400,300)],'#EEF1FF',BLACK,2)
+    d.circle(330,190,6,PINK,BLACK,2); d.circle(120,120,6,YELLOW,BLACK,2)
+    d.arrow(336,190,700,190,dash='5 4'); d.arrow(126,120,700,120,dash='5 4')
+    for x,y in [(472,190)]: d.circle(x,y,5,BLACK,BLACK,1)
+    d.text(580,172,'1 CROSSING: INSIDE',12); d.text(560,100,'0 OR 2 CROSSINGS: OUTSIDE',12)
+    d.circle(300,120,0,WHITE); 
+    d.text(800,250,'ODD = INSIDE\nEVEN = OUTSIDE',14)
+    d.text(600,345,'THIS IS THE SAME EVEN-ODD TEST FILL RULES USE, AND HOW EACH SEGMENT GETS CLASSIFIED.',11)
+    F['crossparity']=d
+    d=D(1200,380,'compound'); d.text(600,26,'INTERSECT AND SUBTRACT CAN LEAVE HOLES AND SEVERAL PIECES',15)
+    d.rect(110,100,200,180,'#A0B4FF',BLACK,2); d.circle(210,190,50,WHITE,BLACK,2)
+    d.text(210,310,'SUBTRACT A CIRCLE FROM\nA SQUARE: ONE HOLE',12)
+    d.raw('<defs><clipPath id="cm"><rect x="440" y="140" width="40" height="100"/><rect x="540" y="140" width="40" height="100"/></clipPath></defs>')
+    d.rect(440,100,140,180,'#FF9A9A',BLACK,2); d.rect(480,100,60,180,WHITE,WHITE,0); d.line(480,100,480,280); d.line(540,100,540,280)
+    d.text(510,310,'CUT A SLOT THROUGH:\nTWO SEPARATE PIECES',12)
+    d.text(900,190,'THE RESULT IS NOT ALWAYS ONE\nOUTLINE. THE ALGORITHM RETURNS\nA LIST OF CLOSED CONTOURS.',12)
+    F['compound']=d
+    d=D(1200,380,'tangent'); d.text(600,26,'TANGENT SHAPES: THE CASE EVERY LIBRARY HAS TO DECIDE',15)
+    d.circle(210,170,70,'#A0B4FF',BLACK,2); d.circle(350,170,70,'#FF9A9A',BLACK,2); d.circle(280,170,5,BLACK,BLACK,1)
+    d.text(280,290,'TOUCHING AT ONE POINT',12)
+    d.circle(650,170,70,'#A0B4FF',BLACK,2); d.circle(790,168,70,'#FF9A9A',BLACK,2)
+    d.text(720,290,'OVERLAPPING BY 0.0001',12)
+    d.text(1000,170,'IS IT ONE SHAPE OR TWO?\nFLOATING-POINT ROUNDING\nDECIDES, UNLESS THE CODE\nSNAPS NEAR-MISSES.',11)
+    d.text(600,345,'NEAR-TANGENT CASES ARE WHERE NAIVE BOOLEAN CODE PRODUCES SLIVERS OR CRASHES.',11)
+    F['tangent']=d
+    d=D(1200,380,'bezierints'); d.text(600,26,'TWO CUBIC CURVES CAN CROSS UP TO NINE TIMES',15)
+    d.path('M100,300 C250,0 450,400 600,60',sw=3,stroke='#2d5bd8')
+    d.path('M100,60 C300,400 400,-60 600,300',sw=3,stroke='#c00')
+    d.text(900,150,'LINE vs LINE: 1 CROSSING\nLINE vs CUBIC: UP TO 3\nCUBIC vs CUBIC: UP TO 9',13)
+    d.text(900,260,'NO SIMPLE FORMULA: SOLVERS\nSUBDIVIDE THE CURVES UNTIL\nTHEIR BOXES STOP OVERLAPPING.',11)
+    F['bezierints']=d
+    d=D(1200,380,'crescent'); d.text(600,26,'SUBTRACT AS A DESIGN TOOL: DRAW SIMPLE, CUT TO SHAPE',15)
+    d.circle(200,180,80,'#FFF1A8',BLACK,2); d.text(200,300,'CIRCLE',12)
+    d.text(330,180,'-',34); d.circle(460,160,80,'#EEE',BLACK,2); d.text(460,300,'CIRCLE, SHIFTED',12)
+    d.text(590,180,'=',34)
+    d.raw('<defs><mask id="mc"><rect width="1200" height="400" fill="#fff"/><circle cx="800" cy="160" r="80" fill="#000"/></mask></defs><circle cx="740" cy="180" r="80" fill="#FFF1A8" stroke="none" mask="url(#mc)"/>')
+    d.text(760,300,'CRESCENT',12)
+    d.text(1000,180,'ONE CUT REPLACES\nDOZENS OF POINTS\nDRAWN BY HAND.',12)
+    F['crescent']=d
     return F

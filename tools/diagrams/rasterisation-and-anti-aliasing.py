@@ -31,7 +31,7 @@ def inside_grid(pts,H,W,rule='evenodd'):
     if rule=='evenodd': return (cr%2==1).astype(float)
     return (wn!=0).astype(float)
 
-def figs():
+def figs_a():
     F={}
     # --- scanline: one sweep across an arrow-ish polygon
     H,W=14,20
@@ -232,4 +232,48 @@ def figs():
     d.text(600,395,'EVERY LETTER ON YOUR SCREEN, ~50,000 TIMES A SECOND, WITH NO STAIRCASE IN SIGHT.',11)
     F['recap']=d
 
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    d=D(1200,420,'bresenham'); d.text(600,26,'A LINE FROM (0,0) TO (10,4): WHICH PIXELS TURN ON',15)
+    x0,y0,x1,y1=0,0,10,4; dx,dy=x1-x0,y1-y0; p=2*dy-dx; y=0; on=[]
+    for x in range(x0,x1+1):
+        on.append((x,y))
+        if p>0: y+=1; p-=2*dx
+        p+=2*dy
+    cell=44
+    for gy in range(5):
+        for gx in range(11):
+            f=PINK if (gx,gy) in on else WHITE
+            d.rect(100+gx*cell,60+(4-gy)*cell,cell,cell,f,'#bbb',1)
+    d.line(100,60+4*cell+cell/2-0,100+10*cell+cell,60+0*cell+cell/2,stroke='#2d5bd8',sw=2,dash='6 4')
+    d.text(900,110,'ERROR TERM p DECIDES:\np <= 0: STEP RIGHT\np > 0: STEP RIGHT AND UP',12,'start')
+    d.text(900,200,'ONLY INTEGER ADDS AND\nCOMPARES. NO DIVISION,\nNO FLOATING POINT.',12,'start')
+    d.text(600,395,'THE DASHED BLUE LINE IS THE IDEAL LINE. PINK PIXELS ARE THE ONES THE ALGORITHM CHOSE.',11)
+    F['bresenham']=d
+    d=D(1200,460,'midcircle'); d.text(600,26,'A CIRCLE OF RADIUS 8: COMPUTE ONE EIGHTH, MIRROR THE REST',15)
+    r=8; pix=set(); x=0; yy=r; pp=1-r
+    while x<=yy:
+        for a,b in [(x,yy),(yy,x),(-x,yy),(-yy,x),(x,-yy),(yy,-x),(-x,-yy),(-yy,-x)]: pix.add((a,b))
+        x+=1
+        if pp<0: pp+=2*x+1
+        else: yy-=1; pp+=2*(x-yy)+1
+    cell=22; ox,oy=300,250
+    base=set()
+    x=0;yy=r;pp=1-r
+    while x<=yy:
+        base.add((x,yy)); x+=1
+        if pp<0: pp+=2*x+1
+        else: yy-=1; pp+=2*(x-yy)+1
+    for (a,b) in pix:
+        d.rect(ox+a*cell-cell/2,oy-b*cell-cell/2,cell,cell,YELLOW if (a,b) in base else PINK,BLACK,1)
+    d.circle(ox,oy,r*cell,'none','#2d5bd8',1.5,'5 4')
+    d.text(750,150,'YELLOW: THE EIGHTH THE\nALGORITHM WALKS',12,'start'); d.text(750,230,'PINK: THE SAME PIXELS FLIPPED\nINTO THE OTHER SEVEN EIGHTHS',12,'start')
+    d.text(750,330,'%d PIXELS TOTAL FROM %d COMPUTED'%(len(pix),len(base)),12,'start')
+    F['midcircle']=d
     return F

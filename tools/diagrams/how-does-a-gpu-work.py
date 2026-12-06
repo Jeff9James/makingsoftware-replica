@@ -7,7 +7,7 @@ def lanes(d,x,y,n,w,h,fn,size=10):
         f,t=fn(i)
         d.box(x+i*w,y,w-4,h,t,f,size)
 
-def figs():
+def figs_a():
     F={}
     # --- dependency chain limits pipelining
     d=D(1200,360,'depend'); d.text(600,26,'WHY ONE INSTRUCTION STREAM CAN ONLY OVERLAP SO MUCH',15)
@@ -239,4 +239,47 @@ def figs():
     d.text(600,320,'THE TRICK IS KNOWING WHICH BET YOUR PROBLEM MATCHES.',12)
     F['bothchips']=d
 
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    d=D(1200,380,'fetchcycle'); d.text(600,26,'THE CPU LIFE-CYCLE: FETCH, DECODE, EXECUTE, REPEAT',15)
+    labs=['FETCH\nREAD THE INSTRUCTION\nAT THE PROGRAM COUNTER','DECODE\nWORK OUT WHAT IT MEANS','EXECUTE\nALU DOES THE OPERATION','WRITE BACK\nSTORE THE RESULT']
+    for i,l in enumerate(labs): d.box(80+i*270,110,230,110,l,[LBLUE,LCYAN,YELLOW,LGREEN][i],11)
+    for i in range(3): d.arrow(314+i*270,165,346+i*270-0,165,sw=2)
+    d.path('M1110,230 C1110,320 90,320 90,230',sw=2,arrow=True); d.text(600,300,'PC + 1, NEXT INSTRUCTION',12)
+    d.text(600,358,'BILLIONS OF TIMES A SECOND, ONE CORE.',11)
+    F['fetchcycle']=d
+    d=D(1200,420,'pipetime'); d.text(600,26,'PIPELINING: OVERLAP THE STAGES OF DIFFERENT INSTRUCTIONS',15)
+    st=['F','D','E','W']
+    d.text(90,100,'NO PIPELINE',12,'end')
+    for i in range(3):
+        for k in range(4): d.box(110+(i*4+k)*60,80,56,40,st[k],[LBLUE,LCYAN,YELLOW,LGREEN][k],12)
+    d.text(90,230,'PIPELINED',12,'end')
+    for i in range(3):
+        for k in range(4): d.box(110+(i+k)*60,160+i*45,56,40,st[k],[LBLUE,LCYAN,YELLOW,LGREEN][k],12)
+    d.text(870,110,'3 INSTRUCTIONS: 12 CYCLES',12,'start'); d.text(600,360,'PIPELINED: 6 CYCLES FOR THE SAME THREE. ONE FINISHES PER CYCLE ONCE THE PIPE IS FULL.',12)
+    d.text(600,395,'A BRANCH THE CPU GUESSED WRONG EMPTIES THE PIPE.',11)
+    F['pipetime']=d
+    d=D(1200,420,'corescmp'); d.text(600,26,'A FEW BIG CORES vs THOUSANDS OF SMALL ONES',15)
+    d.text(300,70,'CPU: 8 CORES',13); d.text(900,70,'GPU: THOUSANDS OF ALUs',13)
+    for i in range(8):
+        r,c=divmod(i,4); d.box(130+c*85,100+r*110,75,100,'CORE',LBLUE,10)
+    d.rect(130,330,330,30,YELLOW,BLACK,1); d.text(295,345,'BIG CACHE + CONTROL LOGIC',10)
+    for r in range(18):
+        for c in range(32): d.rect(640+c*10,100+r*11,8,9,LPINK,BLACK,0.5)
+    d.text(800,320,'EACH ALU IS TINY. MOST SILICON GOES TO MATHS, NOT CONTROL.',11)
+    d.text(600,400,'CPU: FAST ON ONE THING. GPU: SLOWER ON ONE THING, FAR MORE THINGS AT ONCE.',11)
+    F['corescmp']=d
+    d=D(1200,400,'warp'); d.text(600,26,'A WARP: 32 THREADS, ONE INSTRUCTION AT A TIME',15)
+    for i in range(32):
+        r,c=divmod(i,16); d.box(160+c*50,80+r*70,46,52,'T%d'%i,[LBLUE,LCYAN][r],10)
+    d.text(600,235,'ONE PROGRAM COUNTER SHARED BY ALL 32',13)
+    d.box(380,260,440,50,'ADD r1, r2, r3  (EVERY THREAD, AT ONCE)',YELLOW,12)
+    d.text(600,350,'EACH THREAD HAS ITS OWN DATA (ITS OWN PIXEL) BUT THEY MARCH IN LOCKSTEP.',11)
+    F['warp']=d
     return F

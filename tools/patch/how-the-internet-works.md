@@ -42,3 +42,18 @@
 
 @@ no center to stop you from building something nobody planned for
 ::dg nocenter | A network with no center has no center to break |
+
+@@ You can sort of think of this as a stack of nested protocols
+::dg encap | Encapsulation |
+@@ There are two standards for IP addresses
+::dg v4v6 | IPv4 and IPv6 address space |
+@@ That `/16` is a network prefix
+::dg ipbits | An IPv4 address and its prefix |
+@@ Computer A sends out an ARP frame
+::dg arpseq | ARP request and reply |
+@@ We have a bunch of critical information in the IP header.
+::dg ipheader | The IPv4 header |
+@@ Fragmentation is worth a word
+::dg frag | Fragmentation |
+@@ Conceptually, almost nothing
+::dg fwdtable | A forwarding table |

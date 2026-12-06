@@ -54,3 +54,12 @@
 
 @@ fast code is mostly about *doing less work*
 ::dg recap | So what makes code fast? |
+
+@@ With logarithmic algorithms the time grows
+::dg bsteps | Binary search, step by step |
+@@ To sort our list, we split it in half
+::dg mergetree | Merge sort |
+@@ Let's scale it down.
+::dg birthday | Pairs grow quadratically |
+@@ An `O(1)` algorithm takes the same number
+::dg hashlookup | A hash table lookup |

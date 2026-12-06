@@ -2,7 +2,7 @@ from dg import *
 from dg import _flow
 import math, numpy as np
 
-def figs():
+def figs_a():
     F={}
     # --- lookup table
     d=D(1200,420,'lookup'); d.text(600,26,'THE LOOKUP TABLE: COMPUTE ONCE, READ FOREVER',15)
@@ -197,4 +197,63 @@ def figs():
     d.text(600,340,'DOING LESS WORK BEATS DOING WORK FASTER.',13)
     F['recap']=d
 
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    d=D(1200,400,'bsteps'); d.text(600,26,'BINARY SEARCH: 16 SORTED ITEMS, FIND 11 IN AT MOST 4 STEPS',15)
+    items=list(range(1,17)); lo,hi=0,15; target=11; y=70
+    for step in range(5):
+        mid=(lo+hi)//2
+        for i,v in enumerate(items):
+            f=WHITE if i<lo or i>hi else (YELLOW if i==mid else LBLUE)
+            d.box(120+i*58,y,56,36,str(v),f if lo<=i<=hi else GREY,12)
+        d.text(90,y+18,'STEP %d'%(step+1),11,'end')
+        if items[mid]==target: d.text(1070,y+18,'FOUND',13); break
+        if items[mid]<target: lo=mid+1
+        else: hi=mid-1
+        y+=62
+    d.text(600,385,'EVERY STEP THROWS AWAY HALF OF WHAT IS LEFT. DOUBLING THE LIST ADDS ONE STEP.',11)
+    F['bsteps']=d
+    d=D(1200,480,'mergetree'); d.text(600,26,'MERGE SORT: SPLIT ALL THE WAY DOWN, THEN MERGE BACK UP',15)
+    levels=[[ '5 2 8 1 9 3 7 4' ],['5 2 8 1','9 3 7 4'],['5 2','8 1','9 3','7 4'],['5','2','8','1','9','3','7','4']]
+    for r,lv in enumerate(levels):
+        n=len(lv); w=1000/n
+        for i,t in enumerate(lv): d.box(100+i*w+4,60+r*55,w-8,40,t,LBLUE,12)
+    d.text(600,282,'v  SPLIT: log n LEVELS      ^  MERGE: n WORK PER LEVEL',11)
+    up=[['2 5','1 8','3 9','4 7'],['1 2 5 8','3 4 7 9'],['1 2 3 4 5 7 8 9']]
+    for r,lv in enumerate(up):
+        n=len(lv); w=1000/n
+        for i,t in enumerate(lv): d.box(100+i*w+4,290+r*0+ (2-r)*0 + r*0,0,0) if False else None
+    y0=305
+    for r,lv in enumerate(up):
+        n=len(lv); w=1000/n
+        for i,t in enumerate(lv): d.box(100+i*w+4,y0+r*40-0,w-8,34,t,LGREEN,12)
+    d.text(600,455,'log n LEVELS x n WORK PER LEVEL = n log n',12)
+    F['mergetree']=d
+    d=D(1200,380,'birthday'); d.text(600,26,'EVERY NEW PERSON COMPARES WITH EVERYONE ALREADY THERE',15)
+    import math
+    for k,n in enumerate([2,3,4,5,6]):
+        cx=130+k*220; cy=170
+        pts=[(cx+55*math.cos(2*math.pi*i/n-math.pi/2),cy+55*math.sin(2*math.pi*i/n-math.pi/2)) for i in range(n)]
+        for i in range(n):
+            for j in range(i+1,n): d.line(pts[i][0],pts[i][1],pts[j][0],pts[j][1],stroke='#2d5bd8')
+        for x,y in pts: d.circle(x,y,7,YELLOW,BLACK,2)
+        d.text(cx,265,'%d PEOPLE\n%d COMPARISONS'%(n,n*(n-1)//2),12)
+    d.text(600,330,'n(n-1)/2 PAIRS: 23 PEOPLE = 253 PAIRS. 100 PEOPLE = 4,950. THAT IS O(n^2).',12)
+    F['birthday']=d
+    d=D(1200,380,'hashlookup'); d.text(600,26,'O(1): A HASH TABLE JUMPS STRAIGHT TO THE SLOT',15)
+    d.box(80,120,160,60,'KEY: "ana"',LBLUE,13); d.box(330,120,180,60,'hash("ana") = 5',YELLOW,13)
+    d.arrow(240,150,326,150,sw=2)
+    for i in range(8):
+        d.box(620+i*60,130,56,40,'' if i!=5 else 'ana: 42',LPINK if i==5 else WHITE,10); d.text(648+i*60,190,str(i),11)
+    d.arrow(510,150,616+5*60,150-5,sw=2) if False else d.arrow(510,150,616,150,sw=0)
+    d.arrow(790,260,790+0,175,sw=0) if False else None
+    d.line(590+5*60+30,260,590+5*60+30,176,arrow=True,sw=2); d.text(590+5*60+30,285,'ONE JUMP',12)
+    d.text(600,350,'THE SAME ONE STEP FOR 10 ITEMS OR 10 MILLION. (COLLISIONS ADD A LITTLE WORK.)',11)
+    F['hashlookup']=d
     return F

@@ -54,3 +54,12 @@
 
 @@ before you accidentally run a stadium's worth of sandwich makers on a recipe for one
 ::dg whichone | Knowing which bet your problem matches |
+
+@@ This process of fetching, decoding and executing
+::dg fetchcycle | The fetch-decode-execute cycle |
+@@ The solution was **
+::dg pipetime | Pipelined vs not |
+@@ So the GPU makes a very different trade
+::dg corescmp | CPU cores vs GPU cores |
+@@ The model is called SIMT
+::dg warp | A warp |

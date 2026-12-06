@@ -62,7 +62,7 @@ def sobel2d(a):
     gy=sum(ky[r,c]*p[r:r+a.shape[0],c:c+a.shape[1]] for r in range(3) for c in range(3))
     return gx,gy
 
-def figs():
+def figs_a():
     F={}
 
     # --- shar pen kernels side by side
@@ -348,4 +348,44 @@ def figs():
     d.text(600,395,'SO THE 2D PASS CAN RUN AS TWO 1D PASSES - HORIZONTAL, THEN VERTICAL.',12)
     F['gauss1d']=d
 
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    sig=[1,3,5,2,8,4,6]; k=[1/3]*3
+    d=D(1200,420,'slide1d'); d.text(600,26,'SLIDING A [1/3 1/3 1/3] KERNEL ALONG A ROW OF PIXELS',15)
+    d.text(80,100,'INPUT',12,'end')
+    for i,v in enumerate(sig): d.box(110+i*110,80,100,40,str(v),LBLUE,14)
+    out=[sum(sig[j+i-1]*k[j] for j in range(3)) for i in range(1,6)]
+    d.text(80,300,'OUTPUT',12,'end')
+    for i,v in enumerate(out): d.box(220+i*110,280,100,40,'%.2f'%v,LGREEN,14)
+    d.rect(110+110*2,72,320,56,'none','#c00',2)
+    d.text(600,190,'(5 + 2 + 8) / 3 = 5.00',14,fill='#c00')
+    d.arrow(490,130,490,274,sw=2,stroke='#c00')
+    d.text(600,365,'EACH OUTPUT IS A WEIGHTED SUM OF A PIXEL AND ITS NEIGHBOURS. SLIDE ONE STEP AND REPEAT.',11)
+    d.text(600,395,'SPIKES (8) GET SMOOTHED: 2, 8, 4 BECOME 4.67.',11)
+    F['slide1d']=d
+    d=D(1200,420,'edgepad'); d.text(600,26,'AT THE EDGE THE KERNEL HANGS OFF THE IMAGE. FOUR WAYS TO INVENT THE MISSING PIXEL',15)
+    row=[3,6,9,4]
+    modes=[('ZERO','0 3 6 9 4 0'),('CLAMP','3 3 6 9 4 4'),('WRAP','4 3 6 9 4 3'),('MIRROR','6 3 6 9 4 9')]
+    for i,(m,t) in enumerate(modes):
+        y=80+i*75; vals=t.split()
+        d.text(150,y+20,m,13,'end')
+        for k,v in enumerate(vals):
+            ex=(k==0 or k==5)
+            d.box(180+k*70,y,66,40,v,PINK if ex else LBLUE,14)
+    d.text(900,200,'BLUE = REAL PIXELS\nPINK = INVENTED ONES',12)
+    d.text(600,395,'CLAMP (REPEAT THE EDGE) IS THE USUAL DEFAULT FOR IMAGES.',11)
+    F['edgepad']=d
+    d=D(1200,380,'separable'); d.text(600,26,'A 2D GAUSSIAN = ONE HORIZONTAL PASS + ONE VERTICAL PASS',15)
+    d.box(80,100,160,160,'2D KERNEL\n9 x 9 = 81 MULTIPLIES\nPER PIXEL',LPINK,12)
+    d.text(330,180,'=',34)
+    d.box(400,160,270,34,'1 x 9 (HORIZONTAL)',LBLUE,12); d.text(740,177,'THEN',12); d.box(790,100,34,160,'',LCYAN,12); d.text(900,180,'9 x 1\n(VERTICAL)',12)
+    d.text(600,310,'9 + 9 = 18 MULTIPLIES PER PIXEL INSTEAD OF 81. FOR A 51 x 51 KERNEL IT IS 102 vs 2,601.',12)
+    d.text(600,350,'ONLY WORKS BECAUSE THE GAUSSIAN FACTORS INTO ONE FUNCTION OF x TIMES ONE OF y.',11)
+    F['separable']=d
     return F
