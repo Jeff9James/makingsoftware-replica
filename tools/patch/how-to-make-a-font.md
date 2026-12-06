@@ -99,3 +99,34 @@
 
 @@ Look at the vertical strokes, called **stems**
 ::dg contrast | Contrast: thick and thin strokes (optionally with serifs) |
+
+@@ Anyway, there are a lot more terms
+::dg anatomy | Anatomy of a letter |
+@@ The word font itself comes from
+::dg casting | A case of cast sorts |
+@@ Typesetters would use thin strips
+::dg leading | Leading |
+@@ The glyph data is translated to actual characters
+::dg cmapflow | cmap: code point to glyph ID |
+@@ These runs are important because
+::dg bidi | Text runs |
+@@ This format is kind of clever
+::dg ttpoints | TrueType on- and off-curve points |
+@@ The `loca` table simply stores
+::dg loca | loca and glyf |
+@@ The LSB is the amount of left padding
+::dg sidebearings | Advance width and side bearings |
+@@ If you've used a vector tool like Figma
+::dg winding | Contour direction |
+@@ Overlapping contours deserve
+::dg overlap | Removing overlaps |
+@@ Package.
+::dg woff2 | Web font packaging |
+@@ There's also the question of *coverage*
+::dg coverage | Coverage across scripts |
+@@ You can also add **intermediate masters**
+::dg designspace | Two-axis design space |
+@@ Other features have the same shape
+::dg featuresample | OpenType features, before and after |
+@@ On a 1000 unit em, a typical sans-serif
+::dg xheightcmp | X-height varies between fonts |

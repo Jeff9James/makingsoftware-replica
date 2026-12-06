@@ -1137,5 +1137,20 @@
  "/diagrams/scalable-vector-graphics/crisp.png": "/media/dg-scalable-vector-graphics-crisp.png",
  "/diagrams/scalable-vector-graphics/currentcolor.png": "/media/dg-scalable-vector-graphics-currentcolor.png",
  "/diagrams/scalable-vector-graphics/nodecost.png": "/media/dg-scalable-vector-graphics-nodecost.png",
- "/diagrams/scalable-vector-graphics/convert.png": "/media/dg-scalable-vector-graphics-convert.png"
+ "/diagrams/scalable-vector-graphics/convert.png": "/media/dg-scalable-vector-graphics-convert.png",
+ "/diagrams/how-to-make-a-font/anatomy.png": "/media/dg-how-to-make-a-font-anatomy.png",
+ "/diagrams/how-to-make-a-font/casting.png": "/media/dg-how-to-make-a-font-casting.png",
+ "/diagrams/how-to-make-a-font/leading.png": "/media/dg-how-to-make-a-font-leading.png",
+ "/diagrams/how-to-make-a-font/cmapflow.png": "/media/dg-how-to-make-a-font-cmapflow.png",
+ "/diagrams/how-to-make-a-font/bidi.png": "/media/dg-how-to-make-a-font-bidi.png",
+ "/diagrams/how-to-make-a-font/ttpoints.png": "/media/dg-how-to-make-a-font-ttpoints.png",
+ "/diagrams/how-to-make-a-font/loca.png": "/media/dg-how-to-make-a-font-loca.png",
+ "/diagrams/how-to-make-a-font/sidebearings.png": "/media/dg-how-to-make-a-font-sidebearings.png",
+ "/diagrams/how-to-make-a-font/winding.png": "/media/dg-how-to-make-a-font-winding.png",
+ "/diagrams/how-to-make-a-font/overlap.png": "/media/dg-how-to-make-a-font-overlap.png",
+ "/diagrams/how-to-make-a-font/woff2.png": "/media/dg-how-to-make-a-font-woff2.png",
+ "/diagrams/how-to-make-a-font/coverage.png": "/media/dg-how-to-make-a-font-coverage.png",
+ "/diagrams/how-to-make-a-font/designspace.png": "/media/dg-how-to-make-a-font-designspace.png",
+ "/diagrams/how-to-make-a-font/featuresample.png": "/media/dg-how-to-make-a-font-featuresample.png",
+ "/diagrams/how-to-make-a-font/xheightcmp.png": "/media/dg-how-to-make-a-font-xheightcmp.png"
 }

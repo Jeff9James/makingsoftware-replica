@@ -7,7 +7,7 @@ def lines(d,x,y0,w,items):
         d.line(x,yy,x+w,yy,sw=1.5,stroke=col)
         d.text(x-12,yy+4,lab,11,'end',fill=col)
 
-def figs():
+def figs_a():
     F={}
     # vertical metrics lines w/ letters
     d=D(1200,420,'vmetrics'); d.text(600,26,'THE HORIZONTAL LINES EVERY LATIN TYPEFACE IS BUILT ON',15)
@@ -254,4 +254,145 @@ def figs():
     d.table(150,70,rows,[260,640],48,13)
     d.text(600,340,'A SMALL PROGRAM FOR TURNING TEXT INTO PICTURES.',13)
     F['recap']=d
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def big(d,x,y,ch,size=120,fill='#222',fam='DejaVu Serif, serif',w=400,anchor='middle'):
+    d.raw('<text x="%s" y="%s" font-size="%s" font-family="%s" font-weight="%s" text-anchor="%s" fill="%s">%s</text>'%(x,y,size,fam,w,anchor,fill,ch))
+
+def figs_b():
+    F={}
+    d=D(1200,460,'anatomy'); d.text(600,26,'PARTS OF A LETTER: A SMALL GLOSSARY, ON A DRAWN n',15)
+    d.path('M300,360 L300,160 L350,160 L350,190 Q380,150 450,150 Q540,150 540,240 L540,360 L490,360 L490,250 Q490,200 440,200 Q350,200 350,260 L350,360 Z',fill='#C7D2FF',sw=3)
+    for (x1,y1,x2,y2,t,al) in [(325,300,170,300,'STEM','end'),(440,170,440,110,'SHOULDER (ARCH)','middle'),(420,290,700,290,'COUNTER (THE OPEN SPACE\nINSIDE OR BESIDE A STROKE)','start'),(515,355,700,375,'TERMINAL / FOOT','start'),(300,160,170,160,'X-HEIGHT LINE','end')]:
+        d.line(x1,y1,x2,y2,stroke='#c00'); d.text(x2+(8 if al=='start' else -8),y2-(0 if al!='middle' else 14),t,12,anchor=al,fill='#c00')
+    d.line(250,360,600,360,sw=2); d.text(630,360,'BASELINE',11,'start')
+    d.text(600,430,'THE VOCABULARY COMES FROM METAL TYPE. A TYPEFACE NAMES EVERY PART SO DESIGNERS CAN TALK ABOUT THEM.',11)
+    F['anatomy']=d
+    d=D(1200,380,'casting'); d.text(600,26,'WHERE "FONT" COMES FROM: A CASE OF CAST METAL SORTS',15)
+    d.rect(100,70,380,200,'#F3E7CF',BLACK,2)
+    for i,ch in enumerate('ABCDEFGH'):
+        r,c=divmod(i,4); x=125+c*90; y=95+r*80
+        d.rect(x,y,70,64,'#d8d8d8',BLACK,1); big(d,x+35,y+48,ch,48,'#111',w=700)
+    d.text(290,300,'A CASE: ONE SORT PER CHARACTER,\nMANY COPIES OF EACH',12)
+    d.arrow(500,170,590,170,sw=2)
+    d.rect(600,100,480,80,'#eee',BLACK,1)
+    for i,ch in enumerate('FONT'): 
+        d.rect(620+i*105,110,95,60,'#d8d8d8',BLACK,1); big(d,620+i*105+47,160,ch,52,'#111',w=700)
+    d.text(840,215,'COMPOSED INTO A LINE',12)
+    d.text(600,345,'FONDRE = TO MELT. A FONT WAS ONE SIZE AND STYLE OF TYPE: 12PT BASKERVILLE, 12PT ITALIC...',11)
+    F['casting']=d
+    d=D(1200,380,'leading'); d.text(600,26,'LEADING: STRIPS OF LEAD BETWEEN LINES OF TYPE',15)
+    for i,(lh,lab) in enumerate([(26,'TIGHT (100%)'),(34,'NORMAL (130%)'),(46,'LOOSE (175%)')]):
+        x=80+i*380
+        d.rect(x,60,330,260,'#fafafa','#ddd',1)
+        for k in range(5):
+            y=100+k*lh
+            d.line(x+20,y,x+310,y,sw=3 if False else 2,stroke='#333')
+            d.rect(x+20,y-18,290,1,'#eee','#eee',0)
+        d.text(x+165,345,lab,12)
+    d.text(600,372,'CSS line-height IS THE SAME IDEA: THE DISTANCE FROM ONE BASELINE TO THE NEXT.',11)
+    F['leading']=d
+    d=D(1200,420,'cmapflow'); d.text(600,26,'cmap: CHARACTER CODE TO GLYPH ID',15)
+    d.box(80,100,160,70,'"A"',WHITE,22); d.box(340,100,200,70,'U+0041',LBLUE,18); d.box(640,100,180,70,'cmap',YELLOW,18); d.box(920,100,200,70,'GLYPH ID 36',LCYAN,16)
+    for a,b in [(240,340),(540,640),(820,920)]: d.arrow(a+4,135,b-4,135,sw=2)
+    d.table(340,220,[['CODE POINT','GLYPH ID'],['U+0041','36'],['U+0042','37'],['U+00C4 (A WITH DIAERESIS)','170']],[260,160],32,11)
+    d.text(600,395,'THE FONT NUMBERS ITS OWN GLYPHS. cmap IS THE PHONE BOOK FROM UNICODE TO THOSE NUMBERS.',11)
+    F['cmapflow']=d
+    d=D(1200,400,'bidi'); d.text(600,26,'TEXT RUNS: THE LINE IS SPLIT BY DIRECTION AND SCRIPT BEFORE SHAPING',15)
+    runs=[('HELLO','LTR / LATIN',BLUE,150),('שלום','RTL / HEBREW',PINK,150),('WORLD 42','LTR / LATIN',BLUE,190)]
+    x=100
+    for t,l,c,w in runs:
+        d.box(x,100,w*1.6,70,t,c,22); d.text(x+w*0.8,200,l,12); x+=w*1.6+20
+    d.arrow(600,230,600,280,sw=2)
+    d.text(600,310,'EACH RUN IS SHAPED AS ITS OWN ISOLATED UNIT, THEN THE RUNS ARE REORDERED FOR DISPLAY.',12)
+    d.text(600,360,'STRONG CHARACTERS (LETTERS) SET THE DIRECTION; WEAK ONES (DIGITS, SPACES) JOIN A NEIGHBOUR.',11)
+    F['bidi']=d
+    d=D(1200,420,'ttpoints'); d.text(600,26,'TRUETYPE POINTS: ON-CURVE POINTS AND OFF-CURVE CONTROL POINTS',15)
+    on=[(150,300),(150,120),(450,120)]
+    d.path('M150,300 L150,160 Q150,100 210,100 L330,100 Q390,100 390,160 L390,300 Z',fill='#EEF1FF',sw=2)
+    pts=[(150,300,1),(150,160,1),(150,100,0),(210,100,1),(330,100,1),(390,100,0),(390,160,1),(390,300,1)]
+    for x,y,o in pts:
+        d.circle(x,y,7,YELLOW if o else PINK,BLACK,2)
+    d.text(270,350,'LINE: TWO ON-CURVE POINTS IN A ROW',12)
+    d.table(600,100,[['FLAG','MEANING'],['ON','POINT ON THE OUTLINE'],['OFF','QUADRATIC CONTROL POINT'],['OFF, OFF','IMPLIED ON-POINT BETWEEN THEM']],[140,300],40,12)
+    d.text(790,300,'ONE OFF POINT BETWEEN TWO ON POINTS = ONE QUADRATIC CURVE.',11)
+    F['ttpoints']=d
+    d=D(1200,360,'loca'); d.text(600,26,'loca: A TABLE OF OFFSETS INTO glyf',15)
+    d.table(100,70,[['GLYPH ID','OFFSET'],['0','0'],['1','52'],['2','140'],['3','260']],[110,110],40,12)
+    xs=[0,52,140,260,330]; names=['.notdef','space','A','B']
+    for i,nm in enumerate(names):
+        x=500+xs[i]*1.8; w=(xs[i+1]-xs[i])*1.8
+        d.box(x,120,w,100,nm,[LBLUE,LCYAN,YELLOW,LPINK][i],12)
+    d.text(790,260,'glyf: GLYPH DATA, ONE AFTER THE OTHER',12)
+    for i in range(4): d.arrow(210,130+i*40-10 if i else 130,500+xs[i]*1.8,150,sw=1)
+    d.text(600,330,'GLYPH N STARTS AT loca[N] AND ENDS AT loca[N+1]. NO SEARCHING.',11)
+    F['loca']=d
+    d=D(1200,420,'sidebearings'); d.text(600,26,'ADVANCE WIDTH = LSB + GLYPH WIDTH + RSB',15)
+    d.rect(300,80,300,260,'#F7F7F7',BLACK,1)
+    d.rect(360,110,180,230,'#C7D2FF',BLACK,1); big(d,450,330,'H',250,'#333')
+    d.line(300,340,600,340,sw=2)
+    d.dim(300,370,360,370,'LSB'); d.dim(360,370,540,370,'GLYPH'); d.dim(540,370,600,370,'RSB')
+    d.dim(300,395,600,395,'ADVANCE WIDTH',12)
+    d.text(850,170,'NEXT GLYPH STARTS AT\nPEN + ADVANCE WIDTH',12); d.arrow(720,170,610,200,sw=1)
+    d.line(600,70,600,350,dash='4 3',stroke='#c00')
+    d.text(600,60,'PEN MOVES HERE',11,fill='#c00')
+    F['sidebearings']=d
+    d=D(1200,380,'winding'); d.text(600,26,'CONTOUR DIRECTION: OUTER SHAPES AND HOLES TURN OPPOSITE WAYS',15)
+    d.circle(300,180,110,LBLUE,BLACK,2); d.circle(300,180,50,WHITE,BLACK,2)
+    d.raw('<path d="M300,60 A120,120 0 0,1 420,180" fill="none" stroke="#c00" stroke-width="3" marker-end="url(#ar)"/>')
+    d.raw('<path d="M300,230 A50,50 0 0,0 250,180" fill="none" stroke="#2d5bd8" stroke-width="3" marker-end="url(#ar)"/>')
+    d.text(300,330,'OUTER: CLOCKWISE (TRUETYPE)\nINNER: COUNTER-CLOCKWISE',12)
+    d.table(600,100,[['FORMAT','OUTER CONTOUR'],['TRUETYPE','CLOCKWISE'],['POSTSCRIPT / CFF','COUNTER-CLOCKWISE']],[180,260],44,12)
+    d.text(820,270,'WRONG DIRECTION = THE HOLE FILLS IN\nUNDER THE NONZERO RULE.',12)
+    F['winding']=d
+    d=D(1200,380,'overlap'); d.text(600,26,'OVERLAPPING CONTOURS: FINE TO DRAW, FIXED BEFORE SHIPPING',15)
+    d.rect(110,110,140,160,BLUE,BLACK,2); d.rect(180,170,200,70,PINK,BLACK,2)
+    d.text(245,300,'AS DRAWN: TWO SHAPES\nOVERLAP',12)
+    d.arrow(420,190,520,190,sw=2); d.text(470,165,'REMOVE\nOVERLAP',11)
+    d.path('M580,110 L720,110 L720,170 L850,170 L850,240 L720,240 L720,270 L580,270 Z',fill=PURPLE,sw=2)
+    d.text(715,300,'MERGED: ONE OUTLINE',12)
+    d.text(1000,190,'WHY IT MATTERS:\nVARIABLE FONTS AND SOME\nRENDERERS MISHANDLE\nOVERLAPS',11)
+    F['overlap']=d
+    d=D(1200,380,'woff2'); d.text(600,26,'PACKAGING FOR THE WEB: SAME FONT, SMALLER FILE',15)
+    vals=[100,62,38,30]; labs=['TTF (RAW)','WOFF (ZLIB)','WOFF2 (BROTLI)','WOFF2 SUBSET (LATIN)']
+    for i,v in enumerate(vals):
+        d.rect(300,80+i*60,v*6,40,[GREY,LBLUE,YELLOW,GREEN][i],BLACK,1); d.text(290,100+i*60,labs[i],12,'end'); d.text(310+v*6,100+i*60,'~%d%%'%v,12,'start')
+    d.text(600,345,'NUMBERS ARE ILLUSTRATIVE. WOFF2 ALSO TRANSFORMS glyf DATA BEFORE COMPRESSING IT.',11)
+    F['woff2']=d
+    d=D(1200,420,'coverage'); d.text(600,26,'COVERAGE: ONE FONT, MANY SCRIPTS (ILLUSTRATIVE GLYPH COUNTS)',15)
+    rows=[('BASIC LATIN',95),('LATIN EXTENDED',600),('GREEK',150),('CYRILLIC',350),('ARABIC (WITH SHAPING FORMS)',700),('DEVANAGARI (WITH CONJUNCTS)',900),('CJK IDEOGRAPHS',20000)]
+    import math
+    for i,(n,v) in enumerate(rows):
+        w=40+math.log10(v)*190-190
+        d.rect(360,70+i*46,max(w,8),30,[BLUE,CYAN,PINK,YELLOW,GREEN,PURPLE,ORANGE][i],BLACK,1)
+        d.text(350,85+i*46,n,12,'end'); d.text(370+max(w,8),85+i*46,'~%d'%v,12,'start')
+    d.text(600,405,'LOG SCALE. SCRIPTS WITH SHAPING AND JOINING NEED MANY MORE GLYPHS THAN LETTERS.',11)
+    F['coverage']=d
+    d=D(1200,420,'designspace'); d.text(600,26,'A TWO-AXIS DESIGN SPACE: WEIGHT x WIDTH',15)
+    d.axes(200,70,700,260,'WEIGHT (wght)','WIDTH (wdth)')
+    for i,(x,y) in enumerate([(200,330),(900,330),(200,70),(900,70)]):
+        d.circle(x,y,12,YELLOW,BLACK,2)
+    d.text(200,355,'LIGHT NARROW',11); d.text(900,355,'BOLD NARROW',11); d.text(200,50,'LIGHT WIDE',11); d.text(900,50,'BOLD WIDE',11)
+    d.circle(550,200,9,PINK,BLACK,2); d.text(550,225,'wght 500, wdth 75: BLENDED FROM ALL FOUR',11)
+    d.text(600,395,'EVERY POINT IN THE RECTANGLE IS A VALID FONT. FOUR MASTERS DEFINE THE WHOLE SURFACE.',11)
+    F['designspace']=d
+    d=D(1200,420,'featuresample'); d.text(600,26,'OPENTYPE FEATURES, BEFORE AND AFTER',15)
+    rows=[('liga','office fi fl','office ﬁ ﬂ'),('smcp','Small Caps','ꜱᴍᴀʟʟ ᴄᴀᴘꜱ'),('frac','1/2 3/4','½ ¾'),('onum','2026 1984','2026 1984 (OLD-STYLE)'),('tnum','1111 / 8888','TABULAR: EQUAL WIDTH')]
+    d.table(120,60,[['FEATURE','OFF','ON']]+[[a,b,c] for a,b,c in rows],[160,380,420],54,13)
+    d.text(600,400,'ON = THE FONT SWAPPED GLYPHS USING A GSUB LOOKUP. THE TEXT STAYS THE SAME.',11)
+    F['featuresample']=d
+    d=D(1200,420,'xheightcmp'); d.text(600,26,'SAME FONT SIZE, DIFFERENT X-HEIGHT: WHY 16PX IS NOT 16PX',15)
+    for i,(xh,lab) in enumerate([(0.45,'LOW X-HEIGHT (0.45 EM)'),(0.52,'TYPICAL (0.52 EM)'),(0.58,'TALL (0.58 EM)')]):
+        x=100+i*370; base=300; em=200
+        d.line(x,base,x+320,base); d.line(x,base-em*xh,x+320,base-em*xh,stroke='#22AA55',dash='4 3')
+        d.line(x,base-em*0.7,x+320,base-em*0.7,stroke='#CC3333',dash='4 3')
+        for k,ch in enumerate('nxo'):
+            d.raw('<rect x="%d" y="%.1f" width="70" height="%.1f" fill="#C7D2FF" stroke="#000"/>'%(x+20+k*100,base-em*xh,em*xh))
+        d.text(x+160,340,lab,12)
+    d.text(600,395,'GREEN: X-HEIGHT. RED: CAP HEIGHT. A BIGGER X-HEIGHT READS LARGER AT THE SAME POINT SIZE.',11)
+    F['xheightcmp']=d
     return F
