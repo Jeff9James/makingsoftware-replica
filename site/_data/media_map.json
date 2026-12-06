@@ -1121,5 +1121,21 @@
  "/diagrams/scalable-vector-graphics/qa.png": "/media/dg-scalable-vector-graphics-qa.png",
  "/diagrams/scalable-vector-graphics/zoom.png": "/media/dg-scalable-vector-graphics-zoom.png",
  "/diagrams/scalable-vector-graphics/bytes.png": "/media/dg-scalable-vector-graphics-bytes.png",
- "/diagrams/scalable-vector-graphics/recap.png": "/media/dg-scalable-vector-graphics-recap.png"
+ "/diagrams/scalable-vector-graphics/recap.png": "/media/dg-scalable-vector-graphics-recap.png",
+ "/diagrams/scalable-vector-graphics/joins.png": "/media/dg-scalable-vector-graphics-joins.png",
+ "/diagrams/scalable-vector-graphics/miterlimit.png": "/media/dg-scalable-vector-graphics-miterlimit.png",
+ "/diagrams/scalable-vector-graphics/dash.png": "/media/dg-scalable-vector-graphics-dash.png",
+ "/diagrams/scalable-vector-graphics/dashoffset.png": "/media/dg-scalable-vector-graphics-dashoffset.png",
+ "/diagrams/scalable-vector-graphics/gradients.png": "/media/dg-scalable-vector-graphics-gradients.png",
+ "/diagrams/scalable-vector-graphics/clip.png": "/media/dg-scalable-vector-graphics-clip.png",
+ "/diagrams/scalable-vector-graphics/use.png": "/media/dg-scalable-vector-graphics-use.png",
+ "/diagrams/scalable-vector-graphics/transforms.png": "/media/dg-scalable-vector-graphics-transforms.png",
+ "/diagrams/scalable-vector-graphics/matrix.png": "/media/dg-scalable-vector-graphics-matrix.png",
+ "/diagrams/scalable-vector-graphics/rounded.png": "/media/dg-scalable-vector-graphics-rounded.png",
+ "/diagrams/scalable-vector-graphics/polyline.png": "/media/dg-scalable-vector-graphics-polyline.png",
+ "/diagrams/scalable-vector-graphics/smooth.png": "/media/dg-scalable-vector-graphics-smooth.png",
+ "/diagrams/scalable-vector-graphics/crisp.png": "/media/dg-scalable-vector-graphics-crisp.png",
+ "/diagrams/scalable-vector-graphics/currentcolor.png": "/media/dg-scalable-vector-graphics-currentcolor.png",
+ "/diagrams/scalable-vector-graphics/nodecost.png": "/media/dg-scalable-vector-graphics-nodecost.png",
+ "/diagrams/scalable-vector-graphics/convert.png": "/media/dg-scalable-vector-graphics-convert.png"
 }

@@ -5,7 +5,7 @@ import math
 def P(d,x,y,dd,fill='none',stroke=BLACK,sw=2,extra=''):
     d.raw('<path transform="translate(%s,%s)" d="%s" fill="%s" stroke="%s" stroke-width="%s" %s/>'%(x,y,dd,fill,stroke,sw,extra))
 
-def figs():
+def figs_a():
     F={}
     d=D(1200,320,'timeline'); d.text(600,26,'AN INCOMPLETE HISTORY OF WEB VECTOR GRAPHICS',15)
     d.line(100,160,1100,160,sw=2)
@@ -208,4 +208,171 @@ def figs():
     rows=[['IDEA','WHAT IT MEANS'],['viewport','HOW MUCH SPACE THE PAGE GIVES THE SVG'],['viewBox','THE WINDOW ONTO ITS OWN COORDINATE SPACE'],['path','A PROGRAM FOR A PEN: M L C Q A Z'],['<g> + transform','GROUPING AND NESTED COORDINATE SYSTEMS'],['fill / stroke','INSIDE AND OUTLINE, PAINTED INDEPENDENTLY']]
     d.table(120,60,rows,[260,700],48,13)
     F['recap']=d
+    return F
+
+
+def figs():
+    F=figs_a(); F.update(figs_b()); return F
+
+def figs_b():
+    F={}
+    # 1 joins
+    d=D(1200,360,'joins'); d.text(600,26,'stroke-linejoin: HOW TWO SEGMENTS MEET AT A CORNER',15)
+    for i,(n,j) in enumerate([('miter','miter'),('round','round'),('bevel','bevel')]):
+        x=110+i*370
+        d.raw('<polyline points="%d,230 %d,110 %d,230" fill="none" stroke="#000" stroke-width="34" stroke-linejoin="%s"/>'%(x,x+90,x+180,j))
+        d.raw('<polyline points="%d,230 %d,110 %d,230" fill="none" stroke="#FF9A9A" stroke-width="2"/>'%(x,x+90,x+180))
+        d.text(x+90,290,n,14)
+    d.text(600,335,'THE PINK LINE IS THE PATH ITSELF. THE JOIN DECIDES WHAT HAPPENS ON THE OUTSIDE OF THE CORNER.',11)
+    F['joins']=d
+    # 2 miterlimit
+    d=D(1200,360,'miterlimit'); d.text(600,26,'SHARP CORNERS GROW A SPIKE: miterlimit CUTS IT OFF',15)
+    for i,(a,lim) in enumerate([(90,4),(40,4),(25,4)]):
+        x=100+i*370; h=140; w=h*math.tan(math.radians(a/2))
+        r=1/math.sin(math.radians(a/2)); cut=r>lim
+        d.raw('<polyline points="%.1f,250 %d,%d %.1f,250" fill="none" stroke="#000" stroke-width="22" stroke-linejoin="miter" stroke-miterlimit="%d"/>'%(x+90-w,x+90,250-h,x+90+w,lim))
+        d.text(x+90,300,'ANGLE %d DEG\nMITER RATIO %.1f'%(a,r),12)
+        d.text(x+90,336,'BEVELLED' if cut else 'MITRED',12,fill='#c00' if cut else '#000')
+    d.text(600,60,'DEFAULT miterlimit = 4: MITER LENGTH / STROKE WIDTH ABOVE 4 FALLS BACK TO A BEVEL',11)
+    F['miterlimit']=d
+    # 3 dasharray
+    d=D(1200,380,'dash'); d.text(600,26,'stroke-dasharray: A PATTERN OF DASH, GAP, DASH, GAP...',15)
+    for i,(da,lab) in enumerate([('none','none'),('20','20'),('20 10','20 10'),('30 8 4 8','30 8 4 8'),('1 14','1 14 + round caps')]):
+        y=80+i*55
+        cap=' stroke-linecap="round"' if 'round' in lab else ''
+        dd='' if da=='none' else ' stroke-dasharray="%s"'%da
+        d.raw('<line x1="300" y1="%d" x2="1100" y2="%d" stroke="#000" stroke-width="%d"%s%s/>'%(y,y,6 if 'round' not in lab else 8,dd,cap))
+        d.text(280,y,lab,12,anchor='end')
+    d.text(600,360,'THE NUMBERS ALTERNATE BETWEEN PAINTED AND SKIPPED LENGTHS, THEN REPEAT.',11)
+    F['dash']=d
+    # 4 dashoffset animation
+    d=D(1200,360,'dashoffset'); d.text(600,26,'DRAWING A LINE ON: stroke-dashoffset SLIDES THE PATTERN',15)
+    L=700
+    for i,off in enumerate([700,525,350,175,0]):
+        y=80+i*52; vis=L-off
+        d.line(250,y,250+L,y,sw=1,stroke='#ddd')
+        if vis>0: d.line(250,y,250+vis,y,sw=6)
+        d.text(230,y,'offset '+str(off),12,anchor='end')
+    d.text(600,345,'SET dasharray TO THE PATH LENGTH, THEN ANIMATE dashoffset FROM LENGTH TO 0.',11)
+    F['dashoffset']=d
+    # 5 gradients
+    d=D(1200,400,'gradients'); d.text(600,26,'GRADIENTS ARE PAINT SERVERS: DEFINE ONCE, REFERENCE BY ID',15)
+    d.raw('<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9A9A"/><stop offset="0.5" stop-color="#FFF1A8"/><stop offset="1" stop-color="#A0B4FF"/></linearGradient><radialGradient id="rg"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E0B0FF"/></radialGradient></defs>')
+    d.raw('<rect x="100" y="80" width="420" height="160" fill="url(#lg)" stroke="#000"/>')
+    d.raw('<circle cx="860" cy="160" r="90" fill="url(#rg)" stroke="#000"/>')
+    d.text(310,270,'linearGradient\nx1 y1 -> x2 y2',12); d.text(860,285,'radialGradient\ncx cy r',12)
+    d.text(310,330,'<stop offset="0" .../>\n<stop offset=".5" .../>\n<stop offset="1" .../>',11)
+    d.text(860,345,'fill="url(#rg)"',12)
+    F['gradients']=d
+    # 6 clippath
+    d=D(1200,360,'clip'); d.text(600,26,'clipPath: A STENCIL. INSIDE STAYS, OUTSIDE IS CUT AWAY',15)
+    d.raw('<rect x="100" y="80" width="260" height="180" fill="#A0B4FF" stroke="#000"/>')
+    d.circle(230,170,70,'none','#c00',2,'6 4')
+    d.text(230,290,'SHAPE + CLIP PATH',12)
+    d.arrow(380,170,470,170,sw=2)
+    d.raw('<defs><clipPath id="cp"><circle cx="600" cy="170" r="70"/></clipPath></defs><rect x="470" y="80" width="260" height="180" fill="#A0B4FF" clip-path="url(#cp)"/>')
+    d.text(600,290,'CLIPPED: HARD EDGE',12)
+    d.raw('<defs><radialGradient id="mk"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="mm"><circle cx="970" cy="170" r="90" fill="url(#mk)"/></mask></defs><rect x="840" y="80" width="260" height="180" fill="#A0B4FF" mask="url(#mm)"/>')
+    d.text(970,290,'MASKED: SOFT EDGE\n(GREY = PARTLY SEE-THROUGH)',12)
+    d.text(600,335,'A CLIP IS ON OR OFF. A MASK USES BRIGHTNESS, SO IT CAN FADE.',11)
+    F['clip']=d
+    # 7 use
+    d=D(1200,360,'use'); d.text(600,26,'<symbol> + <use>: DRAW ONCE, STAMP MANY TIMES',15)
+    d.box(100,80,260,120,'<symbol id="star">\n  <path d="..."/>\n</symbol>',WHITE,12)
+    def star(x,y,r,fill):
+        pts=[]
+        for k in range(10):
+            a=-math.pi/2+k*math.pi/5; rr=r if k%2==0 else r*0.42
+            pts.append((x+rr*math.cos(a),y+rr*math.sin(a)))
+        d.poly(pts,fill,BLACK,2)
+    for i,(x,y,r,c) in enumerate([(520,130,40,YELLOW),(640,140,26,PINK),(750,120,34,BLUE),(870,145,20,GREEN),(980,125,44,PURPLE)]):
+        star(x,y,r,c)
+    d.arrow(360,140,440,140,sw=2)
+    d.text(750,230,'<use href="#star" x="..." y="..." fill="..."/>  x5',12)
+    d.text(600,310,'ONE DEFINITION IN THE FILE. EACH <use> IS A TINY REFERENCE, NOT A COPY OF THE PATH DATA.',11)
+    F['use']=d
+    # 8 transforms
+    d=D(1200,400,'transforms'); d.text(600,26,'THE FOUR BASIC TRANSFORMS, APPLIED TO THE SAME L-SHAPE',15)
+    L_='M0,0 L0,70 L40,70 L40,52 L18,52 L18,0 Z'
+    labs=[('original',''),('translate(60 20)','translate(60,20)'),('rotate(30)','rotate(30)'),('scale(1.5 0.7)','scale(1.5,0.7)'),('skewX(25)','skewX(25)')]
+    for i,(l,t) in enumerate(labs):
+        x=70+i*225
+        d.rect(x-30,70,200,230,'#fafafa','#ddd',1)
+        d.raw('<path d="%s" transform="translate(%d,110) %s" fill="#FFF1A8" stroke="#000" stroke-width="2"/>'%(L_,x,t))
+        d.raw('<path d="%s" transform="translate(%d,110)" fill="none" stroke="#999" stroke-dasharray="3 3"/>'%(L_,x))
+        d.text(x+70,325,l,11)
+    d.text(600,375,'GREY DOTTED = WHERE IT STARTED. EVERY TRANSFORM IS A 2D MATRIX UNDERNEATH.',11)
+    F['transforms']=d
+    # 9 matrix
+    d=D(1200,360,'matrix'); d.text(600,26,'transform="matrix(a b c d e f)": ALL FOUR IN ONE',15)
+    d.box(120,90,300,150,'| a  c  e |\n| b  d  f |\n| 0  0  1 |',LBLUE,18)
+    d.text(270,270,'THE 3x3 MATRIX (LAST ROW IS FIXED)',11)
+    rows=[['TRANSFORM','a b c d e f'],['translate(tx ty)','1 0 0 1 tx ty'],['scale(sx sy)','sx 0 0 sy 0 0'],['rotate(t)','cos sin -sin cos 0 0'],['skewX(t)','1 0 tan(t) 1 0 0']]
+    d.table(520,90,rows,[220,300],44,12)
+    d.text(600,330,'NESTED GROUPS MULTIPLY THEIR MATRICES, OUTERMOST FIRST.',11)
+    F['matrix']=d
+    # 10 rx ellipse
+    d=D(1200,360,'rounded'); d.text(600,26,'rx AND ry ROUND A RECT; CIRCLE IS A RECT WITH rx = HALF THE SIDE',15)
+    for i,(rx,l) in enumerate([(0,'rx=0'),(14,'rx=14'),(40,'rx=40'),(80,'rx=80 (capped at half)')]):
+        x=80+i*280
+        d.raw('<rect x="%d" y="90" width="160" height="160" rx="%d" fill="#C7D2FF" stroke="#000" stroke-width="2"/>'%(x,rx))
+        d.text(x+80,285,l,12)
+    d.text(600,335,'WIDTH = HEIGHT = 160, SO rx = 80 GIVES A PERFECT CIRCLE.',11)
+    F['rounded']=d
+    # 11 polygon vs polyline
+    d=D(1200,340,'polyline'); d.text(600,26,'<polyline> STAYS OPEN. <polygon> CLOSES ITSELF',15)
+    pts='0,100 60,0 120,100 180,20 240,100'
+    for i,(tag,close) in enumerate([('polyline',False),('polygon',True)]):
+        x=200+i*450
+        d.raw('<%s points="%s" transform="translate(%d,90)" fill="#FFF1A8" stroke="#000" stroke-width="3"/>'%(tag,pts,x))
+        d.text(x+120,250,'<%s points="..."/>'%tag,12)
+        d.text(x+120,280,'LAST POINT NOT JOINED TO FIRST' if not close else 'LAST POINT JOINS THE FIRST',11)
+    F['polyline']=d
+    # 12 H V S smooth
+    d=D(1200,380,'smooth'); d.text(600,26,'S MIRRORS THE PREVIOUS CONTROL POINT, SO CURVES JOIN WITHOUT A KINK',15)
+    P0,C1,C2,P1=(100,260),(180,80),(300,80),(400,200)
+    C3=(2*400-300,2*200-80); C4=(640,320); P2=(700,200)
+    d.path('M100,260 C180,80 300,80 400,200 C500,320 640,320 700,200',sw=3)
+    for p,c in [(P0,C1),(P1,C2),(P1,C3),(P2,C4)]: d.line(p[0],p[1],c[0],c[1],dash='4 4',stroke='#888')
+    for p in (P0,P1,P2): d.circle(p[0],p[1],7,YELLOW,BLACK,2)
+    for p in (C1,C2,C3,C4): d.circle(p[0],p[1],6,PINK,BLACK,1)
+    d.text(800,120,'C 180 80 300 80 400 200\nS 640 320 700 200',13,anchor='start')
+    d.text(800,190,'THE FIRST CONTROL POINT OF S\nIS WRITTEN FOR YOU: IT IS THE\nREFLECTION OF C2 THROUGH P1.',12,anchor='start')
+    d.text(600,360,'THE THREE POINTS ON ONE STRAIGHT LINE (C2, P1, C3) KEEP THE TANGENT CONTINUOUS.',11)
+    F['smooth']=d
+    # 13 crisp at sizes
+    d=D(1200,380,'crisp'); d.text(600,26,'ONE ICON, ANY SIZE: THE RENDERER REDOES THE MATHS',15)
+    def icon(x,y,sz):
+        k=sz/24
+        d.raw('<g transform="translate(%s,%s) scale(%s)"><circle cx="12" cy="12" r="9" fill="#FFF1A8" stroke="#000" stroke-width="1.5"/><path d="M8,13 Q12,18 16,13" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="9" cy="9.5" r="1" fill="#000"/><circle cx="15" cy="9.5" r="1" fill="#000"/></g>'%(x,y,k))
+    x=100
+    for sz in (16,32,64,128):
+        icon(x,200-sz/2,sz); d.text(x+sz/2,300,'%dpx'%sz,12); x+=sz+90
+    d.text(850,170,'viewBox="0 0 24 24"',13); d.text(850,200,'SAME 3 SHAPES, SAME ~200 BYTES',12)
+    d.text(600,350,'A PNG WOULD NEED ONE FILE PER SIZE, AND STILL BLUR IN BETWEEN.',11)
+    F['crisp']=d
+    # 14 currentColor
+    d=D(1200,360,'currentcolor'); d.text(600,26,'fill="currentColor": THE ICON INHERITS THE TEXT COLOUR FROM CSS',15)
+    for i,(c,l) in enumerate([('#000','color: black'),('#c0392b','color: red'),('#2d5bd8','color: blue')]):
+        x=130+i*350
+        d.raw('<g transform="translate(%d,100) scale(5)"><path d="M12,2 L15,9 L22,9.5 L16.5,14 L18.5,21 L12,17 L5.5,21 L7.5,14 L2,9.5 L9,9 Z" fill="%s"/></g>'%(x,c))
+        d.text(x+60,290,l,13)
+    d.text(600,335,'ONE SVG FILE, THEMED BY THE PAGE: LIGHT MODE, DARK MODE, HOVER STATES.',11)
+    F['currentcolor']=d
+    # 15 node count cost
+    d=D(1200,380,'nodecost'); d.text(600,26,'WHY HUGE SVGs GET SLOW: COST GROWS WITH THE NUMBER OF ELEMENTS',15)
+    d.axes(140,70,860,240,'ELEMENTS IN THE FILE','RENDER TIME')
+    d.plot(140,70,860,240,lambda t:t,0,1,0,1,sw=3)
+    d.line(140,310,1000,310)
+    d.text(1040,150,'SVG:\nGROWS WITH\nELEMENT COUNT',12,anchor='start')
+    d.raw('<line x1="140" y1="260" x2="1000" y2="260" stroke="#2d5bd8" stroke-width="3"/>')
+    d.text(1040,260,'PNG: FLAT,\nDECODE COST SET\nBY PIXELS',12,anchor='start')
+    for t,l in [(0.1,'LOGO'),(0.35,'CHART'),(0.9,'MAP WITH\n50k PATHS')]:
+        d.circle(140+860*t,310-240*t,6,YELLOW,BLACK,2); d.text(140+860*t,310-240*t-26,l,11)
+    F['nodecost']=d
+    # 16 filesize crossover curve
+    d=D(1200,380,'convert'); d.text(600,26,'PICK THE FORMAT BY WHAT THE IMAGE IS',15)
+    rows=[['CONTENT','BEST FORMAT','WHY'],['LOGO, ICON','SVG','FEW SHAPES, SHARP AT ANY SIZE'],['CHART, DIAGRAM','SVG','TEXT STAYS TEXT, STYLABLE'],['PHOTO','JPEG / WEBP / AVIF','MILLIONS OF UNRELATED PIXELS'],['SCREENSHOT','PNG / WEBP','FLAT AREAS, EXACT PIXELS'],['ANIMATED UI ART','SVG / LOTTIE','SCRIPTABLE, SMALL']]
+    d.table(110,70,rows,[260,260,500],46,12)
+    F['convert']=d
     return F

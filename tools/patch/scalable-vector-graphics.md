@@ -84,3 +84,35 @@
 
 @@ Every shape has two paintable parts
 ::dg linecaps | Stroke tricks: caps, joins and dashes |
+
+@@ One subtlety: the stroke is painted *centered*
+::dg joins | Stroke joins: miter, round, bevel |
+::dg miterlimit | Miter limit |
+::dg dash | Dash arrays |
+::dg dashoffset | Drawing a line on with dashoffset |
+
+@@ Fill has its own famous gotcha
+::dg gradients | Linear and radial gradients |
+::dg clip | Clip paths and masks |
+::dg currentcolor | currentColor and CSS theming |
+
+@@ Put a rotated group inside a scaled group
+::dg transforms | The four basic transforms |
+::dg matrix | Transforms are matrices underneath |
+
+@@ The core shape elements are pretty straight forward
+::dg rounded | Rounded rectangles and circles |
+::dg polyline | Polyline and polygon |
+
+@@ The curve commands should look familiar
+::dg smooth | Smooth curves with S |
+::dg use | Symbols and use |
+
+@@ The renderer's job is then to map that rectangle
+::dg crisp | One icon at any size |
+
+@@ For all its elegance, SVG is not a universal image format
+::dg nodecost | Cost grows with element count |
+
+@@ There's also no compression-friendly noise
+::dg convert | Which format for which content |
