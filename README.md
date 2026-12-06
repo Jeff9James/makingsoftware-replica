@@ -157,3 +157,14 @@ text as captured from the public site.
 | /chapters/neural-nets-and-transformers | completed by Instinct (Dan's intro kept) |
 | /chapters/gradient-descent-and-backpropagation | completed by Instinct (Dan's intro kept) |
 | /chapters/embeddings-and-attention | completed by Instinct (Dan's intro kept) |
+
+### Figures in the completed chapters
+
+Figures that show `/media/dg-<chapter>-<name>.png` are **original diagrams drawn in
+code by Instinct** (SVG rendered to PNG), in the visual style of Dan Hollick's
+figures. They are not his artwork and not his interactive components; some are
+computed from real data (hashes, blend maths, QR masks, boolean outlines). Figures
+that point at other `/media/*.webp` files are Dan's real captured images from the
+original chapter. The generator, per-chapter diagram scripts and patch anchors live
+in `tools/` (see `tools/HANDOFF.md`). `drawing-curves` keeps Dan's own interactive
+components and was not given extra static figures.
