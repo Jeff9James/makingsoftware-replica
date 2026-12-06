@@ -116,3 +116,6 @@
 
 @@ There's also no compression-friendly noise
 ::dg convert | Which format for which content |
+
+@@ Drawing shapes is only half of SVG
+::dg paintorder | Painting order |

@@ -1181,5 +1181,6 @@
  "/diagrams/blurs-noise-and-other-effects/edgepad.png": "/media/dg-blurs-noise-and-other-effects-edgepad.png",
  "/diagrams/blurs-noise-and-other-effects/separable.png": "/media/dg-blurs-noise-and-other-effects-separable.png",
  "/diagrams/rasterisation-and-anti-aliasing/bresenham.png": "/media/dg-rasterisation-and-anti-aliasing-bresenham.png",
- "/diagrams/rasterisation-and-anti-aliasing/midcircle.png": "/media/dg-rasterisation-and-anti-aliasing-midcircle.png"
+ "/diagrams/rasterisation-and-anti-aliasing/midcircle.png": "/media/dg-rasterisation-and-anti-aliasing-midcircle.png",
+ "/diagrams/scalable-vector-graphics/paintorder.png": "/media/dg-scalable-vector-graphics-paintorder.png"
 }

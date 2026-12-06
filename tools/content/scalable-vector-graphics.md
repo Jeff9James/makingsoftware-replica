@@ -207,6 +207,8 @@ Drawing shapes is only half of SVG. The other half is arranging them, and that's
 
 ::fig /diagrams/scalable-vector-graphics/groups.png | <g>: one group, many shapes, one transform |
 
+::fig /diagrams/scalable-vector-graphics/paintorder.png | Painting order |
+
 The elegant part is that transforms nest. Put a rotated group inside a scaled group inside a translated group and the coordinate systems stack, each child living in its parent's transformed space. If you've ever positioned an arm by rotating a shoulder, then an elbow, then a wrist, you've done exactly this. It's the same scene-graph idea that shows up in 3D graphics, just in two dimensions.
 
 ::fig /diagrams/scalable-vector-graphics/nest.png | Transforms nest |
