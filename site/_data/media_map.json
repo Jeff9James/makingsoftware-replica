@@ -996,5 +996,22 @@
  "/diagrams/sending-and-receiving-data/qam.png": "/media/dg-sending-and-receiving-data-qam.png",
  "/diagrams/sending-and-receiving-data/channels.png": "/media/dg-sending-and-receiving-data-channels.png",
  "/diagrams/sending-and-receiving-data/csma.png": "/media/dg-sending-and-receiving-data-csma.png",
- "/diagrams/sending-and-receiving-data/recap.png": "/media/dg-sending-and-receiving-data-recap.png"
+ "/diagrams/sending-and-receiving-data/recap.png": "/media/dg-sending-and-receiving-data-recap.png",
+ "/diagrams/how-the-internet-works/ttl.png": "/media/dg-how-the-internet-works-ttl.png",
+ "/diagrams/how-the-internet-works/loop.png": "/media/dg-how-the-internet-works-loop.png",
+ "/diagrams/how-the-internet-works/traceroute.png": "/media/dg-how-the-internet-works-traceroute.png",
+ "/diagrams/how-the-internet-works/hops.png": "/media/dg-how-the-internet-works-hops.png",
+ "/diagrams/how-the-internet-works/packetswitch.png": "/media/dg-how-the-internet-works-packetswitch.png",
+ "/diagrams/how-the-internet-works/stateless.png": "/media/dg-how-the-internet-works-stateless.png",
+ "/diagrams/how-the-internet-works/endtoend.png": "/media/dg-how-the-internet-works-endtoend.png",
+ "/diagrams/how-the-internet-works/outoforder.png": "/media/dg-how-the-internet-works-outoforder.png",
+ "/diagrams/how-the-internet-works/dnstree.png": "/media/dg-how-the-internet-works-dnstree.png",
+ "/diagrams/how-the-internet-works/dnsresolve.png": "/media/dg-how-the-internet-works-dnsresolve.png",
+ "/diagrams/how-the-internet-works/dnscache.png": "/media/dg-how-the-internet-works-dnscache.png",
+ "/diagrams/how-the-internet-works/bgp.png": "/media/dg-how-the-internet-works-bgp.png",
+ "/diagrams/how-the-internet-works/bgphijack.png": "/media/dg-how-the-internet-works-bgphijack.png",
+ "/diagrams/how-the-internet-works/cables.png": "/media/dg-how-the-internet-works-cables.png",
+ "/diagrams/how-the-internet-works/cableanatomy.png": "/media/dg-how-the-internet-works-cableanatomy.png",
+ "/diagrams/how-the-internet-works/latency.png": "/media/dg-how-the-internet-works-latency.png",
+ "/diagrams/how-the-internet-works/nocenter.png": "/media/dg-how-the-internet-works-nocenter.png"
 }
