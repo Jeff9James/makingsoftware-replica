@@ -1,0 +1,127 @@
+{
+ "touch-screens": {
+  "chunk": "7112",
+  "route": "/chapters/touch-screens",
+  "meta": "/touch-screens"
+ },
+ "how-to-make-a-font": {
+  "chunk": "4960",
+  "route": "/chapters/how-to-make-a-font",
+  "meta": "/how-to-make-a-font"
+ },
+ "cryptography": {
+  "chunk": "7849",
+  "route": "/chapters/cryptography",
+  "meta": "/cryptography"
+ },
+ "how-does-a-gpu-work": {
+  "chunk": "1900",
+  "route": "/chapters/how-does-a-gpu-work",
+  "meta": "/how-does-a-gpu-work"
+ },
+ "what-is-code": {
+  "chunk": "6296",
+  "route": "/chapters/what-is-code",
+  "meta": "/what-is-code"
+ },
+ "boolean-operations": {
+  "chunk": "8954",
+  "route": "/chapters/boolean-operations",
+  "meta": "/boolean-operations"
+ },
+ "blending-modes": {
+  "chunk": "1107",
+  "route": "/chapters/blending-modes",
+  "meta": "/blending-modes"
+ },
+ "sending-and-receiving-data": {
+  "chunk": "923",
+  "route": "/chapters/sending-and-receiving-data",
+  "meta": "/sending-and-receiving-data"
+ },
+ "bits-bytes-and-binary": {
+  "chunk": "3137",
+  "route": "/chapters/bits-bytes-and-binary",
+  "meta": "/bits-bytes-and-binary"
+ },
+ "digital-images": {
+  "chunk": "4280",
+  "route": "/chapters/digital-images",
+  "meta": "/digital-images"
+ },
+ "qr-and-barcodes": {
+  "chunk": "7773",
+  "route": "/chapters/qr-and-barcodes",
+  "meta": "/qr-and-barcodes"
+ },
+ "rasterisation-and-anti-aliasing": {
+  "chunk": "767",
+  "route": "/chapters/rasterisation-and-anti-aliasing",
+  "meta": "/rasterisation-and-anti-aliasing"
+ },
+ "rays-and-sdfs": {
+  "chunk": "1243",
+  "route": "/chapters/rays-and-sdfs",
+  "meta": "/rays-and-sdfs"
+ },
+ "how-the-internet-works": {
+  "chunk": "524",
+  "route": "/chapters/how-the-internet-works",
+  "meta": "/how-the-internet-works"
+ },
+ "what-makes-code-fast": {
+  "chunk": "2742",
+  "route": "/chapters/what-makes-code-fast",
+  "meta": "/what-makes-code-fast"
+ },
+ "embeddings-and-attention": {
+  "chunk": "8573",
+  "route": "/chapters/embeddings-and-attention",
+  "meta": "/embeddings-and-attention"
+ },
+ "generating-images": {
+  "chunk": "3629",
+  "route": "/chapters/generating-images",
+  "meta": "/generating-images"
+ },
+ "blurs-noise-and-other-effects": {
+  "chunk": "2160",
+  "route": "/chapters/blurs-noise-and-other-effects",
+  "meta": "/blurs-noise-and-other-effects"
+ },
+ "neural-nets-and-transformers": {
+  "chunk": "4869",
+  "route": "/chapters/neural-nets-and-transformers",
+  "meta": "/neural-nets-and-transformers"
+ },
+ "what-is-a-browser": {
+  "chunk": "1831",
+  "route": "/chapters/what-is-a-browser",
+  "meta": "/what-is-a-browser"
+ },
+ "entropy-and-compression": {
+  "chunk": "8511",
+  "route": "/chapters/entropy-and-compression",
+  "meta": "/entropy-and-compression"
+ },
+ "gradient-descent-and-backpropagation": {
+  "chunk": "2313",
+  "route": "/chapters/gradient-descent-and-backpropagation",
+  "meta": "/gradient-descent-and-backpropagation"
+ },
+ "scalable-vector-graphics": {
+  "chunk": "2738",
+  "route": "/chapters/scalable-vector-graphics",
+  "meta": "/scalable-vector-graphics"
+ },
+ "compilers-and-interpreters": {
+  "chunk": "2873",
+  "route": "/chapters/code-and-compilation/compilers-and-interpreters",
+  "meta": "/code-and-compilation/compilers-and-interpreters"
+ },
+ "drawing-curves": {
+  "chunk": "6922",
+  "route": "/chapters/drawing-curves",
+  "meta": "/drawing-curves"
+ }
+}

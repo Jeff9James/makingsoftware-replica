@@ -1,98 +1,190 @@
-<!-- chunk 6922.a2e0c2c67d97c47f.js -->
+<!-- chunk 2738.823d8a0f6e9d3290.js -->
 ::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
 
-::unknown Symbol(xm) 
+::fig /fonts-and-vectors/scalable-vector-graphics/hero.png | An SVG viewbox. | 2400x1126
 
-If you've ever used a vector drawing tool like Figma or Illustrator, you've probably used Bézier curves without even knowing it - they are what power the pen tool.
+There's basically no reason to be able to read or write SVG code directly - that's a job for vector editing software like Figma or Illustrator. But I think it's still useful to understand how SVG works under the hood, especially if you ever need to tweak something that your vector editor can't do for you.
 
-Sometimes math is really beautiful. Like staggeringly beautiful. And the math behind Bézier curves is just so wonderfully elegant that I can't help but be in awe of it. It's not terribly complicated either, just using a series of linear {{interpolation|interpolations}} to create an almost infinite amount shapes.
+It's also an incredibly powerful format that can do way more than just static icons. You can create animations, interactive graphics, and even really complex image filters.
 
 ---
 
-Before we dive into drawing complicated curves with Béziers, I thought it would be interesting to take a second to understand something we sort of take for granted as being simple, rounding corners.
+## An incomplete history of SVG
 
-### Rounding corners
+In the early days of the web, if you wanted any kind of graphic displayed on your website you used a raster file like a JPEG or a GIF. If you needed an icon, you used an image - if you remember using the internet back then you'll know that means it loaded in slowly, line by line.
 
-Even ignoring the fact that screens are made up of square pixels, drawing curves in computer graphics is quite an interesting problem. Typically the way we describe curves is with graphs - that's really all a circle is, a relationship between x and y described by a function where `h,k` are the origin, `r` is the radius and `x,y` is any point on the circle.
+The only way around this at the time was to use something like Macromedia Flash which allowed you to embed scripted vector files into your website. The bummer is that the end-user needed to install a Flash plugin in their browser to be able to view it which seems insane to say now but this is how large parts of the internet worked for ages. Flash lived on long after the invention of the SVG format and it only really died off because Apple never supported it on iOS, making devs look for alternatives.
 
-::unknown Symbol(xK) 
+Anyway, in the late 90s there was clearly a demand for the W3C to add a vector format to the web and a few companies, growing impatient, created their own proposals and specs. Two of the most notable were Vector Markup Language (VML), developed by Microsoft, Macromedia, HP, and Autodesk, and Precision Graphics Markup Language (PGML), developed by Adobe, IBM, Netscape, and Sun Microsystems.
 
-We only store the description of the curve, not every single co-ordinate in the curve, and then the computer can recreate it for any given set of parameters. But how do we use this to round the corners of a rectangle? Well, first we need the radius of the circle, which is what you're setting when you the define the corner radius in CSS or a program like Figma.
+VML was designed primarily as a way to convert stuff like a Microsoft Word Document into HTML, using CSS for positioning, and was implemented in Internet Explorer already. Part of that interchange was a vector format that used a micro syntax to draw paths.
 
-::unknown Symbol(xR) 
+::fig /fonts-and-vectors/scalable-vector-graphics/vml-syntax.png | You can see the inspiration for the SVG path syntax in the VML syntax. | 2400x1126
 
-Next we need to find the tangent points of the circle to each of the lines that intersect at the corner point `P`. The
-tangent of a circle, is a line that is perpendicular to the diameter at a given point on the circle. 
+PGML was based off PostScript, which is a layout and rendering engine that Adobe invented, mainly for print but later adapted for the PDF format. PGML was aimed at preserving graphical fidelity with a strict floating-point coordinate system, favoring precision over brevity or transmission size.
 
-In our case, we actually already have the tangent lines, which are the edges of our rectangle, and we want to find the points at which
-those lines intersect with a circle of a given radius.
+::fig /fonts-and-vectors/scalable-vector-graphics/pgml-syntax.png | The PGML syntax was much more verbose and complex than the VML syntax. | 2400x1126
 
-::unknown Symbol(xR) 
+In the end, the W3C looked at all of the submissions and said *"thanks, but no thanks"*, choosing to develop its own spec by cherry picking the best parts of each proposal. Like with every open standard, they had to make tradeoffs when making design decisions. One of those was choosing to use XML, which prioritized interoperability over pure raw file size efficiency.
 
-To do this, we work out a distance `d` from `P` with this function `d = r / tan(θ / 2)` where `θ` is the internal angle
-of the two lines meeting at `P`. For a rectangle, where this angle is 90°, the distance is the same as our radius.
+Extensible Markup Language (XML) is an open markup language that allows you to define a schema that the markup can be validated against. This is why SVGs include the `xmlns="http://www.w3.org/2000/svg"` attribute - this defines the namespace for the XML and validates it against the SVG specification.
 
-Now we have the two tangent points, we can work out where the center of this circle should be which is just a case of subtracting the radius from one of our points. We know that the center should lie on the angle bisector of `P` so we know which direction the center lies relative to our points.
+This was an important decision - XML is a human readable text file, with nodes for each element. These nodes create nodes in the DOM which mean they are scriptable just like any other HTML element. They can also expose semantic information for screen readers so unlike other image formats, they aren't just a black box.
 
-::unknown Symbol(xR) 
+Initially, SVGs had to be embedded in web page with a `<object>`, `<embed>` or `<iframe>` but the spec was later added to the HTML5 parser which meant you could inline them directly in your HTML. This also enabled direct control over the styles and states with CSS rather than relying on attributes like `fill=red` or inline styles like `style="fill:red"`
 
-Now we have everything we need to render the arc segment of this circle and effectively round our rectangle.
+It's easy to take this all for granted now, but it was a long slow path to the full integrated vector format we have today.
 
-::unknown Symbol(xR) 
+## Viewport and viewbox
 
-The process is that same for a non-rectangular shape, the only difference is that the internal angle `θ` will be different and so we can't just use the radius.
+One of the most powerful, and simultaneously confusing, aspects of the design of SVG is the coordinate system. It's designed to make SVGs responsive and there are two distinct concepts that make this work.
 
-A few years ago a lot of designers on twitter posted images of how to perfectly round the corners of a nested rectangle so that the curves run parallel. I think you can intuitively see how this works now - the radius of the inner circle needs to be equal to the radius of the outer circle minus the distance between the two rectangles.
+First, there is the {{viewport|viewport}} which is the area that is allocated to the SVG on the page usually by CSS but also by the `width` and `height` attributes of the SVG. The common metaphor for the viewport is a window onto the SVG canvas which could conceivably be much larger than the viewport.
 
-::unknown Symbol(xl) 
+::fig /fonts-and-vectors/scalable-vector-graphics/viewport.png | The viewport is the area that is allocated to the SVG on the page. | 2400x1126
 
-We can also round corners with an ellipse, instead of a circle. Essentially, an ellipse is just a circle that we can scale on the x and y axes separately. The main difference in this case is we have two radii values, `rx` and `ry`, and we calculate the distance for each axis.
+The viewport sets the default coordinate system for the SVG, starting from the top left corner of the viewport. If we specify a width and height, `width="40" height="24"` the viewport size will be `40 x 24` pixels and this will be the default coordinate system for the SVG.
 
-::unknown Symbol(xj) 
+The next concept is the viewbox which is essentially a way of overriding the default coordinate system for the SVG by creating a user space coordinate system. When you specify the viewbox you set four numbers, `viewBox="0 0 40 24"`, and those four numbers correspond to the following parameters:
 
-In CSS, we can now also use something called a superellipse, or a Lamè curve, which is a fantastically weird shape. A superellipse is a modified version of an ellipse, where we multiply each axis by an exponent `n` : `(|(x - h) / a|^n + |(y - k) / b|^n) = 1`.
+1. The x coordinate of the top-left of the viewbox
 
-So unlike normal rounding, we have to set both the radius, which we keep the same for both axes, and the exponent. The exponent creates some interesting properties - when it's set to 0 it creates a straight line between the tangent points and when set to infinity it creates a 90° corner at point `P`. Values in between those two basically interpolate a curve from the straight line to square corner, which is why these are often called squircles.
+2. The y coordinate of the top-left of the viewbox
 
-::unknown Symbol(xM) 
+3. The width of the viewbox
 
-We can also set an exponent value less than 1, which has the same effect but in the opposite direction effectively scooping out the shape.You might be wondering why we use infinity here - we don't actually need to. Very large exponent values, 10 or higher, effectively approximate a square so we can just set it to a very high value.
+4. The height of the viewbox
 
-### Bézier curves
+Let's start with the first two - these effectively set the origin of the 'window' onto the SVG canvas by setting the x and y coordinates of the top-left corner of the viewbox in viewport units.
 
-Okay, so we can draw curves using graphed functions pretty easily with computers but that's only convenient for cases where the curve we need is easy to graph, like circles, parabolas etc. What if we need to draw an arbitrary curve? To do this we can use an elegant piece of maths known as a Bézier curve and, weirdly, we have French cars to thank for that.
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-origin-offset.png | We can offset the origin of the viewbox by setting the x and y coordinates of the top-left corner of the viewbox. | 2400x1126
 
-While working at Renault in the 1960s, Pierre Bézier, used them to help him create curves in the bodywork of the cars. He didn't invent the idea, that was technically another French guy called Paul de Casteljau, working at Citroën on similar stuff. Bézier popularised the idea and helped developed the notation, but the algorithm that underpins it all is called de Casteljau's algorithm.
+We can set these to be negative too, so a viewbox like this `viewBox="-3 -2 40 24"` will move the origin of the viewbox to the point `-3 -2` in viewport units.
 
-History lesson over, a {{bezier-curve|Bézier curve}} a type of parametric curve defined by a set of control points. It's used anywhere we need to define smooth arbitrary curves, from the pen tool in vector software, to fonts, SVGs, and CAD.
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-origin-negative-offset.png | We can offset the origin of the viewbox by setting a negative y coordinate. | 2400x1126
 
-In the simplest form, we have two points in space, `P0` and `P1`, and we want to draw a line between these two points. Imagine doing this by hand on paper with a ruler, you would line the ruler up and draw a line starting a `P0` and ending at `P1`. When a computer does this, we call it {{lerp|linear interpolation, or `lerp`}} for short.
+If we imagine the SVG as an infinite canvas, setting the origin is like panning around the canvas which effectively crops anything outside of the viewport.
 
-::unknown Symbol(xm) 
+The width and height of the viewbox establish the scale of the coordinate system used by all the shapes in the SVG. In our example so far, the width and height of the viewbox have matched the width and height of the viewport. This means for every 1px of the viewport we have 1 viewbox, or user, unit.
 
-When we lerp between two points we use a function that solves for any point on that line. The way we do this is by
-defining a progress value `t` that has a range of `0-1` where `t=0` is the same as `P0` and `t=1` is the same as `P1`.
-If we call the point we are trying to solve for `P`, the lerp function looks like this: `P = (1-t) * P0 + t * P1`.
+If we change the viewport size to `20px` by `12px`, each viewport unit is 2 actual screen pixels which effectively scales the SVG by a factor of 2. This is what enables SVG to be responsive, we can decouple the viewport size from the scale of the coordinate system.
 
-The magic of de Casteljau's algorithm is that we can keep nesting this idea. Say we want a curve that bends, defined by three points: a start, an end, and a control point that pulls the curve towards itself. We lerp between the first pair of points, lerp between the second pair, and then lerp between *those two results*. That's it - a quadratic Bézier curve is just a lerp of lerps.
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-scaled-up.png | We can scale the viewbox down by setting the width and height to be smaller than the viewport. | 2400x1126
 
-A cubic Bézier - the one you know from the pen tool - has two control points, and it's a lerp of lerps of lerps. No matter how many points we add, the algorithm never gets more complicated: it's linear interpolation all the way down.
+If we shrink the viewbox size to `80px` by `48px`, each viewport unit is 0.5 screen pixels, scaling by 0.75.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-scaled-down.png | We can scale the viewbox up by setting the width and height to be larger than the viewport. | 2400x1126
+
+So that all makes sense because we've kept the numbers nice and simple, and more importantly we've kept the aspect ratio of the viewport and viewbox the same. If we change the aspect ratio of the viewbox to be `0 0 40 12`, you'd expect that the heart will be sort of squashed because the x-axis scale is different from the y-axis scale.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-aspect-ratio-changed.png | Changing the aspect ratio of the viewbox doesn't have the expected effect because the viewbox is still preserving its aspect ratio. | 2400x1126
+
+This doesn't happen because by default viewbox tries to preserve its internal aspect ratio and fit the viewbox into the viewport. This is handled with an attribute called `preserveAspectRatio` that allows us to set the anchor point and the cropping behavior. If we set this to `none`, we get the scaling behavior we expected earlier.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/viewbox-aspect-ratio-squashed.png | If we set the preserveAspectRatio to none, we get the scaling behavior we expected earlier. | 2400x1126
+
+Like I mentioned, the first parameter of the `preserveAspectRatio` sets the anchor point for the x and y coordinate, each with three options `min`, `mid`, and `max`. If you imagine a 3 vertical lines and 3 horizontal lines drawn over the viewbox, we can move the anchor point to any intersection on this grid.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/preserve-aspect-ratio-meet.png | If we set the preserveAspectRatio to none, we get the scaling behavior we expected earlier. | 2400x1028
+
+By default this aspect ratio anchor point is set to `XMid YMid` which is the mid point for both x and y, which means the middle of the viewbox is aligned with the middle of viewport. If we set it to the `XMax YMid`, then the right edge of the viewbox aligns to the right edge of the viewport, sort of like `right: 0` when using absolute position in CSS. Here's what each combination looks like.
+
+The second parameter in `preserveAspectRatio` sets the scaling behavior. By default, it is set to `meet` which automatically scales the viewbox to meet the size of the viewport while preserving its aspect ratio. This is sort of like when you set an image to `fit` it's container.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/preserve-aspect-ratio-slice.png | If we set the preserveAspectRatio to none, we get the scaling behavior we expected earlier. | 2400x1028
+
+The other option here is `slice`, which behaves more like `fill` in image terms. This scales the viewbox so that it fills the viewport while preserving the aspect ratio. In practice this allows the viewbox to be cropped by the viewport which won't happen with `meet`.
+
+## Shapes and paths
+
+There are 7 main primitives for drawing shapes and paths with SVGs:
+
+1. `<rect>` - a rectangle from the top left with width and height.
+
+2. `<circle>` - a circle with a radius from a center point.
+
+3. `<ellipse>` - an ellipse with two radii from a center point.
+
+4. `<line>` - a line between two points.
+
+5. `<polygon>` - a closed shape of connected line segments.
+
+6. `<polyline>` - an open shape of connected line segments.
+
+7. `<path>` - an arbitrary path.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/primitives.png | The seven main primitives for drawing shapes and paths with SVGs. | 2400x896
+
+The core shape elements are pretty straight forward, we set their coordinates and sizes with some attributes in user units which positions them in the viewbox. We can set these as absolute units or we can set them as relative percentage units so that their size is always relative to the width and height of the viewbox.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/relative-vs-absolute-units.png | We can set the coordinates of the shapes as absolute units or relative percentage units. | 2400x896
+
+The interesting element is here `<path>` which allows us to draw any shape we want. We can actually recreate any of the other shape primitives using `<path>` making it by far the most versatile element. It takes one primary attribute `d`, or data, that is a series of draw commands and the way these commands work is quite clever.
+
+Each draw command uses a letter of the alphabet, followed by a series of numbers. The letter is basically a function call, telling the renderer which command to use, and the numbers are the parameters being passed to that function. If you know a little bit about these commands, you can actually start to read SVG path data.
+
+::table [["Command Type","SVG Command","Description"],["Move","`M / m`","Moves the pen without drawing."],["Line","`L / l`","Draws a straight line."],["Quad Curve","`Q / q`","Curve with one control point."],["Smooth Quad Curve","`T / t`","Curve with automatic control point."],["Cubic Curve","`C / c`","Curve with two control points."],["Smooth Cubic Curve","`S / s`","Curve with automatic control point."],["Arc curve","`A / a`","A curve segment of an ellipse or circle."],["Close Path","`Z / z`","Closes the shape with a straight line."]]
+
+The best analogy for the way these commands works is imagine you are drawing something by hand with a pen on paper but you are following some instructions. You start at the origin and each instruction tells you what to draw and where your pen should be at the end of that instruction. The next instruction assumes you are in the right place, so it doesn't tell you where you should be.
+
+::fig /fonts-and-vectors/scalable-vector-graphics/path-breakdown.png | The path data for a heart shape drawn step by step. | 2400x2386
+
+So a path is really a tiny program for a pen. And like any programming language, it only has a handful of commands:
+
+- `M x y` - *move*: lift the pen and place it at a point, drawing nothing.
+
+- `L x y` - *line*: draw a straight line to a point.
+
+- `H x` and `V y` - horizontal and vertical lines, for when you only need one coordinate.
+
+- `C x1 y1 x2 y2 x y` - *cubic Bézier*: draw a curve to a point, with two control points steering it.
+
+- `Q x1 y1 x y` - *quadratic Bézier*: the same with one control point.
+
+- `A rx ry rotation large-arc sweep x y` - *arc*: draw an elliptical arc to a point.
+
+- `Z` - *close*: draw a straight line back to where the current subpath started.
+
+The curve commands should look familiar - they're exactly the Bézier curves from the [drawing curves chapter](/chapters/drawing-curves). When you write `C`, you're literally spelling out a cubic Bézier: two control points and an endpoint, and the pen's current position is the start.
 
 ```
-        P0 ●
-            \
-             \    lerp(lerp, lerp)
-              ● Q1 ────── ●  ← the curve point at t
-             / 
-   control  ● P1
-             \
-              ● Q2
-             /
-        P2 ●
+<path d="M 10 80
+         C 40 10, 65 10, 95 80
+         S 150 150, 180 80
+         Z" />
+   move ─▶ curve ─▶ smooth curve ─▶ close
 ```
 
-This is genuinely one of my favorite algorithms. There is no trigonometry, no calculus, no clever trick - just the same weighted average applied recursively, and out falls the smooth curve that underpins basically every vector graphic you have ever seen.
+Capital letters use absolute coordinates; the lowercase versions are relative to where the pen currently is. This sounds like a minor convenience, but it makes relative paths *portable* - you can move the whole shape by changing one `M` at the start, without recomputing every coordinate inside it.
 
-And it has lovely practical properties. The curve always starts at the first point and ends at the last, while the control points act like magnets it never quite reaches. The whole curve is guaranteed to stay inside the polygon formed by its points, which makes it predictable to work with. And chaining curves end to end is how we build arbitrary paths - the `C` command in an [SVG path](/chapters/scalable-vector-graphics) is exactly one cubic Bézier.
+The arc command, `A`, deserves a special mention because it is famously the worst one. Instead of control points, you describe the ellipse the arc belongs to, plus two flags that answer "which of the four possible arcs did you mean?" Nobody writes arcs by hand. Everyone who tells you otherwise is lying.
 
-This is also, not coincidentally, how every letter in every font is drawn. When we look at [how fonts are made](/chapters/how-to-make-a-font), we'll see that glyph outlines are nothing more than long chains of these curves. So the next time you drag a handle in Figma and the curve bends exactly the way you expect, spare a thought for the French car industry. We owe them one.
+## Groups and transforms
+
+Drawing shapes is only half of SVG. The other half is arranging them, and that's what `<g>`, the group element, is for. A group bundles elements so you can move, rotate, scale or style them as one - the `transform` attribute applies to everything inside it.
+
+The elegant part is that transforms nest. Put a rotated group inside a scaled group inside a translated group and the coordinate systems stack, each child living in its parent's transformed space. If you've ever positioned an arm by rotating a shoulder, then an elbow, then a wrist, you've done exactly this. It's the same scene-graph idea that shows up in 3D graphics, just in two dimensions.
+
+## Fill and stroke
+
+Every shape has two paintable parts: its *fill* (the inside) and its *stroke* (the outline). You set them independently, and the stroke has its own bag of tricks - width, rounded or square caps on line ends, corner styles, and dashes. The humble `stroke-dasharray` is behind a disproportionate share of the "line drawing itself" animations you see on the web: set the dashes as long as the path, then animate the offset so the line appears to chase its own tail.
+
+One subtlety: the stroke is painted *centered* on the path's edge, half inside and half outside the shape. If your exported icon looks mysteriously fatter than it did in the design tool, this is usually why.
+
+Fill has its own famous gotcha, which we already met in the [rasterisation chapter](/chapters/rasterisation-and-anti-aliasing): the `fill-rule` attribute chooses between even-odd and winding-number rules for deciding what's "inside" a self-overlapping path. Two shapes can have identical path data and different holes purely because of this one attribute.
+
+## The viewBox, or: the whole point
+
+Here's the thing that makes SVG *scalable* rather than just vector. An SVG doesn't have to declare a size at all - instead it declares a `viewBox`, which is just the rectangle of its internal coordinate space that should be visible.
+
+The renderer's job is then to map that rectangle onto whatever space the SVG is given. An icon authored in a 24x24 viewBox renders crisply at 16 pixels, 64 pixels, or on a billboard, because the renderer re-runs the whole drawing program at the new resolution. The file doesn't get bigger and nothing gets blurry - the path commands are resolution-independent instructions, and pixels only appear at the very last moment, through [rasterisation](/chapters/rasterisation-and-anti-aliasing).
+
+This is the deep difference from a PNG. A raster image stores the *answer*; an SVG stores the *question* - and lets the renderer solve it fresh for every size.
+
+## When not to use SVG
+
+For all its elegance, SVG is not a universal image format, and the reason is baked into everything above: it's a document made of elements, and every element costs the renderer work. A logo is a few dozen paths and renders instantly. A detailed illustration can be tens of thousands of elements, and at some point you're shipping a small program that has to execute every time the image is drawn - compare that to a raster image, which is just... already done.
+
+There's also no compression-friendly noise: photographs are millions of unrelated pixel values, and describing them as vector shapes would take more bytes than the pixels themselves. SVG is for things that were *drawn*; rasters are for things that were *captured*.
+
+Used where it belongs - icons, logos, diagrams, charts, interface art - it's still one of the best formats on the web: tiny, sharp at every size, stylable with CSS, animatable, and, if you squint, readable. It's an image format you can open in a text editor. We could use more of those.
