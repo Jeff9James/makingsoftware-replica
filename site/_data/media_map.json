@@ -980,5 +980,21 @@
  "/diagrams/how-does-a-gpu-work/whichone.png": "/media/dg-how-does-a-gpu-work-whichone.png",
  "/diagrams/how-does-a-gpu-work/maskoff.png": "/media/dg-how-does-a-gpu-work-maskoff.png",
  "/diagrams/how-does-a-gpu-work/samemath.png": "/media/dg-how-does-a-gpu-work-samemath.png",
- "/diagrams/how-does-a-gpu-work/bothchips.png": "/media/dg-how-does-a-gpu-work-bothchips.png"
+ "/diagrams/how-does-a-gpu-work/bothchips.png": "/media/dg-how-does-a-gpu-work-bothchips.png",
+ "/diagrams/sending-and-receiving-data/manchester2.png": "/media/dg-sending-and-receiving-data-manchester2.png",
+ "/diagrams/sending-and-receiving-data/resync.png": "/media/dg-sending-and-receiving-data-resync.png",
+ "/diagrams/sending-and-receiving-data/voltsymbols.png": "/media/dg-sending-and-receiving-data-voltsymbols.png",
+ "/diagrams/sending-and-receiving-data/lsb.png": "/media/dg-sending-and-receiving-data-lsb.png",
+ "/diagrams/sending-and-receiving-data/framediagram.png": "/media/dg-sending-and-receiving-data-framediagram.png",
+ "/diagrams/sending-and-receiving-data/silence.png": "/media/dg-sending-and-receiving-data-silence.png",
+ "/diagrams/sending-and-receiving-data/macanatomy.png": "/media/dg-sending-and-receiving-data-macanatomy.png",
+ "/diagrams/sending-and-receiving-data/sharedcable.png": "/media/dg-sending-and-receiving-data-sharedcable.png",
+ "/diagrams/sending-and-receiving-data/switchlearn.png": "/media/dg-sending-and-receiving-data-switchlearn.png",
+ "/diagrams/sending-and-receiving-data/switchflood.png": "/media/dg-sending-and-receiving-data-switchflood.png",
+ "/diagrams/sending-and-receiving-data/carrier.png": "/media/dg-sending-and-receiving-data-carrier.png",
+ "/diagrams/sending-and-receiving-data/modulation.png": "/media/dg-sending-and-receiving-data-modulation.png",
+ "/diagrams/sending-and-receiving-data/qam.png": "/media/dg-sending-and-receiving-data-qam.png",
+ "/diagrams/sending-and-receiving-data/channels.png": "/media/dg-sending-and-receiving-data-channels.png",
+ "/diagrams/sending-and-receiving-data/csma.png": "/media/dg-sending-and-receiving-data-csma.png",
+ "/diagrams/sending-and-receiving-data/recap.png": "/media/dg-sending-and-receiving-data-recap.png"
 }
