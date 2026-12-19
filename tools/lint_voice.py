@@ -83,8 +83,13 @@ def credited_opening(md, slug=None):
 
 def our_headings(md, slug=None):
     lines = credited_lines(slug)
+    opening_end = md.find('\n## ')
+    if opening_end < 0:
+        opening_end = 0
     count = 0
     for m in re.finditer(r'^#{1,6} (.+)$', md, flags=re.M):
+        if m.start() < opening_end:
+            continue
         if norm_text(m.group(1)) in lines:
             continue
         count += 1
