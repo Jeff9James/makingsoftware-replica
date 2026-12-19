@@ -194,4 +194,52 @@ def figs():
     d.box(640,170,200,90,'SCENE SDF',PURPLE,16); d.arrow(842,215,930,215); d.box(930,175,200,80,'RAYMARCH',LCYAN,14)
     d.text(600,390,'A WHOLE SCENE IS ONE FUNCTION BUILT FROM SMALLER FUNCTIONS',12)
     F['scene']=d
+    # ---- added: the guarantee, and where it breaks ----
+    d=D(1200,460)
+    d.text(600,22,'THE STEP IS SAFE BECAUSE THE FIELD UNDERSTATES THE DISTANCE')
+    d.circle(300,300,8,'#000')
+    d.circle(300,300,150,'none','#000',1)
+    d.text(300,140,'D = 150',12)
+    d.line(300,300,300,150,1)
+    d.circle(300,300,14,LBLUE,'#000',1)
+    d.text(300,455,'THE SPHERE OF RADIUS D IS EMPTY, SO A STEP OF D CANNOT HIT ANYTHING',11)
+    d.circle(880,300,8,'#000')
+    d.circle(880,300,150,'none','#999',1,'6 6')
+    d.circle(880,300,300,'none','#999',1,'6 6')
+    d.line(880,300,880,40,2,'#d00',arrow=True)
+    d.text(600,60,'A STEP OF 2D CAN JUMP PAST A THIN SURFACE',11)
+    d.text(600,430,'SAFE: STEP BY D.   UNSAFE: STEP BY MORE THAN D.',12)
+    F['lipschitz']=d
+
+    d=D(1200,440)
+    d.text(600,22,'SCALING A FIELD SCALES THE DISTANCE, WHICH BREAKS THE GUARANTEE')
+    d.circle(260,240,90,LPINK,'#000',1)
+    d.text(260,380,'SPHERE, EXACT',12)
+    d.text(260,405,'D = LENGTH(P) - R',11)
+    # squashed sphere: rx 200, ry 100
+    pts=[]
+    for i in range(121):
+        th=2*math.pi*i/120
+        pts.append((760+200*math.cos(th),240+100*math.sin(th)))
+    d.poly(pts,fill=LPINK,stroke='#000',sw=1)
+    P=(1060,240)
+    d.circle(P[0],P[1],7,'#000')
+    d.circle(P[0],P[1],100,'none','#d00',1,'6 6')
+    d.line(P[0],P[1],P[0]-200,P[1],2,'#d00',arrow=True)
+    d.text(P[0]-100,222,'D = 200',11)
+    d.text(760,380,'THE SAME SPHERE SCALED 2X ON X',12)
+    d.text(760,405,'THE FIELD REPORTS 200. THE SURFACE IS 100 AWAY.',11)
+    d.text(600,140,'A STEP OF D JUMPS STRAIGHT THROUGH THE SHAPE',11)
+    F['approx']=d
+
+    d=D(1200,470)
+    d.text(600,22,'EPSILON DECIDES WHERE THE SURFACE IS')
+    for i,(eps,lab,note) in enumerate([(0.5,'EPSILON 0.5','SURFACE MISSED, SHAPE SWELLS'),(0.01,'EPSILON 0.01','HIT, WITH A VISIBLE SHELL'),(0.0005,'EPSILON 0.0005','HIT, COSTS MORE ITERATIONS')]):
+        ox=120+i*360
+        d.circle(ox+150,220,110,'#fff','#000',2)
+        d.circle(ox+150,220,110+eps*60,'none','#d00',2,'6 6')
+        d.text(ox+150,375,lab,12)
+        d.text(ox+150,405,note,10)
+    F['eps']=d
+
     return F

@@ -152,3 +152,75 @@ This is the key mental flip. With meshes you transform the geometry. With distan
 And then there's [Shadertoy](https://shadertoy.com), where people write raymarched SDF scenes in a single {{fragment-shader|fragment shader}} and share them online. Some of what they produce - oceans, nebulae, fractal cathedrals - comes from a few hundred lines of code with no assets whatsoever. It's hard to look at that and not feel like the whole triangle-mesh edifice is missing something.
 
 Triangles won because they're general and hardware-friendly. But signed distance fields are a reminder that there's more than one way to describe a world - and that sometimes the shortest description is a question you can ask of any point in space: *how close am I?*
+
+---
+
+## What the field actually guarantees
+
+The reason raymarching works at all is a property that is easy to state and easy to forget: for an exact distance field, the number it returns is a **lower bound** on the distance to the nearest surface. Not an estimate. A guarantee.
+
+If the field says 0.4, then there is nothing within 0.4 of you. Not a thin edge, not a corner, nothing. So you can move 0.4 and be certain you have not passed through anything. That is the whole algorithm, and it is why it needs no acceleration structure, no bounding volumes, no spatial index: the shape itself answers the question "how far can I safely go" for every point in space.
+
+::fig /diagrams/rays-and-sdfs/lipschitz.png | The step is safe because the field cannot overstate the distance. Step by more than it says and you can jump straight through a thin surface.
+
+Mathematicians call this a Lipschitz condition, with a constant of one. In practice it means the field changes by at most one unit per unit of distance, so a sphere of radius d centred on your sample is guaranteed empty. Everything else in the algorithm is bookkeeping around that one fact.
+
+It also explains the cost profile. A ray heading straight at a surface takes huge steps, because the field is large and honest. A ray that grazes a surface is always nearly touching it, so the field stays small and the steps stay short, which is why silhouettes are the expensive part of every raymarched image. If you have ever seen a step-count heatmap of a raymarched frame, it looks exactly like an edge detector.
+
+## When the field lies
+
+Not every function that returns a plausible number is a distance field, and this is where most hand-written shaders go wrong.
+
+Scale a sphere on one axis and you no longer have a sphere, and the expression that described it no longer returns a distance. It returns something proportional to the distance, which is either an overestimate or an underestimate depending on which direction you are looking from. An overestimate is the dangerous one: the marcher takes a confident step and lands inside the shape.
+
+::fig /diagrams/rays-and-sdfs/approx.png | A sphere scaled on one axis. The field says 200, the surface is 100 away, and one step goes straight through it.
+
+The standard fix is not to fix the maths, it is to be a coward: multiply every step by a safety factor, usually 0.8 or so. You take more steps, you never overshoot, and the image looks identical. It is the same trick as a conservative bounding volume, and it is why almost every production raymarcher you will read starts with a line like `t += d * 0.8`.
+
+The other common lie is displacement. Add noise to a surface and the field is no longer the distance to the noisy surface, it is the distance to the smooth one with a wobble on top. The error is bounded by the size of the wobble, so the safety factor becomes smaller, and the step count goes up. Everything about raymarching is a negotiation between how exact your field is and how fast you want to go.
+
+## Stopping, and why surfaces go missing
+
+The march ends when the field returns something smaller than an epsilon, or when it runs out of iterations.
+
+Epsilon is a resolution decision, not a correctness one. Set it too large and the ray stops short of the surface, which makes the shape look inflated and rounds off thin features. Set it too small and rays that graze a surface spend hundreds of iterations creeping towards it before giving up.
+
+::fig /diagrams/rays-and-sdfs/eps.png | The same sphere at three epsilons. Too large and the surface moves; too small and the cost goes up for nothing.
+
+There is a second failure that bites harder: a ray that passes close to a thin surface can step over it. The field is honest, so the step never crosses a surface, but the ray can pass between two surfaces that are closer together than the epsilon, and the surface in between simply never registers. Thin walls, sharp edges and anything smaller than the epsilon are invisible to the march. This is why a raymarched model of a leaf has to be thicker than a leaf.
+
+## Writing one
+
+The loop is short enough to write from memory, which is part of the appeal:
+
+```
+float march(vec3 ro, vec3 rd) {
+  float t = 0.0;
+  for (int i = 0; i < 128; i++) {
+    vec3 p = ro + rd * t;
+    float d = map(p);          // the scene's distance function
+    if (d < 0.001) return t;   // close enough to call it a hit
+    t += d * 0.8;              // the safety factor
+    if (t > 100.0) break;      // out of range
+  }
+  return -1.0;                 // nothing hit
+}
+```
+
+`map` is the scene. Everything else is a fixed loop, which means the shader has no idea what it is drawing: the same code renders a sphere, a fractal, or a whole city, and the only thing that changes is one function. That is why [shaders](/chapters/shaders) and distance fields are usually taught together. A shader is a function of position; a distance field is a shape expressed as a function of position; put them together and geometry becomes code.
+
+The cost is that the loop runs for every pixel. A 1080p frame is two million rays, and every step in every ray is a full evaluation of `map`. This is why raymarching is the technique of choice for demos and effects and not for the last AAA game you played: it is beautiful, it is compact, and it is doing an enormous amount of work per pixel. Where a GPU can rasterise a million triangles in the time it takes to raymarch a modest scene, the triangle wins on volume, and the distance field wins on detail per byte.
+
+## Where it ships now
+
+Two places you have certainly met it without knowing.
+
+Text. Many modern font renderers store each glyph as a small distance field texture, which is thresholded at render time to draw an outline. A 32-pixel texture can produce sharp text at any size, because the field carries the shape between the pixels rather than the pixels themselves. It is the same trick that makes a [font](/chapters/how-to-make-a-font) render crisply at eleven pixels, and it is a direct application of the field being continuous while the screen is not.
+
+Effects. Soft shadows, ambient occlusion, glows and outline passes are all distance queries in disguise, and they are cheap enough to run in real time because the field answers "how close is the nearest surface" without any geometry being present. [Blurs and other effects](/chapters/blurs-noise-and-other-effects) live in the same corner of the GPU: a full-screen pass, a function per pixel, no geometry at all.
+
+And the honest summary of the trade: triangles won the last thirty years because they are general and the hardware is built for them. Distance fields are winning a growing set of niches because a shape as a function is compact, resolution independent, and trivially animatable. If you want to see the other side of that trade, [rasterisation and anti-aliasing](/chapters/rasterisation-and-anti-aliasing) is the chapter where the triangles live, and the two techniques solve the same problem from opposite ends.
+
+::interactive probe
+
+The probe above is the whole idea in one gesture. Every point in space knows how far it is from the surface, and the marcher is just a walker that keeps asking.

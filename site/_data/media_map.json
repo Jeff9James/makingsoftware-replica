@@ -1202,5 +1202,8 @@
  "/diagrams/drawing-curves/bisector.png": "/media/dg-drawing-curves-bisector.png",
  "/diagrams/drawing-curves/arc.png": "/media/dg-drawing-curves-arc.png",
  "/diagrams/touch-screens/stylus.png": "/media/dg-touch-screens-stylus.png",
- "/diagrams/touch-screens/incell.png": "/media/dg-touch-screens-incell.png"
+ "/diagrams/touch-screens/incell.png": "/media/dg-touch-screens-incell.png",
+ "/diagrams/rays-and-sdfs/lipschitz.png": "/media/dg-rays-and-sdfs-lipschitz.png",
+ "/diagrams/rays-and-sdfs/approx.png": "/media/dg-rays-and-sdfs-approx.png",
+ "/diagrams/rays-and-sdfs/eps.png": "/media/dg-rays-and-sdfs-eps.png"
 }
