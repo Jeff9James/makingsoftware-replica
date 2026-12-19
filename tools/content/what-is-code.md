@@ -7,182 +7,152 @@ Before we can understand how code runs, we first need to understand what code ac
 
 These instructions are typically written in a programming language - which is an abstraction that allows us to express the instructions in a way we can easily read. But why are there so many different programming languages? And what makes some of them better suited to certain tasks than others?
 
----
-
-The answer to the second question turns out to be the same as the answer to the first, so let's start at the very bottom and work our way up.
+The short answer is that a language is a compromise between what a person can hold in their head and what a processor can execute. Every language sits somewhere on that line, and the interesting part is what each one gives up to sit where it does. Two languages that look different are usually making the same trade at different points.
 
 ## Speaking the machine's language
 
-A processor can't read Python, or JavaScript, or even C. All it understands is a small set of operations baked into its silicon, each one identified by a number. Add these two registers. Load a value from this memory address. Jump to this other instruction if the last result was zero. That set is the processor's **instruction set**, and the numbers that encode it are **machine code**.
+A processor does not read text. It reads numbers, and a number tells it to do one specific thing to some specific values. The set of numbers it understands is its instruction set, and the bytes that make up a program are those numbers laid end to end. The encoding is dense because the space is small. Three bytes give 16 million possible patterns, and a processor has a few hundred instructions, so the designers spend the rest on operand forms and addressing modes. That is why the same instruction has a dozen encodings, one for each way of naming where its operands live.
 
-If you could look at the memory of a running program, you'd see nothing but bytes. A sequence like this, for an x86 processor:
+Reading machine code by hand is a skill worth having once. A disassembler will do it for you, and the moment you can follow a small function from its bytes to its behaviour, the machine stops being a black box. It is the same shift that happens when you first read assembly after years of high level code. An instruction set is also where a language's cost model comes from. If a multiply is one instruction, multiplying is cheap, and if it is a call into a library, it is not. The same expression costs different amounts in different languages because it compiles to different instructions.
 
-```
-B8 05 00 00 00    ; put the number 5 in a register
-83 C0 03          ; add 3 to it
-C3                ; return
-```
+::fig /diagrams/what-is-code/decode.png | Three bytes decoded as one instruction. The opcode says what to do and the rest says what to do it to.
 
-Those bytes are the program. There's no secret layer underneath: the processor reads the first byte, decodes it as an instruction, does what it says, and moves on to the next. Everything your computer has ever done, from rendering this page to decoding a video, boils down to billions of these simple steps every second.
+On an x86 processor the bytes 48 01 D8 mean add the value in one register to another. There is no mnemonic and no name for anything, just three bytes whose top bits say this is an addition of 64 bit registers and whose lower bits name the two registers involved. Registers are the processor's own scratch space, a handful of slots that hold a value each. x86-64 has sixteen general purpose registers and ARM has thirty-one, and almost every instruction moves data between them or combines them. A value that is not in a register has to be fetched from memory first, which is hundreds of times slower.
 
-::fig /diagrams/what-is-code/decode.png | One x86 instruction as bytes: the opcode B8 and the four operand bytes encoding the number 5. | 
-::fig /diagrams/what-is-code/registers.png | Registers are a handful of named boxes the processor shuffles numbers between. | 
-::fig /diagrams/what-is-code/cycle.png | The fetch, decode, execute loop the processor repeats billions of times per second. | 
+The registers are the reason a program's performance depends on things its source never mentions. A loop that keeps its counter in a register runs in a handful of cycles, and the same loop that spills the counter to memory runs several times slower. The compiler decides which is which, and the decision is invisible from the language above. The stack is the other piece of scratch space, and it is where function calls live. Calling a function pushes a return address and some saved registers, runs the body, and pops them back, and the discipline for doing that is called the calling convention. Two languages that disagree about it cannot call each other's functions without a translator.
 
-That's a very nice machine, but a very bad thing for a person to write. Early programmers did it anyway, flipping switches on front panels or punching holes in cards, and working out jump addresses by hand. Insert one instruction in the middle of your program and every address after it shifts, so you had to go back and fix them all. It's the sort of drudgery that makes people invent better tools.
+The number of registers is one of the clearest differences between processor families. Sixteen is tight enough that a compiler spends real effort deciding what to keep, and thirty-one is loose enough that the decision is easy. That single number shapes the machine code a compiler emits more than any language feature does. A variable in a high level language is a promise that a value will be somewhere, and the compiler decides where. It might live in a register for the length of a loop, in a stack slot for the length of a function, or in memory for the length of the program. The source says none of that, and the performance depends on all of it.
 
-## Assembly
+::fig /diagrams/what-is-code/registers.png | A handful of named slots. Everything the processor works on has to be in one of them.
 
-The first improvement was almost embarrassingly simple: give each instruction a name people could remember. Instead of `B8`, write `mov`. Instead of `83 C0`, write `add`. A program called an **assembler** reads those names and translates them back into the numbers.
+The processor runs a loop that has not changed in seventy years. Fetch the instruction at the address in the program counter, decode it, do what it says, advance the counter, and repeat. A modern chip does several of those at once and guesses ahead, but the loop is still the description that makes the rest make sense. The loop is worth following for one instruction, because the numbers are surprising. A fetch from the top level of cache takes about four cycles, a fetch from memory takes a few hundred, and a division takes twenty or so. The processor hides most of that with pipelining and prediction, and it cannot hide a branch it guessed wrong, which costs about fifteen cycles.
 
-```
-mov eax, 5
-add eax, 3
-ret
-```
+The clock rate people quote is the number of times that loop can start per second, and it stopped rising around 2005 because the power cost of a faster clock became impossible to cool. Everything since has been about doing more per cycle, which is why a modern processor has several copies of the loop running at once. The loop is also why an interpreter is slower than a compiler by a constant factor rather than a variable one. A bytecode interpreter runs the same fetch and decode loop in software, at a cost of a few machine instructions per bytecode instruction. The ratio is about ten to one for a good interpreter.
 
-That's **assembly language**, and it maps one-to-one onto machine code. It's still the processor's language, only with labels you can read. The assembler also took over the awful bookkeeping: you could write `loop_start:` as a label, jump to it by name, and let the assembler work out the address, however many instructions you later added.
+A program counter is the only state the loop needs, which is why a program can be interrupted and resumed. Save the counter and the registers, restore them later, and the program continues as if nothing happened. That is how one processor appears to run a hundred programs at once, and it is the basis of every operating system.
 
-::fig /diagrams/what-is-code/asmmap.png | Each line of assembly becomes exactly one machine code instruction. | 
-::fig /diagrams/what-is-code/labels.png | The assembler resolves labels like start into real addresses and recomputes them when the program changes. | 
+::fig /diagrams/what-is-code/cycle.png | Fetch, decode, execute, repeat. Billions of times a second.
 
-But assembly has a stubborn drawback, which is that it belongs to a particular processor. An ARM chip has different instructions and different registers from an x86 one, so a program written in x86 assembly has to be rewritten from scratch to run on anything else. And it forces you to think at the machine's level: you don't write "add up the prices", you write which register holds what, and when to move it to memory.
+Writing those numbers by hand is possible and was once normal. Assembly language is the first abstraction, and it is a small one. Give each instruction number a mnemonic, let the programmer write names for addresses, and have a program called an assembler turn the names back into numbers. The renaming is close enough to exact that an assembler is usually a single pass over the file. It reads a line, looks up the mnemonic in a table, encodes the operands, and writes the bytes. The only thing that needs a second look is a label used before it is defined, which is why assemblers keep a list of unresolved names and fill them in at the end. Writing assembly is rare now and reading it is not, because every performance question eventually ends there. A profiler tells you which function is slow, and the answer to why is in the instructions the compiler emitted. The gap between what the source asked for and what the machine does is visible only at that level.
 
-::fig /diagrams/what-is-code/rewrite.png | The same program in x86 and ARM assembly: different instructions, no automatic translation. | 
+The mnemonics are chosen to be memorable rather than systematic, which is why the same operation is called mov on one assembler and lda on another. That inconsistency is the first thing a programmer notices when moving between instruction sets, and it is entirely cosmetic. The machine does not care what the mnemonic was, and neither does the assembler once it has looked it up.
+
+::fig /diagrams/what-is-code/asmmap.png | Assembly is a one to one renaming of machine instructions. Nothing is added and nothing is hidden.
+
+The mapping is exact, which is why assembly is described as a readable view of machine code rather than a language above it. One line of assembly becomes one instruction, and the programmer is still choosing registers and still counting bytes. Labels are the one convenience assembly adds, and they exist because addresses are miserable to count by hand. A label is a name for a position in the program, and the assembler replaces every use of the name with the number of the position. A jump to a label is a jump to an address, written once and resolved later.
+
+A relative jump is the refinement that makes position independent code possible. Instead of jumping to an absolute address, the instruction says how far forward or back to go, so the same bytes work wherever the program is loaded. Every modern system loads programs at a randomised address, and relative jumps are why that is possible without rewriting the code.
+
+The linker does the same job one level up, resolving names between files. A function call to something defined in another file leaves a hole in the object file, and the linker fills it with the address once all the pieces are in place. That is why a missing definition is a link error rather than a compile error. The same idea appears at every level above. A variable name is a label for a memory location, a function name is a label for an address, and a module name is a label for a file. The compiler resolves each of them in turn, and the last one to be resolved is the linker's.
+
+::fig /diagrams/what-is-code/labels.png | A label is a name for an address. The assembler fills in the number.
 
 ## Abstraction
 
-The big leap was realising that the computer could do the translation work itself, not just from names to numbers, but from *ideas* to instructions. In the 1950s, Grace Hopper built one of the first compilers, and John Backus's team at IBM produced FORTRAN, whose designers wanted to let scientists write formulas that looked like formulas:
+Everything above assembly is a machine for hiding detail, and the word for that is abstraction. A function hides which registers it used, a data structure hides how its values are laid out in memory, and a library hides an entire subsystem behind a name and a signature. The layers are not a hierarchy of importance, they are a hierarchy of trust. Each one is allowed to assume the one below behaves as documented, and a bug anywhere in the stack becomes a bug in everything above it. That is why a compiler bug is so much worse than a bug in the program it compiled: the evidence has been rewritten by the time you see it.
 
-```
-X = (-B + SQRT(B**2 - 4.0*A*C)) / (2.0*A)
-```
+The cost of a layer is usually paid at a boundary, and the boundary is where performance goes missing. A function call that crosses a library boundary may save every register and copy its arguments, and a call inside a module may be inlined into nothing. The source looks the same and the machine code does not. A layer is also a contract, and the contract is what makes a system changeable. A program written against a file system interface does not care whether the files are on a disk or in memory, which is why the same code runs in tests and in production. The interface is the part that survives a rewrite.
 
-One line of that becomes dozens of machine instructions: loading values, multiplying, calling a square root routine, dividing and storing the answer. You no longer say how to do the sum, only what you want, and the compiler decides which registers to use. Programmers were famously sceptical at first, convinced that a machine could never produce code as good as a human's. But the compilers were good enough, and the saving in time was so large that nobody went back.
+::fig /diagrams/what-is-code/layers.png | Each layer is written in terms of the one below and hides its details from the one above.
 
-::fig /diagrams/what-is-code/fanout.png | One line of FORTRAN fans out into dozens of machine instructions chosen by the compiler. | 
+The reason abstraction is not just tidiness is that a person can hold about seven things in mind at once. A program of a hundred thousand instructions is not comprehensible at the level of instructions, so the language gives you a way to think about twenty functions instead, and the compiler takes care of the rest. The cost is that the machine you are programming is no longer the machine that runs. A line of Python does not correspond to an instruction, and the relationship between what you wrote and what the processor does is decided by a program you did not write. That distance is where performance lives and dies.
 
-That's what a high-level language is: **an abstraction**. It hides the details of the machine so that you can think in terms of the problem. Variables instead of registers. Loops instead of jumps. Functions instead of hand-managed stack frames. Every layer in computing works this way, with each one hiding the mess of the one below, and a programming language is simply the most visible example.
+The number of rewrites is larger than most people expect. A C compiler lowers source to an intermediate form, optimises it, lowers it again to machine instructions, allocates registers, and schedules the result. Each stage has its own rules and its own bugs, and the program you debug is the output of the last one. One rewrite worth knowing by name is the lowering of a loop into vector instructions. The compiler sees a loop that adds arrays element by element, decides the addresses do not overlap, and emits instructions that add eight numbers at once. Nothing in the source asked for that, and the speedup is often a factor of four. The rewrites are also where a program's meaning can change without anyone noticing. A compiler may assume that signed integer overflow never happens, that a pointer is never null, and that a loop terminates, because the language standard says those things are undefined otherwise. A program that relies on them is a program the compiler will break.
 
-::fig /diagrams/what-is-code/layers.png | The stack of abstractions from the problem in your head down to silicon. | 
+::fig /diagrams/what-is-code/rewrite.png | A high level statement is rewritten, several times, before it becomes instructions.
 
-## One line, all the way down
+The first thing that happens to source text is that it is cut into tokens and assembled into a tree. A lexer turns characters into words and numbers, and a parser arranges those into a structure that records what the program is made of rather than how it was typed. The exception is a language where spacing carries meaning, and Python is the famous case. Its lexer emits indentation tokens, so a change in leading whitespace is a change in the program rather than a change in formatting. That is a real difference from C, where the same program can be laid out any way you like.
 
-It is worth following a single line of code through the whole stack, just to see how many translations stand between you and the hardware. Take this Python:
+A lexer is also where a language's first ambiguity appears, and the rule that resolves it is the longest match. A language with both a single and a double equals sign reads the second as one token rather than two. A language with a keyword that is also a valid name has to decide which reading wins in which position.
 
-```
-total = price * 3 + 2
-```
+A language's keywords are a table the lexer consults after it has read an identifier, which is why a language can add a keyword in one version and break code that used the word as a name. Every language that has ever reserved a common word has learned that lesson the same way, and the lesson is always learned after the release.
 
-When you run it, Python first does the lexing and parsing described below, turning the text into a small tree: add, whose children are multiply and 2. Then it compiles that tree into its own **bytecode** - a simple, made-up instruction set that no real processor understands, but that is easy for a program to execute. Instructions like LOAD the variable called price, LOAD the number 3, MULTIPLY.
+::fig /diagrams/what-is-code/lex.png | The lexer turns characters into tokens, and throws away the spacing that only mattered to humans.
 
-Then Python's interpreter, which is itself a program written in C, walks those bytecode instructions one at a time and carries them out. And that C program was earlier compiled into real machine code, so every step of the walk is ultimately billions of bytes like the `B8` we started with, fetched, decoded and executed by the processor.
+The tree is also where a language stops being text and starts being structure, which is why every tool that understands code works on a tree. A formatter parses the tree and prints it back with its own spacing. A linter walks the tree looking for shapes it does not like. A refactoring tool rewrites one part of the tree and prints the whole thing back out.
 
-Four languages deep: Python to bytecode, bytecode to the actions of a C program, C to machine code, machine code to the processor. It sounds extravagant, and it is - running that one line takes thousands of times more work than the equivalent C. But the computer is so fast that you never notice, and in exchange you get to write `total = price * 3 + 2` instead of managing registers by hand. That is the whole bargain of abstraction, paid in the computer's time instead of yours.
+A tree is also the reason two languages can share a toolchain. If two syntaxes parse into the same tree, everything after the parser works for both, which is how TypeScript adds types to JavaScript and how many languages share a backend. The front end is the part specific to a language. Every tool that edits code safely works on that tree, which is why a formatter never changes behaviour and a find and replace sometimes does. A formatter parses, reprints and writes back, so the structure is preserved by construction. A text replacement has no idea what the structure was.
 
-## A note on the text itself
+::fig /diagrams/what-is-code/ast.png | The parser builds a tree. The tree is the meaning, and the text was just an encoding of it.
 
-One more layer is easy to miss. Source code is stored as ordinary text files, which means every character you type is itself encoded as bytes, using the same schemes from the chapter on bits and bytes. The letter `t` in `total` is the byte 74 in ASCII, or in UTF-8. The compiler's first job, before it can think about grammar at all, is to decode those bytes back into characters. Code is data all the way down: your program is bytes, the file it lives in is bytes, and the machine code it becomes is bytes. The only thing that changes is who is doing the reading.
+The tree is where the language's rules live. An expression like two plus three times four becomes a tree with the multiplication below the addition, and that shape is why the answer is fourteen. Precedence is not a table the parser consults, it is the nesting the grammar forces. The tree also decides associativity, which is the rule about what happens between two operators of the same precedence. Subtraction is left associative, so ten minus three minus two is five, and the tree is built with the left subtraction first. A language that got that wrong would produce a different answer from every other language for the same expression. The tree also makes the cost of a mistake visible. A misplaced bracket changes the shape rather than the tokens, so the parser accepts the program and the answer is wrong. That is a harder bug to find than a syntax error, because nothing complains and the program still runs.
 
-## Why so many languages?
+::fig /diagrams/what-is-code/precedence.png | Precedence falls out of the shape of the tree, not out of a table of rules.
 
-Which brings us back to the question we started with. If the goal is just to describe instructions, why are there thousands of programming languages?
+Syntax is the easy part of a language, and the part beginners worry about most. The hard part is what the names mean, which is the job of the compiler's next pass: it walks the tree with a table of every declared name and checks that each use agrees with its declaration. That pass is also where a language decides how much it will check before the program runs. A statically typed language does the checking now and refuses to build, and a dynamically typed language defers it and refuses at runtime. The first catches more mistakes earlier and the second lets you write programs that would not typecheck but do work.
 
-Because every abstraction is a trade-off. When you hide something, you make some things easier and some things harder, and no single choice suits everything.
+::fig /diagrams/what-is-code/typetime.png | Static typing checks before the program runs. Dynamic typing checks while it runs.
 
-Consider the question of **how close to the machine you want to be**. C gives you direct control over memory and compiles to tight, predictable machine code. You can write an operating system in it. But it will let you read memory that doesn't belong to you, and a lot of the world's security holes are the result. Python sits far above, doing memory management for you and letting you write in a few lines what takes pages in C. But it runs far slower, and you're a long way from the hardware. Neither is better; they're optimised for different jobs.
+A block is a subtree, and whether it is written with braces or with indentation changes nothing about the program's meaning. The famous exception is the bug where a missing brace makes a loop body one statement instead of five, which is a bug about a human reading the indentation rather than about the language. A subtle consequence of the tree being the meaning is that whitespace inside an expression is free, and whitespace between statements is not. Two tokens with a space between them are two tokens, and two tokens without one may be a single token. That is why a missing space in some languages produces a different program rather than an error. The indentation question is settled differently in different languages and the argument is older than most of the languages. What matters in practice is that the block structure is visible at a glance, and both conventions achieve it. The one that produces fewer arguments is the one the surrounding code already uses.
 
-::fig /diagrams/what-is-code/spectrum.png | Languages arranged by how close they sit to the machine, from C to SQL. | 
+::fig /diagrams/what-is-code/blocks.png | Blocks, indentation and braces are a convention for grouping. The tree is the same either way.
 
-Then there's **how you think about the problem**. Languages encourage different styles, which are known as paradigms:
+## Why so many languages
 
-- In **imperative** languages like C, you tell the machine a sequence of steps and change its state as you go.
+A language is a set of decisions about what to make easy, and every decision costs something somewhere else. That is why there are thousands of them and why a new one appears whenever a new kind of problem becomes common enough to deserve its own vocabulary. The spectrum is also a spectrum of trust. Hand written machine code does exactly what it says, and a query language does something the database decided was equivalent, which is usually what you wanted and occasionally not. The further you sit from the machine, the more of your intent is being interpreted by a program with its own ideas.
 
-- In **object-oriented** languages like Java, you model your program as a collection of objects that bundle data with the operations that work on it.
+The spectrum also explains why a language's speed is mostly a property of its runtime rather than its syntax. C is fast because it compiles to instructions that do what the source says, and Python is slow because every operation goes through a dictionary lookup in an interpreter. Two languages with the same syntax would differ by the same factor if their runtimes were swapped.
 
-- In **functional** languages like Haskell, you build programs from functions that take inputs and return outputs, without changing anything along the way, which makes them easier to reason about and to run in parallel.
+The spectrum is also a spectrum of what you can debug. A wrong answer from hand written instructions can be traced to a wrong instruction, and a wrong answer from a query language may come from a planner that chose a different strategy than the one you imagined. The further from the machine, the less of the failure is yours to see.
 
-- In **declarative** languages like SQL, you describe the result you want and leave it to the system to work out how to get it.
+The last thing worth knowing about the spectrum is that it is not a ladder of quality. A language close to the machine is the right choice when the machine's behaviour is the problem, and a language far from it is the right choice when the problem is about data. Choosing by prestige rather than by problem is how projects end up fighting their tools.
 
-Each of these is a different lens, and a problem that is awkward in one can be natural in another. Describing the shape of a web page is a lot easier in HTML than in a series of drawing commands. Querying a database is far easier in SQL than writing nested loops by hand.
+The place a language sits on that line also decides who can read your program. Code close to the machine is legible to a small number of specialists and invisible to everyone else, and code far from it is legible to anyone who knows the domain. That is a social consequence of a technical choice, and it is the one people feel most often.
 
-::fig /diagrams/what-is-code/paradigms.png | Four programming paradigms: what you write in each, and example languages. | 
+::fig /diagrams/what-is-code/spectrum.png | The spectrum from machine code to a query language. Each step trades control for convenience.
 
-And then there's **who it's for**. JavaScript was thrown together in ten days in 1995 so that web pages could do a little scripting, and now it runs in every browser on Earth. Rust was designed to give C-like speed with memory safety checked at compile time. Shader languages exist to run on a GPU. Languages like R and Julia are built for statisticians and scientists. Every one exists because somebody had a problem that the available languages made painful.
+At one end is machine code, where you choose every instruction and nothing is hidden. At the other end is something like SQL, where you describe the answer you want and a program you never see decides how to get it. Most languages people use sit in the middle, and where they sit is the most useful thing to know about them.
 
-## Types
+The first big division is between languages that make you say how and languages that let you say what. An imperative language is a sequence of instructions that change state, and a declarative one describes a result and leaves the strategy open. C is imperative, SQL is declarative, and most modern languages are imperative with declarative features bolted on. The paradigm argument is really about where a program's complexity is allowed to live. Imperative code keeps it in the sequence of steps, functional code keeps it in the composition of functions, and object oriented code keeps it in the relationships between objects. Whichever place you put it, the other two become harder to read.
 
-One of the biggest differences between languages is how they treat **types**. A type is a label that says what kind of thing a value is: a whole number, a piece of text, a list of numbers. Underneath, they're all just bytes, and the type tells the program how to interpret them. The same four bytes could be an integer, a floating point number or four characters of text, which is exactly what we discovered in the chapter on bits and bytes.
+Most working programmers mix the three within a single file, and the mixing is not a compromise so much as a recognition that different parts of a program have different shapes. A loop over a list is imperative, a transformation of that list is functional, and the thing the list holds is probably an object. The clearest test of a paradigm is what happens when the program grows. A hundred lines of any style are readable, and ten thousand lines expose which one keeps its structure. That is why the arguments about paradigms are never settled by small examples, and why the field keeps rediscovering the same trade under new names.
 
-::fig /diagrams/what-is-code/fourbytes.png | The same four bytes read as an integer, as text, and as a floating point number. | 
+::fig /diagrams/what-is-code/paradigms.png | Imperative, functional and object oriented code for the same job. The difference is what each one makes easy to say.
 
-In a **statically typed** language like Rust, Java or Go, every variable has a type known before the program runs, and the compiler checks that you use things consistently. Try to add a number to a list, and it will refuse to compile. In a **dynamically typed** language like Python or JavaScript, types belong to values, and they're checked only while the program is running. It's quicker to write, but a mistake may sit hidden until the exact line runs and crashes.
+The second division is how a language handles state. A functional language treats a function as a value and tries to avoid changing anything, which makes programs easier to reason about and harder to write when the problem is about change. An object oriented language bundles data with the operations on it, which fits some domains so well that it became the default for twenty years.
 
-Neither is wrong. Static types catch a whole class of bugs early, make tools like autocomplete smarter, and give the compiler the information to generate faster code. Dynamic types let you move quickly and experiment. This is why even dynamic languages have grown optional type checkers, such as TypeScript on top of JavaScript, and why some static languages have inference, so you don't have to write types out yourself.
+Memory is the third division and the one with the largest practical consequences. A language can make you allocate and free memory by hand, which is fast and dangerous. It can also free memory when nothing refers to it any more, which is safe and costs a pause at a moment you did not choose. C and Rust are in the first camp, Java and Go and Python in the second.
 
-::fig /diagrams/what-is-code/typetime.png | Static types surface mistakes at compile time; dynamic types surface them while the program runs. | 
+The trade between fixed and variable length instructions is a real one and it has never been settled. Fixed length is simpler to decode and easier to pipeline, which is why ARM uses it. Variable length packs more into less memory, which matters for caches, which is why x86 has kept it through forty years of redesigns. The instruction set is a language with a grammar and a vocabulary, and it has dialects the way natural languages do. Extensions add instructions for cryptography, video decoding and vector arithmetic, and a program compiled for a processor with an extension will crash on one without it. That is the compatibility problem every binary faces. A disassembler is the tool that makes that encoding readable, and it is doing the same job a parser does for source text. It reads bytes, matches them against the instruction grammar, and prints the result in a notation a person can follow. The resemblance to a compiler's front end is not a coincidence.
 
-## From text to structure
+::fig /diagrams/what-is-code/fourbytes.png | Four bytes is one instruction on ARM and one to fifteen on x86. The encoding is a language's grammar at the lowest level.
 
-You might think that source code is just text, and to your editor it is. But to a language implementation, text is only the starting point. Before anything can run, the computer has to work out what the text *means*.
+Types are the fourth division, and the one beginners argue about most. A type is a promise about what a value can be, and a type system is the set of promises the language checks. A strong static system catches a whole class of bug before the program runs, and a weak dynamic one lets you write code that would not pass a check but does what you meant.
 
-The first step is **lexing**: chopping the stream of characters into meaningful chunks called tokens. A line like this:
+The trade is real in both directions. A static language refuses to compile a program that would have worked, because it cannot prove that it will. A dynamic language accepts the program and fails in front of a user, at three in the morning, on a path nobody tested. Concurrency is the fifth, and it is where the choice of language has the most visible effect on reliability. Some languages give you threads and expect you to lock things, some give you message passing, and some refuse to compile a program that could share mutable state between two threads. Rust's borrow checker is the most aggressive version of the last approach.
 
-```
-total = price * 3 + 2
-```
-
-becomes a list: the name `total`, an equals sign, the name `price`, a multiplication sign, the number `3`, a plus sign, the number `2`. Whitespace is thrown away, and each chunk is labelled with its kind.
-
-::fig /diagrams/what-is-code/lex.png | Lexing: the line total = price * 3 + 2 chopped into labelled tokens. | 
-
-The next step is **parsing**, which arranges the tokens into a tree according to the grammar of the language. The grammar says that multiplication binds tighter than addition, so `price * 3 + 2` means `(price * 3) + 2`, and not `price * (3 + 2)`. The result is an **abstract syntax tree**, in which each operator is a node and its operands are its children.
-
-::fig /diagrams/what-is-code/ast.png | The abstract syntax tree for total = price * 3 + 2, with multiplication sitting deeper than addition. | 
-::fig /diagrams/what-is-code/precedence.png | Precedence rules settle that (price * 3) + 2 is right and price * (3 + 2) is wrong. | 
-
-The tree is the real representation of the program, and it's the thing everything else works with. We'll look at what happens to it next in the chapter on compilers and interpreters, but notice for now how the same idea keeps appearing. We saw trees in the chapter on Huffman coding and in how a browser structures a page. Hierarchy is how we capture meaning, and the grammar of a programming language is a sort of strict, tiny version of the grammar of English.
-
-## Syntax is the easy part
-
-When people start learning to program, they usually fixate on syntax: where the brackets go, whether you need a semicolon. That's the part that differs most between languages, and it's by far the least important. Once you know one language, picking up another's syntax takes a weekend.
-
-What actually takes years is learning to think in terms of the things that all languages share. Breaking a big problem into small pieces. Choosing a good representation for your data. Knowing when to use a loop and when to use recursion. Understanding what happens when two things try to change the same value at once. Seeing that a function should do one thing and be named for it. These ideas travel with you from language to language.
-
-A good way to see this is that nearly every language has the same small set of building blocks:
-
-- **Values and variables**, to hold data.
-
-- **Expressions**, to compute new values from old ones.
-
-- **Conditionals**, to choose between actions.
-
-- **Loops**, to repeat them.
-
-- **Functions**, to give a name to a piece of work and reuse it.
-
-- **Data structures**, to organise values into lists, maps and trees.
-
-Everything else is combinations and refinements of these. You could write nearly any program using just those pieces, and in fact the mathematicians Alan Turing and Alonzo Church proved something stronger in the 1930s: any computation that *can* be done by any machine can be done by a surprisingly tiny set of operations. Any language that can do conditionals, loops and some memory is **Turing complete**, which means it can compute exactly the same things as every other one. The languages differ in convenience, not in power.
-
-::fig /diagrams/what-is-code/blocks.png | The six building blocks nearly every language shares. | 
-
-::fig /diagrams/what-is-code/turing.png | Any Turing complete language can compute exactly what any other can. | 
+Syntax is the least important division and the one people discuss most. Braces or indentation, semicolons or newlines, and where the type goes are decisions that matter to the person typing and not at all to the machine. A language with beautiful syntax and no library is worse than a language with ugly syntax and a good one. The ecosystem is the division nobody admits is decisive. A language is only as useful as the code other people have already written in it, which is why a mediocre language with a large package registry beats a better one without. The technical merits decide what you would like to use, the ecosystem decides what you can, and the two almost never agree.
 
 ## Code is data
 
-There's a final idea that makes the whole stack hang together. A program is just a sequence of bytes sitting in memory, which means it can be read, copied and changed like any other data. This is the **stored-program concept**, usually credited to John von Neumann's 1945 report on the EDVAC: the instructions and the data they work on live side by side in the same memory.
+The idea underneath all of this is older than the computer. Alan Turing described a machine in 1936 that reads a tape of symbols, and the important part of his description is that the description of a machine can itself be written on the tape. That is the stored program, and it is the reason a computer is general purpose. The instructions are numbers in the same memory as the data, so a program can write a program, a compiler can be a program, and the thing you are running can be changed by the thing you are running.
 
+Turing's 1936 paper was not about building a computer, it was about what can be computed at all. The machine was a device for proving that some problems have no algorithm, and the fact that the same description turned out to be the blueprint for a universal machine was a side effect that became the industry. The tape being able to describe the machine is what makes a compiler possible, and it is also what makes a computer virus possible. The same property that lets you write a program that writes programs lets someone else write a program that writes a program you did not want. Nothing in the design distinguishes the two cases. Turing's result also puts a ceiling on what any of this can do. Some problems have no algorithm, which means no language will ever solve them, and some have an algorithm that takes longer than the age of the universe. The choice of language changes the constant factor, and it cannot change the ceiling.
 
+::fig /diagrams/what-is-code/turing.png | A machine that reads a tape, where the tape can describe the machine.
 
-That one decision is why we have software at all. It's why you can download a new program and run it, why a compiler is just a program that reads text and writes machine code, why an operating system can load other programs, and why an interpreter can read a script and act on it. It's also why a malicious program can pretend to be something harmless, and why security is so hard: the difference between "the data a program works with" and "the instructions it follows" is a convention, and attackers love blurring it.
+The von Neumann architecture is the arrangement that made the stored program practical, described in a draft report in 1945 that named the memory as the central component. Every computer since has been a variation on it, and every security problem that comes from treating data as code is a consequence of the arrangement working exactly as designed. The hardware does enforce one distinction, and it is a coarse one: a page of memory can be marked executable or not. That is the mechanism behind the security feature that stops a program running data it received from the network, and it is a convention enforced by the operating system. The arrangement is why a program's data can outlive its instructions. A file written by a program that no longer exists is still a sequence of bytes with a convention attached, and the convention is the only thing that makes it readable. That is the whole reason file formats are documented rather than obvious.
 
-This has a strange and lovely consequence: the tools that build software are themselves software. The assembler is a program, so who assembled the first assembler? The answer is a bootstrap. The very first one was written in raw machine code by hand, painfully, exactly once. After that, every better tool could be written using the tool before it: a new assembler written in assembly, a C compiler written in assembly, a better C compiler written in C, a Python interpreter written in C, and so on, layer after layer of tools building their own successors.
+::fig /diagrams/what-is-code/stored.png | Instructions and data in the same memory. Nothing in the hardware knows which is which.
 
-Today's toolchains still work like this. The compiler that builds your compiler was itself built by an older compiler, in a chain stretching back decades. Somewhere at the far end of that chain is a person flipping switches or punching cards, and everything since has been automation stacked on automation. When people say software is eating the world, this self-hosting trick is a big part of why it can: each generation of tools makes the next one cheaper to build.
+The practical consequence is that the boundary between code and data is a convention rather than a fact. A sequence of bytes is an instruction if the program counter points at it and a number if the program reads it, and a bug that gets those two confused is how a great deal of malicious software works. Languages take different positions on how visible that should be. In Lisp the program is a list and the language can manipulate it, so a program that writes programs is an ordinary thing to do. In C the boundary is explicit and a function pointer is a value like any other. In most languages the boundary is hidden, and treating code as data is available only through the back door.
 
-::fig /diagrams/what-is-code/stored.png | The stored-program concept: instructions and data share one memory, and the processor reads both. | 
+The chain also explains why a language's error messages are what they are. An error from the lexer is about a character, an error from the parser is about a shape, and an error from the type checker is about a meaning. When a message mentions a token you did not write, the compiler has already rewritten your program into something it could describe.
 
-So when someone asks what code is, the best answer is that it's a description: a precise, structured, mechanical description of what we want to happen, written at whatever level of detail suits us. Between the description and the electrons sits a long chain of translators, each turning one language into the next, until it ends at a stream of bytes the processor can do something with. In the next chapter, we'll follow that chain, and see exactly what a compiler does to get you there.
+A language that stops partway along that chain is an interpreter, and the stopping point is a design decision. Stopping after the tree gives a tree walking interpreter, stopping after the instructions gives a bytecode machine, and going all the way gives a compiler. The same source can be run any of those three ways. Each link in the chain can fail, and the failure looks different at each stage. A character the lexer does not recognise, a token sequence the parser cannot fit to the grammar, a name the checker cannot resolve, an address the linker cannot find, and an instruction the processor refuses. Knowing which stage a message comes from tells you where to look.
 
-::fig /diagrams/what-is-code/chain.png | The chain of translations from source text to bytes the processor runs. | 
+::fig /diagrams/what-is-code/chain.png | Source becomes tokens, tokens become a tree, the tree becomes instructions, and the processor runs them.
+
+The chain in that figure is the subject of the next chapter, and it is worth noticing that each link is a program. A lexer turns text into tokens, a parser turns tokens into a tree, a compiler turns a tree into instructions, and the processor turns instructions into behaviour. Every one of those programs was written in some language, and that language needed the same chain to run.
+
+The recursion bottoms out in hardware that was designed by people using the previous generation of the same tools. That is why the field has a bootstrap problem at its foundation, and why the trustworthiness of a toolchain is a question with no clean answer. The fanout is why build systems exist and why they are so complicated. Each output depends on the source and on every header it included, so a change to a widely used header invalidates almost everything. The dependency graph is the build system's real data structure, and every tool from make to bazel is a different answer to walking it.
+
+The fanout is also where a language's tooling lives or dies. A language with a good package manager, a fast compiler and a standard formatter feels modern regardless of its syntax, and a language with none of those feels old regardless of its type system. The tooling is most of the experience. The outputs are also how a program is tested without being changed. A test binary is the same source compiled with a different entry point, and a debug build is the same source compiled without optimisation. The language is what makes those three builds one project rather than three programs.
+
+A build that produces several outputs also produces the evidence that the program works. The test binary, the debug build and the release build are three readings of the same source, and a language that makes them cheap to produce is a language that gets tested. That is a tooling advantage rather than a language feature, and it decides more projects than syntax does.
+
+::fig /diagrams/what-is-code/fanout.png | One source file becomes many things: an executable, a debug build, a test binary, documentation.
+
+What a language is, then, is a set of decisions about which of those steps to hide and which to expose. Assembly exposes everything and hides nothing. C exposes the memory model and hides the calling convention. Python hides the machine entirely and hands you an interpreter. None of those is more correct, and each is right for a different problem.
+
+The thing worth taking away is that the distance between what you type and what runs is the most useful property of a language to know. A language that keeps the distance short gives you control and makes you responsible for the details. A language that makes the distance long gives you speed of writing and takes away the ability to say exactly what happens. Choosing one is choosing which of those you would rather debug.
