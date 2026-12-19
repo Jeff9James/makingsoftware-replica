@@ -7,7 +7,7 @@
 @@ At 10Mbps, we receive 10 million bits every second so the symbol rate is 100 nano seconds
 ::dg voltsymbols | Real Ethernet signals swing between +1v and -1v |
 
-@@ it allows the carries to propagate to the higher bits without the need to buffer the signal
+@@ because it lets the carries propagate to the higher bits without buffering the signal
 ::dg lsb | Bits go out least-significant-first |
 
 @@ Everything after the frame delimiter should be read in 8 bit chunks
