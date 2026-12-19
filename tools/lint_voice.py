@@ -23,16 +23,12 @@ ABBREV = ('e.g.', 'i.e.', 'etc.', 'vs.', 'Mr.', 'Dr.', 'cf.', 'al.', 'no.', 'Fig
 
 
 def prose_blocks(md):
-    """yield (kind, text) for prose paragraphs; skip directives, headings, code, tables."""
-    out, fence = [], False
+    """yield prose paragraphs; skip directives, headings, tables and fenced code."""
+    md = re.sub(r'```.*?```', '', md, flags=re.S)
+    out = []
     for block in re.split(r'\n\s*\n', md.strip()):
         s = block.strip()
         if not s:
-            continue
-        if s.startswith('```'):
-            fence = not fence
-            continue
-        if fence:
             continue
         if s.startswith('::') or s.startswith('<!--'):
             continue
@@ -44,6 +40,19 @@ def prose_blocks(md):
             continue
         out.append(s)
     return out
+
+
+def credited_opening(md):
+    """Blocks of the credited original opening, which is quoted text rather than our prose.
+
+    A chapter whose banner says the opening is Dan's own text must not be scored on his
+    sentences: the register rules are for the writing we add. Returns the set of prose
+    blocks that sit before the first heading when such a banner is present.
+    """
+    if '::banner' not in md or 'Dan Hollick' not in md:
+        return set()
+    pre = md.split('\n## ', 1)[0]
+    return set(prose_blocks(pre))
 
 
 def sentences(text):
@@ -63,7 +72,8 @@ def clean_inline(s):
 
 
 def lint(slug, md):
-    blocks = prose_blocks(md)
+    opening = credited_opening(md)
+    blocks = [b for b in prose_blocks(md) if b not in opening]
     prose = []
     italics = bold = 0
     for b in blocks:
