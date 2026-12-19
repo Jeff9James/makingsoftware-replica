@@ -9,190 +9,180 @@ But if this idea has been around since the Second World War, why has it taken un
 
 *This is part one of a three part series explaining how LLMs actually work under the hood.*
 
----
+This is part one of the series on how LLMs work. It starts with a single artificial neuron, because everything later in the series is that neuron repeated and connected. By the end of the chapter the same idea will be doing the work of a language model, and the only thing that will have changed is the number of connections.
 
-The short answer is that the idea was ahead of its time. Three things had to arrive together before it could work: enough data, enough computing power, and a few clever tricks to make training behave. We'll get to all three, but first we need to understand what a neural network actually *is*, because the idea is much simpler than the hype suggests.
+## A neuron that learns
 
-## The problem with writing rules
+Warren McCulloch and Walter Pitts described the first artificial neuron in 1943, in a paper that was about logic rather than about learning. Their unit took several inputs, summed them, and fired if the total passed a threshold, which is enough to build AND and OR gates out of neurons and nothing more. The biological comparison is a metaphor rather than a description, and it is worth being honest about how loose it is. A real neuron is a cell with thousands of connections, a chemistry nobody has finished mapping and a timing behaviour the artificial version ignores entirely. The artificial unit keeps the shape of the idea and none of the mechanism.
 
-Let's start with a problem. Say you want a program that looks at a small, grayscale picture of a handwritten digit and says which digit it is. It's a 28 by 28 grid of pixels, each one a brightness between 0 and 1, so 784 numbers in total. Your brain does this instantly and without effort. Now try to write the rules.
+::fig /diagrams/neural-nets-and-transformers/neuronbio.png | A biological neuron, and the cartoon version of it that the first artificial neurons copied.
 
-::fig /diagrams/neural-nets-and-transformers/digit.png | A handwritten digit as a grid of 784 brightness values. | 
+The idea that made it a machine rather than a model was Frank Rosenblatt's perceptron, published in 1958. His unit had the same structure, and the difference was that the weights on its inputs could be changed by experience, which is the first time a computer was taught rather than programmed. The threshold is the only nonlinearity in the perceptron and it is a hard one. Everything before it is a weighted sum, which is a linear operation, so the unit is a line and the threshold decides which side of the line counts as a yes. Replace the threshold with a smooth curve and the same unit becomes a building block that can be trained by gradient descent.
 
-A `1` is a vertical line. But some people add a flag at the top and a base at the bottom, and some write it slanted. A `7` has a horizontal bar and a diagonal, but so does some people's `1`. A `9` is a loop with a tail, but so is a sloppy `4`. Every rule you write has exceptions, each exception needs its own rule, and you quickly end up with a tangled pile of special cases that still gets a fifth of them wrong.
+::fig /diagrams/neural-nets-and-transformers/neuron.png | One artificial neuron: multiply each input by a weight, add them up, and compare with a threshold.
 
-::fig /diagrams/neural-nets-and-transformers/rules.png | Hand-written rules for digits and the exceptions that break them. | 
+The arithmetic is small enough to do by hand. Take a few inputs, multiply each by its own weight, add the products and a bias, and pass the total through a step that decides yes or no. The weights say how much each input matters. The bias says how much evidence is needed before the unit fires. The whole unit is a line drawn through the space of inputs.
 
-The big shift in machine learning is to give up on writing the rules by hand. Instead, we show the computer many examples, each labelled with the right answer, and let *it* find the rules. The rules aren't written in code that a person could read, but are stored as a big collection of numbers, called **parameters** or weights, and the process of finding the right numbers is called **training**.
+The bias is the part people forget and it does real work. Without it, a neuron with all its weights at zero produces zero for every input, and the line it draws has to pass through the origin. The bias moves the line, which is the difference between a classifier that separates two classes and one that can only separate classes arranged around zero.
 
-::fig /diagrams/neural-nets-and-transformers/learn.png | Labelled examples feed a learning procedure that produces a trained network. | 
+::fig /diagrams/neural-nets-and-transformers/weights.png | The weights decide how much each input contributes. Learning is changing them.
 
-## The artificial neuron
+Training is the part worth following closely, because it is the seed of everything later. Show the perceptron an example, compare its answer with the right one, and if they disagree, nudge each weight towards the input that was active. Repeat over many examples and the line moves until it separates the two classes. The learning rule has a geometric reading that makes it obvious. When the unit gets an example wrong, the weight vector is pointing away from the correct answer, and adding the input to it rotates the vector towards that example. Every correction is a small rotation, and the process stops when the vector points somewhere that separates the classes.
 
-The building block is a very simple unit, loosely inspired by the neurons in a brain. A real neuron receives signals from many others, and if the total is strong enough, it fires, passing a signal on. The artificial version does something similar with numbers.
+::fig /diagrams/neural-nets-and-transformers/step.png | A single step: the line moves towards the examples it got wrong.
 
-::fig /diagrams/neural-nets-and-transformers/neuronbio.png | A real neuron and an artificial one side by side. | 
+The perceptron learning rule has a property worth knowing, which is that it is guaranteed to find a separating line if one exists, and to keep adjusting forever if one does not. That was proved by Novikoff in 1962, and it is the first convergence guarantee in the field. The catch is that it says nothing about which line you get.
 
-A neuron takes a list of inputs, say `x1, x2, x3`. Each input has its own **weight**, `w1, w2, w3`, which says how much that input matters. The neuron multiplies each input by its weight, adds them up, adds one extra number called the **bias**, and then passes the total through an **activation function** that decides how strongly to fire.
+::fig /diagrams/neural-nets-and-transformers/line.png | Two classes separated by a line. The perceptron finds one, and only one kind of one.
 
-```
-output = activation( w1*x1 + w2*x2 + w3*x3 + b )
-```
+Rosenblatt built the thing in hardware as the Mark I Perceptron in 1958, with four hundred photocells wired to adjustable potentiometers, and the press treated it as a machine that could see. The New York Times reported that it would one day recognise people and call them by name, which was optimistic by about sixty years. The limitation is the one that nearly killed the field. A single neuron can only draw a straight line, so it can separate anything a straight line separates and nothing else. The classic counterexample is exclusive or, the function that is true when exactly one of its two inputs is true, which cannot be separated by any line at all.
 
-::fig /diagrams/neural-nets-and-transformers/neuron.png | The anatomy of an artificial neuron. | 
+AND and OR are the two functions a single unit can do, and the weights for them are the weights of a decision. AND needs both inputs, so both weights are one and the bias is minus two. OR needs either, so the same weights with a bias of minus one. Nothing was learned in either case, and the arrangement is the whole of the logic.
 
-It's worth looking at what each piece does. A big positive weight means "this input pushes me to fire", and a negative weight means "this input holds me back". A weight close to zero means the neuron mostly ignores that input. The bias is a built-in tendency, a threshold: a large negative bias means the neuron needs lots of positive evidence before it will fire, and a positive bias means it's trigger-happy.
+::fig /diagrams/neural-nets-and-transformers/and.png | AND and OR are separable by a line. XOR is not.
 
-::fig /diagrams/neural-nets-and-transformers/weights.png | What large, negative and near zero weights mean. | 
+The XOR result is often described as the moment the field learned that one layer was not enough, and the more useful reading is that it learned what a layer can represent. A single layer is a linear classifier, and no amount of training will make a linear classifier nonlinear. The architecture, not the optimiser, was the limit. The result is worth separating from the fuss that followed it. Minsky and Papert proved a limitation of the perceptron, not of neural networks, and they knew a multilayer network could escape it. The book's influence came from how it was read rather than from what it said, which matters every time a result is used to close a field.
 
-The first version of this was the **perceptron**, described by Warren McCulloch and Walter Pitts in 1943 and built in hardware by Frank Rosenblatt in 1958. Its activation function was the simplest you can imagine, a step: output 1 if the sum is above zero, and 0 otherwise. Rosenblatt's machine, the Mark I Perceptron, filled a room and learned to tell simple shapes apart using a camera with a 20 by 20 grid of photocells. The *New York Times* reported that it was the embryo of an electronic computer that the Navy expected would be able to walk, talk, see, write, reproduce itself and be conscious of its existence. That was in 1958, and it was a little premature.
+::fig /diagrams/neural-nets-and-transformers/xor.png | XOR: the two true cases sit in opposite corners, so no single line separates them.
 
-::fig /diagrams/neural-nets-and-transformers/step.png | The step activation function. | 
+Marvin Minsky and Seymour Papert published that result in 1969, along with others about what a single layer could not do. The effect on funding was severe enough that the period is still called the first AI winter. The book was correct and the conclusion drawn from it was too strong. The fix was already known and it is embarrassingly simple. Stack the neurons in layers, so that the first layer draws several lines and the second layer combines them. A hidden layer of two neurons can compute XOR exactly, because one can fire for the first case and the other for the second.
 
-## What one neuron can do
+A layer of neurons is a matrix multiply followed by a nonlinearity, which is worth stating plainly because it is the only operation in the whole chapter. Every input vector is multiplied by a matrix whose columns are the weights of each neuron, and the result is a new vector with one entry per neuron. Nothing else is happening, at any depth.
 
-A single neuron is a very limited thing. Geometrically, what it does is draw a straight line (or in more dimensions, a flat plane) through the space of its inputs, with everything on one side producing a high output and everything on the other a low one. Weights tilt the line, and the bias slides it.
+The number of weights in a layer is the number of inputs times the number of neurons, which grows quickly. A layer with a thousand inputs and a thousand neurons has a million weights, and a stack of ten of those has ten million before the embedding tables are counted. That count is why a network is measured in parameters rather than in lines of code.
 
-::fig /diagrams/neural-nets-and-transformers/line.png | One neuron splitting its input space with a line. | 
+::fig /diagrams/neural-nets-and-transformers/mlp.png | A hidden layer turns several lines into a region. Two hidden units are enough for XOR.
 
-That's enough to learn some simple things. With two inputs, you can build a neuron that behaves like an AND gate: it only fires when both inputs are 1. You can build an OR gate in the same way. It's a nice connection to the logic gates we looked at in the chapter on how data is stored.
+XOR is worth working through once because it is the smallest example of the thing that makes depth matter. Two hidden neurons each draw a line, and each fires in a half plane. The output fires when either hidden neuron fires but not both, which is a region defined by two lines rather than one. That is composition in a network.
 
-::fig /diagrams/neural-nets-and-transformers/and.png | A neuron acting as an AND gate. | 
+::fig /diagrams/neural-nets-and-transformers/xor2.png | Two hidden neurons carve the space into regions, and the output combines them.
 
-But there's a famous problem. Try to build an **XOR**, which should fire when exactly one of its inputs is on, but not both. Plot the four cases on a grid, and the two that should output 1 sit on opposite corners, the two that should output 0 sit on the other corners, and no single straight line can separate them. In 1969, Marvin Minsky and Seymour Papert published a book called *Perceptrons* that pointed out this and other limits, and it's widely credited with helping to kill off funding for neural network research for more than a decade, the first of the so-called AI winters.
+That structure is the multi-layer perceptron, and almost every model in this series is one. The layers between the input and the output are called hidden because nobody sets their values by hand, and the number of them is what people mean by deep when they say deep learning. The reason a hidden layer is more than a convenience is a theorem rather than an intuition. A network with a single hidden layer of enough neurons can approximate any continuous function to any accuracy, which George Cybenko proved in 1989 and Kurt Hornik generalised a year later. The width needed can be absurd, which is why depth turned out to matter, but the guarantee is what made the field believe the approach could work.
 
-::fig /diagrams/neural-nets-and-transformers/xor.png | XOR cannot be separated by a single line. | 
+The theorem is often quoted as if it settled the matter, and it did not. It says a wide enough single layer can approximate any continuous function, and it says nothing about whether gradient descent will find the weights or how many neurons the approximation needs. In practice a deep network with a few neurons per layer beats a shallow one with millions.
 
-The way out was already known, even then: use more than one neuron.
+::fig /diagrams/neural-nets-and-transformers/universal.png | One hidden layer can approximate any continuous function. The theorem says nothing about how many neurons it takes.
 
-## Layers
+## Making it learn
 
-If a single neuron draws one line, then several neurons can draw several lines, and a second set of neurons can *combine* them. The outputs of the first group become the inputs for the next. This is a **multi-layer perceptron**, and it's the shape that most neural networks have, in one form or another.
+A step function is the natural output for a perceptron and a disaster for training, because its slope is zero everywhere it is defined and undefined where it matters. If the slope is zero, nudging a weight gives no information about which way to nudge it, and the method stops. The three activations in that figure are the history of the field in one picture. The step is the perceptron and it cannot learn. The sigmoid is the 1986 answer and it learns but not deeply. The rectified linear unit is the 2010 answer and it learns deeply, which is why almost every large model today uses something of that shape.
 
-::fig /diagrams/neural-nets-and-transformers/mlp.png | A multi-layer perceptron with four layers. | 
+::fig /diagrams/neural-nets-and-transformers/acts.png | A step, a sigmoid and a ReLU. The step is what the perceptron used and what training cannot use.
 
-Every neuron in one layer is connected to every neuron in the next, and each connection has its own weight. The **input layer** simply holds the raw numbers, such as our 784 pixels. The **output layer** produces the answer, which for our digit problem is 10 neurons, one for each digit, where the one with the highest value is the network's guess. Everything between is called a **hidden layer**, since we never see its values directly.
+The fix is to replace the step with a curve that has a slope everywhere. A sigmoid squashes any number into the range between zero and one, with a smooth transition in the middle. A small change in a weight then produces a small change in the output, and the direction of that change is available. Saturation is the failure the sigmoid is named for. Feed it a large positive number and it returns almost exactly one, and the slope there is almost exactly zero, so a weight that produced that input learns nothing. A network whose units are all saturated has no gradient anywhere, and the run looks like training and is not.
 
-It's hard to overstate how much this changes things. Two layers can solve XOR: the first layer draws two lines, and the second says "fire if I'm between them". And a remarkable result from the late 1980s, the **universal approximation theorem**, shows that a network with just one hidden layer, if it's wide enough, can approximate *any* continuous function to any accuracy. In principle, a neural network can learn any relationship between inputs and outputs.
+::fig /diagrams/neural-nets-and-transformers/collapse.png | The sigmoid's slope is largest in the middle and nearly zero at the edges, which is where training stalls.
 
-::fig /diagrams/neural-nets-and-transformers/xor2.png | Two layers solving XOR by combining two lines. | 
+The sigmoid has a cost that shows up in deep networks. Its slope is at most 0.25, so a chain of them multiplies the gradient by a quarter at every layer. After a few dozen layers the signal arriving at the first layer is smaller than the precision of the numbers holding it. That is the vanishing gradient, and it is why deep networks were considered untrainable for years.
 
-"In principle" is doing a lot of work in that sentence, since the theorem doesn't say how many neurons you need, or how to find the weights. But it tells us the architecture isn't the limit.
+The rectified linear unit is the answer that won, and its shape is almost insultingly simple. It passes positive values through unchanged and returns zero for negative ones, so its slope is either one or zero, and a chain of them does not shrink the gradient. The unit appeared in Kunihiko Fukushima's work in 1975 and became standard for deep networks around 2010.
 
-::fig /diagrams/neural-nets-and-transformers/universal.png | More neurons give a closer fit to a curve. | 
+The fix has a second half that matters as much as the activation. If every layer multiplies the signal by a matrix, the scale of the signal drifts with depth, so the initial weights are chosen to preserve variance and normalisation layers keep it there. A network that trains is a network whose numbers stay in a usable range from the first layer to the last.
 
-## Why activation functions matter
+The arithmetic of the shrink is worth doing. A sigmoid's derivative peaks at 0.25, so twenty layers multiply the gradient by 0.25 twenty times, which is about one part in a thousand billion. In a 32-bit float the smallest normal number is about ten to the minus thirty-eight, so a hundred layers does not merely slow the gradient down, it erases it.
 
-There's a subtle but vital point about those activation functions. If every neuron just computed a weighted sum, with no activation function, then stacking layers would achieve nothing. A weighted sum of weighted sums is just another weighted sum: the whole network would collapse into one big linear function, no more powerful than a single neuron. It's the **non-linearity** of the activation function that lets each layer do something new.
+::fig /diagrams/neural-nets-and-transformers/vanish.png | A chain of sigmoids shrinks the gradient. A chain of ReLUs passes it through.
 
-::fig /diagrams/neural-nets-and-transformers/collapse.png | Stacked linear layers collapse into one. | 
+With a smooth activation in place, training is the procedure from the last chapter applied to every weight at once. Run the network forwards to get a prediction, compute the loss, run backwards to get the gradient of the loss with respect to every weight, and take a small step against it. An epoch is one pass over the training set, and the number of them is a hyperparameter rather than a law. A small dataset might be seen for a hundred epochs and a large one for a single pass, because what matters is the number of updates rather than the number of times each example was used. Modern language models train for less than one epoch on their data.
 
-The step function from the perceptron has a problem, though. It's either 0 or 1, with a sudden jump in between, and as we'll see in the next chapter, training needs to know how a small change in a weight affects the output. A step function has no useful slope: it's flat everywhere except at the jump. So for decades, networks used smooth, S-shaped functions like the **sigmoid**, which squashes any number into a value between 0 and 1:
+The first few epochs of a real training run do something recognisable. The loss falls steeply, then flattens, then keeps falling slowly for a long time, and the difference between the first hour and the tenth is smaller than the difference between not training and training for an hour. Most of the value is in the first part, and the rest is polish.
 
-```
-sigmoid(x) = 1 / (1 + e^(-x))
-```
+::fig /diagrams/neural-nets-and-transformers/story.png | The whole training story: forward, loss, backward, update, repeat.
 
-For large negative inputs it gives nearly 0, for large positive inputs nearly 1, and it passes smoothly through 0.5 at zero. It's a soft version of the step, and it has a nice slope everywhere.
+The result of that loop is a network that has arranged its own weights, and the arrangement is not something a person could have written. A trained network of a few hundred thousand weights is a program nobody authored, and the fact that it works is the empirical finding the whole field rests on. The first convincing demonstration was handwritten digit recognition on a dataset called MNIST, which contains 70,000 images of digits at 28 by 28 pixels. Yann LeCun's convolutional network reached an error rate under one percent in 1998, which was good enough for banks to use on cheques, and the same dataset is still the first thing anybody trains.
 
-::fig /diagrams/neural-nets-and-transformers/acts.png | Step, sigmoid and ReLU plotted. | 
+The convolutional network that won on digits was a different arrangement, and it was invented for a reason. A dense layer on a 28 by 28 image treats every pixel as unrelated to its neighbours, so it has to learn that a shape is the same shape when it moves. A convolution slides a small filter across the image instead, which builds that assumption into the architecture.
 
-But the sigmoid has its own flaw. For very large or small inputs, the curve flattens out, and the slope becomes almost zero. In a deep network, that makes training painfully slow, a problem known as **vanishing gradients**. The fix, which came around 2010, is almost comically simple. It's called the **ReLU**, for rectified linear unit:
+The saving is enormous and it is worth a number. A dense layer from a 256 by 256 image to a thousand units has 65 million weights, and a convolutional layer with 64 filters of 3 by 3 has 1,792. The second is not an approximation of the first, it is a better hypothesis about what images are, and the field learned that the hypothesis matters more than the size. The output layer is ten numbers, one per digit, and the softmax turns them into ten probabilities. The loss is the negative log of the probability assigned to the correct digit, which is the cross entropy from the previous chapter. Everything about a classifier that seems mysterious is that one line of arithmetic.
 
-::fig /diagrams/neural-nets-and-transformers/vanish.png | Flat regions of the sigmoid give vanishing gradients. | 
+::fig /diagrams/neural-nets-and-transformers/digitnet.png | A small network for digits: 784 inputs, a few hundred hidden units, ten outputs.
 
-```
-relu(x) = max(0, x)
-```
+The breakthrough that made the field impossible to ignore was ImageNet in 2012. Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton entered a network called AlexNet, which cut the top five error rate from 26 percent to 15 percent in a single year, and it did it with graphics cards rather than processors. The scale of that jump is worth a number. AlexNet had 60 million parameters and trained on 1.2 million images, and the best network before it had a few hundred thousand parameters and a dataset a fraction of the size. The result was not a marginal improvement on a benchmark. It changed what the benchmark meant.
 
-If the input is negative, output zero. Otherwise, pass it straight through. That's it: two straight lines with a kink at zero. It's nearly free to compute, its slope is exactly 1 for any positive input so the signal doesn't die away, and the single bend is enough non-linearity to make the networks work. ReLU and its relatives are the default in most networks today.
+A graphics card is a poor processor and an excellent matrix multiplier, and the reason is the ratio of arithmetic to memory traffic. A processor spends most of its time waiting for data, and a card hides that wait by running thousands of independent operations on data that is already in a register. Neural networks are almost entirely matrix multiplies, which is the workload the card was designed for.
 
-## Reading a digit
+::fig /diagrams/neural-nets-and-transformers/digit.png | The same idea at scale: more layers, more data, and a graphics card doing the arithmetic.
 
-Let's return to our digit recogniser and see what a trained network might do, with the caveat that real networks are messier than the stories we tell about them.
+The comparison that made the argument is worth spelling out. Before 2012 the best image classifiers were hand-built pipelines: edge detectors, then shape descriptors, then a classifier on top, each stage tuned by a researcher who knew what mattered. AlexNet replaced all of it with learned filters and beat it, and the filters it learned were edge detectors at the bottom and object parts at the top. That result generalised past images. Every field that had a hand-built pipeline and a large dataset replaced the pipeline with a network, and the ones that did it first are the ones that look modern today. Speech recognition, machine translation and then language modelling all followed the same path within a decade.
 
-Imagine a network with 784 inputs, a hidden layer of 16 neurons, a second hidden layer of 16 neurons, and 10 outputs. Count the weights: 784 × 16 for the first layer, 16 × 16 for the second, and 16 × 10 for the last, plus the biases. That comes to about 13,000 numbers, and each of them is a dial that can be turned.
+::fig /diagrams/neural-nets-and-transformers/rules.png | Hand-written rules against a learned network. The second one is what won.
 
-::fig /diagrams/neural-nets-and-transformers/digitnet.png | A 784, 16, 16, 10 network and its weight count. | 
+## From numbers to words
 
-The tempting explanation is that the first layer learns to spot little edges and strokes, the second layer combines those into loops and lines, and the output layer combines those into digits. That's a lovely story, and in networks designed for images, it seems to be roughly right: the early layers do learn to respond to edges and textures, while the later ones respond to parts of objects. But in a plain network like this one, when people have looked at the weights, they're a lot less tidy than the story suggests, mostly fuzzy and hard to interpret blobs. The network works, but it hasn't necessarily learned anything that resembles the way we would explain a digit.
+A network that recognises digits takes an image in and gives a number out, and a language model has to do something harder. It takes a sequence of words in and gives a distribution over the next word out, and the machinery that makes those two compatible is the softmax. The exponential in the softmax is doing something specific, which is exaggerating differences. A score that is one higher than another becomes about 2.7 times more likely, and a score that is five higher becomes about 150 times more likely. That is why the top few candidates dominate and why the long tail of the vocabulary is almost never sampled.
 
-::fig /diagrams/neural-nets-and-transformers/story.png | The tidy edge to loop to digit story. | 
+The output layer of a language model is the largest single matrix in the model, because it has to produce a score for every token in the vocabulary. A model with a width of 12,288 and a vocabulary of 50,257 has 617 million parameters in that layer alone. That is why the unembedding is often tied to the embedding table, and why the last layer is a place where memory is saved.
 
-What it has is a huge function from 784 numbers to 10 numbers, with 13,000 adjustable dials, that is correct, to within a percent or two, on pictures it has never seen. And all the dials started out as random noise.
+A language model's output layer is enormous in a way that surprises people. It has to produce one score per token in the vocabulary, so a model with a width of 12,288 has 617 million parameters in the last matrix alone. That layer is often tied to the embedding table to avoid paying for it twice.
 
-## Making outputs into probabilities
+::fig /diagrams/neural-nets-and-transformers/softmax.png | The softmax turns a row of scores into a probability distribution over every possible next token.
 
-The output of the network is 10 raw numbers, which could be anything: positive, negative, large, small. It would be nice to read these as the network's confidence in each digit. To do this we use the **softmax** function, which turns a list of numbers into a list of probabilities that are all positive and add up to 1.
+The softmax is the same operation as the attention weights from the last chapter, applied to the output layer instead. Every possible token gets a score, the scores are exponentiated so they are all positive, and the results are divided by their sum so they add to one. The largest score becomes the most likely token and never the only one.
 
-```
-softmax(z_i) = e^(z_i) / sum of e^(z_j) over all j
-```
+That output is why a language model can be sampled from rather than queried. Ask a digit classifier what a picture is and it gives one answer, and ask a language model what comes next and it gives a distribution over fifty thousand answers. The text you see is one draw from that distribution, and a different seed gives a different sentence.
 
-Exponentiating makes every number positive, and exaggerates the differences: a score of 5 isn't just a bit more than 3, it's about seven times as much weight. Dividing by the total then normalises everything to add up to 1. If the raw outputs are `[2.0, 1.0, 0.1]`, softmax gives roughly `[0.66, 0.24, 0.10]`. We'll see this function again, because it appears all through the transformer.
+The vocabulary is the model's entire world, and it is fixed before training starts. A token that is not in the vocabulary cannot be predicted, and a word that tokenises into unusual pieces will be handled worse than a common one. That is why a model can be fluent about a subject and clumsy about a name it has never seen.
 
-::fig /diagrams/neural-nets-and-transformers/softmax.png | Softmax worked through for three scores. | 
+::fig /diagrams/neural-nets-and-transformers/tokens.png | Text becomes tokens, tokens become vectors, and the vectors go through the network.
 
-## From digits to language
+The input side has the same shape of problem in reverse. Words become tokens, tokens become rows of numbers, and those rows are the first layer of the network rather than a separate step. A model does not know what a word is, it knows which row of numbers was useful in which position. The unification is the quiet achievement of the last decade. An image, a sentence and a piece of audio all become sequences of numbers, and the same network with the same objective handles all three. The differences that used to require different architectures are now differences in how the input is tokenised.
 
-Everything so far was about classifying images, but the networks behind systems like ChatGPT work with language. The same building blocks are there, but they're arranged differently, because language has features that images don't.
+The unification is the quiet achievement of the last decade. An image, a sentence and a piece of audio all become sequences of numbers, and the same network with the same objective handles all three. The differences that used to require different architectures are now differences in how the input is tokenised, and a model trained on enough of one can be adapted to another with a small amount of extra training.
 
-::fig /diagrams/neural-nets-and-transformers/imglang.png | Images versus text as inputs. | 
+::fig /diagrams/neural-nets-and-transformers/imglang.png | Images and language through the same machinery: numbers in, numbers out, and a loss to steer by.
 
-The first is that text is a **sequence**, and the order matters: "the dog bit the man" is not "the man bit the dog". The second is that sequences can be of any length, whereas our network had exactly 784 inputs. And the third is that to understand a word you often need to know about other words that are a long way away, such as the noun that a pronoun refers to, from several sentences earlier.
+Generation is a loop rather than a single pass. Feed the model a sequence, take the most likely next token or sample one, append it, and feed the longer sequence back in. Each step produces one token, which is why the speed of a model is quoted in tokens per second. The loop has one property that shapes everything about how these systems feel to use. An error made at step ten becomes part of the input at step eleven, and the model will build on it rather than correct it. A language model cannot go back and revise, which is why a wrong premise produces a paragraph of confident nonsense.
 
-For years, the standard answer was the **recurrent neural network**, or RNN. The idea was to process the words one at a time, and keep a running summary, a hidden state, that's passed from one step to the next, like a memory. Each step reads the next word, combines it with the memory, and updates the memory.
+The loop also explains why a model cannot think before it speaks. There is no separate planning step, so the first token is chosen before the rest of the sentence exists. Systems that appear to plan are producing a plan as their first tokens and then following it, which is a behaviour that emerges from training rather than a stage in the architecture.
 
-::fig /diagrams/neural-nets-and-transformers/rnn.png | A recurrent network reading one word at a time. | 
+The loop is also why the same model can be fast for a short answer and slow for a long one, and why the cost of a conversation grows with its length. Every token re-reads everything before it, so the tenth paragraph costs more than the first, and a system that slows down as a chat goes on is doing what it was built to do.
 
-That worked, up to a point, and the cleverer variants, the **LSTM** invented in 1997 and the GRU, were the state of the art for machine translation and speech recognition through the 2010s. But the approach has two deep problems. First, it's inherently *sequential*: you can't work out step 50 until you've finished step 49, so it can't take advantage of the thousands of parallel cores in a GPU. And second, the memory is a bottleneck. All the information about everything that came before has to be squeezed into one fixed-size vector, so by the time you get to the end of a long paragraph, the details of the beginning are blurred or gone.
+::fig /diagrams/neural-nets-and-transformers/genloop.png | The generation loop: predict, sample, append, repeat.
 
-## The transformer
+Nothing in that loop is specific to language. The same arrangement predicts the next pixel in an image, the next note in a piece of music and the next frame of a video. All of those are sequences of symbols, and the objective only asks for the next one. That generality is the reason one architecture took over the field.
 
-In 2017, a team at Google published a paper with the confident title *Attention Is All You Need*. It proposed a new design called the **transformer**, which threw out the recurrence entirely. Instead of reading the words one by one and carrying a memory along, a transformer looks at *all* the words at once, and lets every word directly look at every other word to work out what's relevant. The mechanism that does this is called **attention**, and it's so important that we'll devote the whole of the third part of this series to it.
+The training objective is equally plain. Take a document, hide the next token at every position, and ask the model to predict it. The loss is the cross entropy between the prediction and the truth, averaged over every position in every document, and it is the same loss from the last chapter with a different meaning attached. The objective has a consequence people find surprising, which is that the model is trained to be plausible rather than to be right. A sentence that sounds like something a person would write and a sentence that is true are both likely continuations, and the loss cannot tell them apart because the training data contains both. That is the origin of the fluent wrong answer.
 
-::fig /diagrams/neural-nets-and-transformers/transformer.png | A transformer attending to all words at once. | 
+The data for that objective is almost free by the standards of machine learning, which is the other reason language models got large. A labelled image needs a person, and a document needs only to exist. The entire text of the web, of books and of code is a training set that was produced for other reasons, and that asymmetry is why language was the field that scaled first.
 
-For now, it's enough to know the overall shape. A transformer-based language model works like this:
+::fig /diagrams/neural-nets-and-transformers/trainpreview.png | Training on a document: every position is a prediction task, and the loss averages over all of them.
 
-::fig /diagrams/neural-nets-and-transformers/transsteps.png | The four stages of a transformer language model. | 
-::fig /diagrams/neural-nets-and-transformers/tokens.png | A word split into tokens. | 
+What comes out of that objective is not a database and not a search index. The model is a function that maps a sequence to a distribution, and its parameters are arranged so that the distributions match the text it was trained on. Everything the model appears to know is compressed into those parameters, and the compression is lossy in ways nobody has catalogued.
 
-1. **Tokenise.** The text is chopped into pieces called tokens, which are roughly words or parts of words. `unbelievable` might become `un`, `believ`, `able`.
+## Why now
 
-2. **Embed.** Each token is turned into a long list of numbers, a vector that captures something about its meaning.
+The neuron is from 1943, the perceptron from 1958, backpropagation from 1986 and the convolutional network from 1998. The question at the start of the chapter was why the last decade is when it worked, and the answer has three parts. The timeline is worth reading as a warning as much as a history. The field has twice concluded that an idea was exhausted, once after the perceptron and once after the second winter in the 1990s, and both times the idea was sound and the resources were not. The lesson is that a negative result about a method is often a statement about the decade. The date that matters most is not on that timeline, and it is 2012. Everything before it was an argument about whether the approach could work, and everything after it was a question of how large it could get. The ideas were not new, and the demonstration that they scaled was.
 
-3. **Transform.** The vectors pass through dozens of identical layers, each with an attention step that lets the words share information with each other, followed by a small neural network that processes each one separately.
+::fig /diagrams/neural-nets-and-transformers/timeline.png | The ideas arrived decades before the results. What changed was the size of the computation.
 
-4. **Predict.** At the end, a final layer turns the last vector into a score for every token in the vocabulary, and softmax turns those into probabilities for what word comes next.
+The first part is data. A network with a million weights needs more than a million examples to learn anything useful, and the datasets that could support that did not exist until the internet produced them. ImageNet was 14 million labelled images in 2009, and a language model is trained on hundreds of billions of tokens of text. None of the three factors would have been enough alone, and that is why the timing looks sudden. Data without compute gives a model that cannot finish training, compute without data gives a model that memorises a small set, and both without a parallel architecture gives a training run that cannot use the hardware. The three arrived within five years of each other. The numbers behind the third factor are the easiest to check and the hardest to believe. AlexNet had 60 million parameters in 2012, GPT-2 had 1.5 billion in 2019, and GPT-3 had 175 billion in 2020, which is a factor of a hundred every few years. No other engineering discipline has sustained that curve for a decade.
 
-That's it. A large language model is, at heart, a machine that reads some text and outputs a probability for every possible next token. To write a sentence, you pick a token, add it to the text, and run the whole thing again. A chat reply is produced by running this loop a few hundred times.
+::fig /diagrams/neural-nets-and-transformers/whynow.png | Data, compute and a better architecture, arriving at the same time.
 
-::fig /diagrams/neural-nets-and-transformers/genloop.png | The predict, pick, append loop that writes a reply. | 
+The second part is compute, and specifically the graphics card. A processor has a handful of cores and a card has thousands, and the arithmetic in a neural network is thousands of independent multiplications that can all happen at once. AlexNet trained on two cards in a week, and the same network on a processor would have taken months. The third part is the architecture, and it is the one that matters for language. Before 2017 the best sequence models were recurrent networks, which read a sentence one word at a time and carried a hidden state forward. That design has two problems no amount of scale could fix.
 
-It sounds almost too simple to produce anything useful. But to guess the next word of a sentence well, a model has to learn grammar, facts about the world, how arguments are structured, how code works, and something about how people think and talk. Predicting the next token is a surprisingly demanding task, and it turns out that a very large network trained on a very large amount of text, to do nothing but this, ends up with astonishing abilities.
+Recurrent networks were not a dead end, and the long short term memory cell from 1997 was the best sequence model for almost twenty years. Its gates let the state carry information across many steps without being overwritten, which fixed part of the bottleneck. It did not fix the sequential computation, and that is the part that mattered. The state in a recurrent network is a fixed vector, and the whole history has to fit inside it. A sentence of a thousand words is compressed into a few hundred numbers, and the compression is learned rather than chosen. It works well enough for a sentence and badly for a document, which is why the context window was so small for so long.
 
-## Why now?
+::fig /diagrams/neural-nets-and-transformers/rnn.png | A recurrent network reads one token at a time and passes a state forward.
 
-So we can return to the question we started with. The perceptron is from 1943, and backpropagation, the training method we'll look at in the next part, was popularised in 1986. Why did it take until the 2010s for any of this to take off?
+The first problem is the bottleneck. Everything the model knows about the first word has to survive inside a single fixed-size state until it reaches the last word, and information that is not useful at every step gets overwritten. Long range dependencies, which are the interesting part of language, are exactly what a fixed state loses first. The second problem is that the design cannot be parallelised. Word five cannot be processed until word four is done, so a graphics card with thousands of cores has nothing to do with the rest of the sentence. Training on a billion documents is a matter of throughput, and a sequential model has none.
 
-::fig /diagrams/neural-nets-and-transformers/whynow.png | Data, compute and tricks arriving together. | 
-::fig /diagrams/neural-nets-and-transformers/timeline.png | A timeline from 1943 to 2017. | 
+Attention solved both at once, and the chapter before this one is the detail. Every token can look at every other token directly, so nothing has to survive a bottleneck, and the whole comparison is one matrix multiply, so the work parallelises across the sequence. The trade the transformer makes is memory for parallelism. A recurrent network needs memory proportional to the sequence and runs on one core, and a transformer needs a matrix of scores for every pair of tokens and wants thousands of cores. Once the hardware existed the second arrangement was obviously better, and before it existed the first was the only option.
 
-**Data.** Neural networks are hungry. A network with millions of parameters needs millions of examples to avoid just memorising them, and for most of the 20th century such datasets didn't exist. Then the internet happened. ImageNet, a dataset of over a million labelled photographs assembled by Fei-Fei Li's team and released in 2009, gave researchers something big enough to train on. And for language, the entire web is a training set, billions of pages of text that people wrote for other reasons.
+The cost of that arrangement is the quadratic attention, which is why a context window is a budget rather than a limit. Doubling the context quadruples the attention work and doubles the key value cache, so a model trained on four thousand tokens is expensive at thirty-two thousand and ruinous at a million. Every long context method is a way of avoiding the full comparison.
 
-**Compute.** Training a network takes an astronomical number of multiplications, and a CPU does them one after another. But as we saw in the chapter on how a GPU works, a GPU is built to do thousands of simple calculations at once, and a neural network is made almost entirely of matrix multiplication, which suits it perfectly. In 2012, Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton trained a neural network called AlexNet on two gaming graphics cards, and it won the ImageNet competition by such a margin that the field changed overnight. Since then the computing used for the largest training runs has grown by a factor of billions.
+::fig /diagrams/neural-nets-and-transformers/transformer.png | The transformer: every token attends to every other, and the whole sequence is processed at once.
 
-**Tricks.** Meanwhile a bunch of practical improvements made deep networks easier to train: ReLU activations, smarter ways of picking the starting weights, techniques like *dropout* and *normalisation* that make training more stable, better optimisers, and ultimately the transformer's architecture, which suits parallel hardware far better than recurrence did.
+The depth is what turns a mixing operation into reasoning, in the sense the field uses the word. One block can relate a pronoun to a noun, and a stack of ninety-six can relate a conclusion to a premise several paragraphs earlier. Nothing in a single block does anything a stack cannot do better, and that is the argument for scale in one sentence. The stack is also where the model's behaviour stops being explainable one component at a time. A single attention head can be described, and a single feed forward layer can be described, and ninety-six of each produce something nobody can fully account for. That gap between the parts and the whole is the open problem.
 
-None of these was the sole key; it was the combination. The big idea was ready decades before the data and the hardware were, and when they arrived, things happened fast.
+::fig /diagrams/neural-nets-and-transformers/transsteps.png | One block, then another: attention mixes, the feed forward layer transforms, and the stack builds depth.
 
-## The catch: where do the weights come from?
+The transformer was published in 2017 and the results arrived quickly. GPT-2 in 2019 had 1.5 billion parameters and could write a paragraph that held together, and GPT-3 in 2020 had 175 billion and could follow an instruction it had never been trained on. ChatGPT in 2022 put that behind a chat box. The thing worth being clear about is that the transformer is not a different idea from the perceptron. It is layers of neurons with learned weights, trained by gradient descent on a loss, exactly as in 1958. What changed is the arrangement of the connections and the computation available to fit them.
 
-There's one gap in our story, and it's the biggest one. We said the network has a big pile of weights, and that training finds good values for them. But we haven't said how. A modern language model has hundreds of billions of weights, each of which starts as a random number. A network with random weights outputs rubbish, so we need a way to turn that rubbish into something sensible.
+That is also why the scaling held. If the architecture had been the limit, more data and more cards would have stopped helping, and instead the loss kept falling in a predictable curve as all three grew together. The last chapter of this series is about what happens when you keep going. The last thing worth saying about the modern systems is how little of their behaviour was designed. Nobody wrote a rule for grammar, arithmetic or tone, and nobody could have. What was designed is the architecture and the objective, and everything else is a consequence of fitting a very large function to a very large amount of text. That is why the failures are as strange as the successes, and why both are hard to predict in advance.
 
-::fig /diagrams/neural-nets-and-transformers/trainpreview.png | Random weights, a cost measurement and a nudge loop. | 
+The scale of the nudge is worth one number. GPT-3 has 175 billion weights, and one training step touches every one of them with a number computed by a backward pass over the batch. That is 175 billion small adjustments per step, repeated for hundreds of thousands of steps, and the model that results is the accumulated sum of all of them.
 
-The answer is a surprisingly simple and elegant piece of calculus, and it's the subject of the next part of this series. In short: we measure how wrong the network is, with a single number called the **cost**. Then, for every single weight, we work out whether nudging it up or down would make the cost smaller, and we nudge it a tiny amount in that direction. Then we repeat this, billions of times, on billions of examples.
+::fig /diagrams/neural-nets-and-transformers/learn.png | Learning is still what it was in 1958: nudge every weight against its own gradient.
 
-That process is called **gradient descent**, and working out the nudge for every weight in one efficient sweep is called **backpropagation**. Together they're what make a neural network a *learning* machine, rather than just a large pile of arithmetic. Let's take a look at how they work.
+The chapter has come a long way from a single unit that could only draw a line. The line became a region, the region became a function, the function became a sequence model, and the sequence model became something that writes. Every step was the same arithmetic in a different arrangement, and none of it needed a new kind of computer.
