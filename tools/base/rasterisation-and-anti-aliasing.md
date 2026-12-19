@@ -100,3 +100,59 @@ This is also why text can look subtly wrong in screenshots that have been resize
 ## Why it still matters
 
 All of this - Bresenham, scanlines, coverage, MSAA - was invented when computers were desperately slow, and every one of these algorithms is a little masterpiece of avoiding expensive arithmetic. What's remarkable is that we still use them, unchanged in spirit, on hardware millions of times faster. Every letter on your screen right now was rasterised this way, some fifty thousand times a second, without you ever noticing a single staircase.
+
+---
+
+## A pixel is a sample, not a square
+
+The mental model that makes anti-aliasing obvious is this: a pixel is not a little square of colour, it is a single measurement of a continuous image, taken at a point.
+
+When a renderer decides what colour a pixel should be, it is answering the question "what is the average colour of the image over the area this pixel covers". The simplest answer, and the one a rasteriser actually computes, is "the colour at the centre of the pixel". One sample. That is why a diagonal edge comes out as a staircase: each pixel either lands inside the triangle or outside it, and the edge snaps to the pixel grid.
+
+Anti-aliasing is the process of taking more samples per pixel and averaging them, so that a pixel the edge passes halfway through comes out halfway between the two colours. Everything else - the specific techniques, the cost, the acronyms - is engineering around how to get those extra samples cheaply.
+
+## Supersampling, and why nobody does it any more
+
+The brute-force answer is to render the whole image at four times the resolution and shrink it down. Every pixel in the final image is then the average of a two-by-two block of high-resolution samples, which is exactly the average you wanted.
+
+It works, it is simple, and it costs four times the fill rate and four times the memory. For a while that was the only option, and games shipped with it as a quality setting. The reason it died is that most of those samples are wasted: in the middle of a flat wall, four samples all return the same colour, and you paid for all four.
+
+## MSAA: samples where the edges are
+
+Multisample anti-aliasing is the clever version. Instead of shading every sample, the GPU shades once per pixel and only uses the extra samples to work out *coverage* - how much of this pixel is inside the triangle.
+
+Each pixel gets a small pattern of sample points, typically four, eight or sixteen, and the rasteriser tests each one against the triangle's edges. A pixel fully inside is 100% covered and shaded once. A pixel fully outside is skipped. Only the pixels the edge passes through need the per-sample coverage, and the final colour is the shaded colour multiplied by the coverage fraction.
+
+That is why MSAA is cheap for geometry-heavy scenes and why it does nothing at all for shading aliasing: a high-frequency texture, a sharp specular highlight or a fine pattern inside a triangle is still sampled once per pixel, so it still shimmers. MSAA fixes edges, not surfaces.
+
+## The post-process family
+
+The other approach is to accept the aliased image and try to detect and fix the edges afterwards, as a full-screen pass.
+
+**FXAA** looks at the luminance of neighbouring pixels, finds the ones that look like an edge, and blurs along it. It is cheap, it runs on any hardware, and it is slightly wrong: it softens texture detail along with edges, and it can smear thin features.
+
+**SMAA** does something similar with a smarter edge-detection and a small lookup table of patterns, and gets closer to the quality of MSAA at a fraction of the cost.
+
+**TAA** takes a completely different route: it renders the frame at a slightly different sub-pixel offset every frame, and blends the results over time. If the camera and the objects are still, the image converges to a supersampled one for free. If they move, the previous frames no longer line up, so TAA has to reproject them using motion vectors, and when that fails you get ghosting - the smeared trails you see behind fast objects in modern games. TAA is the default in most engines now, and the ghosting is the price.
+
+## Text is a special case
+
+Text anti-aliasing has its own history, because glyphs are tiny and the eye is unforgiving.
+
+At small sizes a glyph's stems are often narrower than a pixel, so a naive sample either catches the stem or misses it, and the text flickers between weights as it moves. Renderers handle this by hinting the outline onto the pixel grid, and by gamma-correcting the coverage so that a stem covering 30% of a pixel does not look 30% grey but a little darker, which is what the eye expects. Get that wrong and text looks either too thin or too bold at small sizes, which is one of the reasons the same font looks different on different systems.
+
+Subpixel rendering - the old ClearType trick - went further and used the RGB stripe of each pixel as three separate samples horizontally, which triples the horizontal resolution of text. It worked beautifully on an LCD and produces coloured fringes on anything else, which is why it has largely been retired in favour of high-DPI screens where the problem goes away.
+
+::interactive samples
+
+The widget above is a circle edge at 1, 2, 4, 8 and 16 samples per pixel. The 1-sample case is what a rasteriser does by default; everything after it is the average the renderer was always trying to compute.
+
+## The cost, honestly
+
+Anti-aliasing is one of those features where the quality curve flattens quickly and the cost curve does not.
+
+MSAA at 4x costs roughly a 25 to 40 percent frame-time increase in a geometry-bound scene, and much less in a shading-bound one. TAA costs a fixed few milliseconds and buys you a lot, at the price of ghosting and a slight softness. Post-process AA costs almost nothing and is the right answer when you have no budget at all.
+
+And the fundamental limit does not move: no anti-aliasing technique can recover detail that was never sampled. If a feature is smaller than a pixel, the renderer will either miss it or alias it, and the only real fixes are more samples or a higher resolution display. Which is why the industry's actual answer to aliasing has been, for the last decade, to sell you more pixels.
+
+If you want to see the alternative to sampling a shape at all, [rays and SDFs](/chapters/rays-and-sdfs) draws curves by asking a function for a distance instead of rasterising triangles, and the aliasing problem changes shape entirely.
