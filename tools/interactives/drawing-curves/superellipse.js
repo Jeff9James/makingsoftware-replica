@@ -18,8 +18,10 @@
     const [n, setN] = useState(2.5);
     const pts = points(300, 190, n);
     return React.createElement('div', {
+      className: 'dcw',
       style: { border: '1px solid #e3e3e3', borderRadius: '6px', padding: '14px 14px 10px', margin: '28px 0', background: '#fff' }
     },
+      React.createElement('style', { dangerouslySetInnerHTML: { __html: '.dcw input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:#e3e3e3;border-radius:2px;outline:none}.dcw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#000;cursor:pointer}' } }),
       React.createElement('p', {
         style: { fontFamily: 'monospace', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.04em', color: '#666', margin: '0 0 8px' }
       }, 'Drag the exponent. n = 2 is an ellipse, n = 10 is nearly a square.'),

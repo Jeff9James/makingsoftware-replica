@@ -76,6 +76,8 @@ When we lerp between two points we use a function that solves for any point on t
 defining a progress value `t` that has a range of `0-1` where `t=0` is the same as `P0` and `t=1` is the same as `P1`.
 If we call the point we are trying to solve for `P`, the lerp function looks like this: `P = (1-t) * P0 + t * P1`.
 
+::fig /diagrams/drawing-curves/lerp.png | One number, t, says where you are between two points. Every curve in this chapter is this, nested.
+
 The magic of de Casteljau's algorithm is that we can keep nesting this idea. Say we want a curve that bends, defined by three points: a start, an end, and a control point that pulls the curve towards itself. We lerp between the first pair of points, lerp between the second pair, and then lerp between *those two results*. That's it - a quadratic Bézier curve is just a lerp of lerps.
 
 A cubic Bézier - the one you know from the pen tool - has two control points, and it's a lerp of lerps of lerps. No matter how many points we add, the algorithm never gets more complicated: it's linear interpolation all the way down.
