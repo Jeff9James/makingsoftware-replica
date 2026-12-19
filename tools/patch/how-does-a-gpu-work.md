@@ -4,7 +4,7 @@
 @@ Modern CPUs are less "fast calculators" and more "extremely anxious fortune tellers"
 ::dg fortune | Branch prediction: guess, run ahead, pray |
 
-@@ could you spend that silicon on raw calculation instead?
+@@ If your problem does not need fortune telling
 ::dg siliconcpu | What a CPU's silicon is actually spent on |
 
 @@ they're almost rude about how easy they are to split up
@@ -57,7 +57,7 @@
 
 @@ This process of fetching, decoding and executing
 ::dg fetchcycle | The fetch-decode-execute cycle |
-@@ The solution was **
+@@ The solution was
 ::dg pipetime | Pipelined vs not |
 @@ So the GPU makes a very different trade
 ::dg corescmp | CPU cores vs GPU cores |
