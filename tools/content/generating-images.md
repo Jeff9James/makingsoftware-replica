@@ -27,7 +27,7 @@ Going the other way turns out to be easy. Take a photograph and add a small amou
 
 This is called the forward process, and there is nothing to learn in it. It is arithmetic plus a fixed schedule for how much noise to add at each step. It would run the same way on a photograph of a cat as on a photograph of a chair. The part that has to be learned is the reverse, and the trick that makes it learnable is to never ask a network to jump from static to a photograph in one move.
 
-Instead, take a real photograph, pick a step in the forward process at random, and add exactly that much noise to it. Show the result to a neural network and ask it one question, which is what noise did you just add. Because we generated the noise ourselves we know the correct answer exactly, so the network can be scored and trained with ordinary gradient descent.
+Instead, take a real photograph, pick a step in the forward process at random, and add exactly that much noise to it. Show the result to a neural network and ask it one question, which is what noise did you just add. Because we generated the noise ourselves we know the correct answer exactly, so the network can be scored and trained with ordinary [gradient descent](/chapters/gradient-descent-and-backpropagation).
 
 To answer that question about a slightly corrupted photograph, the network has to know what a photograph looks like. That is the whole reason this objective works, and it is why one regression task ends up teaching a model the entire distribution rather than a single average. The objective was published as denoising diffusion probabilistic models by Jonathan Ho, Ajay Jain and Pieter Abbeel in 2020.
 
@@ -61,7 +61,7 @@ A prompt cannot be handed to the network as text. It is encoded first by a separ
 
 ::fig /diagrams/generating-images/conditioning.png | The prompt is encoded into vectors, and the denoiser reads them through cross-attention at every step.
 
-Those vectors are read by the denoiser through cross-attention, which lets every patch of the image look at every token and decide which words matter to it. The word sky ends up influencing the top of the frame and the word shoes ends up influencing the bottom, without anyone having to tell the model where either of those things usually lives. The denoiser itself is usually a U-Net, an architecture published by Olaf Ronneberger and colleagues in 2015, which processes the image at several scales and passes detail between them.
+Those vectors are read by the denoiser through [cross-attention](/chapters/embeddings-and-attention), which lets every patch of the image look at every token and decide which words matter to it. The word sky ends up influencing the top of the frame and the word shoes ends up influencing the bottom, without anyone having to tell the model where either of those things usually lives. The denoiser itself is usually a [U-Net](/chapters/neural-nets-and-transformers), an architecture published by Olaf Ronneberger and colleagues in 2015, which processes the image at several scales and passes detail between them.
 
 ::fig /diagrams/generating-images/unet.png | Many image models use a U-Net, which looks at the image at several scales and passes detail across with skip connections.
 
@@ -77,13 +77,13 @@ Raising that scale makes the model follow the prompt harder, which sharpens the 
 
 ## What it costs, and what it cannot do
 
-Running every step at full resolution is expensive, because a 512 by 512 image is 786,432 values and each of fifty steps has to process all of them. Latent diffusion, published by Robin Rombach and colleagues in 2022, compresses the image first with a variational autoencoder. The whole loop then runs in a latent of 64 by 64 by 4, which is about one forty-eighth of the data. The result is decoded once at the end, and that single change is what made these models cheap enough to run on a consumer graphics card.
+Running every step at full resolution is expensive, because a 512 by 512 image is 786,432 values and each of fifty steps has to process all of them. Latent diffusion, published by Robin Rombach and colleagues in 2022, compresses the image first with a variational autoencoder. The whole loop then runs in a latent of 64 by 64 by 4, which is about one forty-eighth of the data. The result is decoded once at the end, and that single change is what made these models cheap enough to run on a consumer [graphics card](/chapters/how-does-a-gpu-work).
 
 ::fig /diagrams/generating-images/latent.png | A latent diffusion model compresses the image first, runs every step in the small space, and decodes once at the end.
 
 ::fig /diagrams/generating-images/cost.png | Where the compute goes. The denoising loop dominates.
 
-The compression has a visible cost. Anything the autoencoder cannot represent, the diffusion model can never produce, which is why small text, fine repeating patterns and thin structures come out mangled while the rest of the image is convincing. The same model that draws a photorealistic face will ruin a shop sign, and no amount of prompt engineering fixes it.
+The compression has a visible cost. Anything the autoencoder cannot represent, the diffusion model can never produce, which is why small text, fine repeating patterns and thin structures come out mangled while the rest of the image is convincing. It is the same trade [image compression](/chapters/image-compression) makes when it throws away detail the eye will not miss. The same model that draws a photorealistic face will ruin a shop sign, and no amount of prompt engineering fixes it.
 
 ::fig /diagrams/generating-images/img2img.png | Add partial noise to an existing image, then denoise it with a new prompt.
 
