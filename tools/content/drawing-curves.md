@@ -11,7 +11,7 @@ Before we dive into drawing complicated curves with Béziers, I thought it would
 
 ## Rounding corners
 
-Even ignoring the fact that screens are made up of square pixels, drawing curves in computer graphics is quite an interesting problem. Typically the way we describe curves is with graphs - that's really all a circle is, a relationship between x and y described by a function where `h,k` are the origin, `r` is the radius and `x,y` is any point on the circle.
+Even ignoring the fact that screens are made up of square pixels, drawing curves in computer graphics is quite an interesting problem. Typically we describe curves with graphs, and that is really all a circle is. It is a relationship between x and y described by a function, where `h,k` are the origin, `r` is the radius and `x,y` is any point on the circle.
 
 ::fig /diagrams/drawing-curves/circle.png | A circle is every point at a fixed distance from its centre, which is why a radius is all you need to describe it.
 
@@ -30,21 +30,21 @@ of the two lines meeting at `P`. For a rectangle, where this angle is 90°, the 
 
 ::fig /diagrams/drawing-curves/distance.png | The tangent point sits d = r / tan(theta/2) back from the corner. At 90 degrees that is just r.
 
-Now we have everything we need to render the arc segment of this circle and effectively round our rectangle.
+Now we have everything we need to render the arc segment of this circle and effectively round our rectangle. The arcs meet the trimmed lines tangentially, which is why the corner looks continuous rather than assembled. Get the trim wrong by a fraction of a degree and the seam is visible at any zoom. Get it right and the corner reads as one shape, which is the whole point of the operation.
 
 ::fig /diagrams/drawing-curves/bisector.png | Only a centre on the angle bisector is the same distance from both edges, so there is only one place it can go.
 
-The process is that same for a non-rectangular shape, the only difference is that the internal angle `θ` will be different and so we can't just use the radius.
+The process is that same for a non-rectangular shape, and the only difference is that the internal angle `θ` will be different, so we cannot just use the radius. The general case therefore needs the angle between the two edges at the corner, and that angle is what decides how far back each edge has to be trimmed. It is also what makes a rounded triangle look wrong when the radius is applied without it.
 
 A few years ago a lot of designers on twitter posted images of how to perfectly round the corners of a nested rectangle so that the curves run parallel. I think you can intuitively see how this works now - the radius of the inner circle needs to be equal to the radius of the outer circle minus the distance between the two rectangles.
 
 ::fig /diagrams/drawing-curves/arc.png | Rounding a corner, in four steps: the corner, the circle, the tangent points, the arc.
 
-We can also round corners with an ellipse, instead of a circle. Essentially, an ellipse is just a circle that we can scale on the x and y axes separately. The main difference in this case is we have two radii values, `rx` and `ry`, and we calculate the distance for each axis.
+We can also round corners with an ellipse, instead of a circle. Essentially, an ellipse is just a circle that we can scale on the x and y axes separately. The main difference in this case is we have two radii values, `rx` and `ry`, and we calculate the distance for each axis. An elliptical corner is what a design tool offers when you unlock the radius, and it is why a card can be wider than it is tall and still look deliberate.
 
 ::fig /diagrams/drawing-curves/nested.png | Nested corners only run parallel when the inner radius gives up the gap between the two rectangles.
 
-In CSS, we can now also use something called a superellipse, or a Lamè curve, which is a fantastically weird shape. A superellipse is a modified version of an ellipse, where we multiply each axis by an exponent `n` : `(|(x - h) / a|^n + |(y - k) / b|^n) = 1`.
+In CSS, we can now also use something called a superellipse, or a Lamè curve, which is a fantastically weird shape. A superellipse is a modified version of an ellipse, where we multiply each axis by an exponent `n` : `(|(x - h) / a|^n + |(y - k) / b|^n) = 1`. The shape is the one Apple made famous on app icons, because a superellipse turns a corner more gradually than a circle and reads as softer at small sizes.
 
 So unlike normal rounding, we have to set both the radius, which we keep the same for both axes, and the exponent. The exponent creates some interesting properties - when it's set to 0 it creates a straight line between the tangent points and when set to infinity it creates a 90° corner at point `P`. Values in between those two basically interpolate a curve from the straight line to square corner, which is why these are often called squircles.
 
@@ -54,7 +54,7 @@ We can also set an exponent value less than 1, which has the same effect but in 
 
 ## Bézier curves
 
-Okay, so we can draw curves using graphed functions pretty easily with computers but that's only convenient for cases where the curve we need is easy to graph, like circles, parabolas etc. What if we need to draw an arbitrary curve? To do this we can use an elegant piece of maths known as a Bézier curve and, weirdly, we have French cars to thank for that.
+So we can draw curves using graphed functions easily enough with computers. That is only convenient when the curve we need is easy to graph, like circles and parabolas. An arbitrary curve is a different problem. To do this we can use an elegant piece of maths known as a Bézier curve and, weirdly, we have French cars to thank for that.
 
 While working at Renault in the 1960s, Pierre Bézier, used them to help him create curves in the bodywork of the cars. He didn't invent the idea, that was technically another French guy called Paul de Casteljau, working at Citroën on similar stuff. Bézier popularised the idea and helped developed the notation, but the algorithm that underpins it all is called de Casteljau's algorithm. History lesson over, a {{bezier-curve|Bézier curve}} a type of parametric curve defined by a set of control points. It's used anywhere we need to define smooth arbitrary curves, from the pen tool in vector software, to fonts, SVGs, and CAD.
 
@@ -62,7 +62,7 @@ In the simplest form, we have two points in space, `P0` and `P1`, and we want to
 
 ::interactive superellipse
 
-The exponent is the whole trick. At `n = 2` you have an ellipse, at `n = 10` you have all but a square, and below `n = 1` the curve scoops inwards instead of out. CSS exposes it as `corner-shape`; Figma smooths corners with it; Apple has been shipping it in hardware corners for years.
+The exponent is the whole trick. At `n = 2` you have an ellipse, at `n = 10` you have all but a square, and below `n = 1` the curve scoops inwards instead of out. CSS exposes it as `corner-shape`; Figma smooths corners with it; Apple has been shipping it in hardware corners for years. That single number is why a squircle looks like a rounded square rather than a circle pushed into a box.
 
 When we lerp between two points we use a function that solves for any point on that line. The way we do this is by
 defining a progress value `t` that has a range of `0-1` where `t=0` is the same as `P0` and `t=1` is the same as `P1`.
@@ -85,7 +85,7 @@ The magic of de Casteljau's algorithm is that we can keep nesting this idea. Say
         P2 o
 ```
 
-This is genuinely one of my favorite algorithms. There is no trigonometry, no calculus, no clever trick - just the same weighted average applied recursively, and out falls the smooth curve that underpins basically every vector graphic you have ever seen.
+This is genuinely one of my favorite algorithms. There is no trigonometry, no calculus, no clever trick - just the same weighted average applied recursively, and out falls the smooth curve that underpins basically every vector graphic you have ever seen. It is also why the algorithm is easy to explain in a diagram: every step is a line between two points you can draw.
 
 And it has lovely practical properties. The curve always starts at the first point and ends at the last, while the control points act like magnets it never quite reaches. The whole curve is guaranteed to stay inside the polygon formed by its points, which makes it predictable to work with. And chaining curves end to end is how we build arbitrary paths - the `C` command in an [SVG path](/chapters/scalable-vector-graphics) is exactly one cubic Bézier.
 
@@ -95,7 +95,7 @@ This is also, not coincidentally, how every letter in every font is drawn. When 
 
 ## The weights are the algorithm
 
-Writing the cubic out as a sum is worth doing once, because every property you have ever noticed about Bézier curves falls out of it.
+Writing the cubic out as a sum is worth doing once, because every property you have ever noticed about Bézier curves falls out of it. The coefficients are the Bernstein polynomials, and their symmetry is what makes the curve behave the same way from either end. The weights also sum to one, which is why the curve never leaves the box its control points describe.
 
 ```
 B(t) = (1-t)3  P0  +  3(1-t)2 t  P1  +  3(1-t) t2  P2  +  t3  P3
@@ -113,7 +113,7 @@ The weights also explain the asymmetry you feel when you drag a handle. Near `t 
 
 ::fig /diagrams/drawing-curves/cubic.png | A cubic adds one more level. Two intermediate lerps, then two more, then the point on the curve. No trigonometry anywhere.
 
-The single most common mistake with parametric curves is assuming that `t` measures how far along the curve you are. It does not. `t` measures progress through the weights, and the speed at which the point moves depends entirely on where the control points sit.
+The single most common mistake with parametric curves is assuming that `t` measures how far along the curve you are. It does not. `t` measures progress through the weights, and the speed at which the point moves depends entirely on where the control points sit. That is why a dot moving at constant t speeds up and slows down, and why the fix is an arc-length table rather than a different curve.
 
 ::fig /diagrams/drawing-curves/speed.png | These dots are evenly spaced in t. Along the curve they bunch up at the ends and spread out in the middle.
 
@@ -123,7 +123,7 @@ Two curves that meet at a point are continuous in position, which is called C0. 
 
 ::fig /diagrams/drawing-curves/chain.png | Left: the handles are not in line, so the join is a corner. Right: the handles are collinear, so the curve carries straight through.
 
-This is exactly what the `S` command in an SVG path does for you: it mirrors the previous control point so you do not have to think about it. And it is why a [glyph](/glossary#glyph) in a font is stored as alternating on-curve and off-curve points, with the off-curve ones placed to keep the joins smooth.
+This is exactly what the `S` command in an SVG path does for you: it mirrors the previous control point so you do not have to think about it. And it is why a [glyph](/glossary#glyph) in a font is stored as alternating on-curve and off-curve points, with the off-curve ones placed to keep the joins smooth. The shorthand exists because the smooth join is the common case, and writing the mirrored handle by hand is the sort of arithmetic a person gets wrong.
 
 The circle is the easy case because it has a closed form. Every point on it is a fixed distance from the centre, so drawing one is a matter of walking an angle and computing a sine and cosine. Almost nothing else in a drawing tool has a closed form, which is why the rest of this chapter is about the curve that does not need one.
 
@@ -161,11 +161,35 @@ Splines are what you use when the curve has to pass through its points rather th
 
 NURBS are the industrial version, and they add a weight to each control point so that a curve can represent a circle exactly. That exactness is why CAD software uses them and why a drawing tool does not, since a designer does not need a circle to be a single segment and an engineer does. A rational curve with the right weights is a conic section, and the whole family of shapes a mechanical part needs falls out of that. None of this is visible when you drag a handle, and all of it is what makes the drag feel predictable. The tool is a thin layer over an algorithm that has been stable for sixty years, and the reason it has been stable is that the properties it needs are the properties the curve already had.
 
+The reason the pen tool feels like drawing rather than like programming is that the handle positions are a local edit. Moving one handle changes the curve near that end and leaves the other end almost untouched, which is the property that makes direct manipulation possible. A curve defined by sampled points would jump everywhere when you moved one, and that is why nobody draws with polylines.
+
+There is one more piece of vocabulary worth having, which is the difference between a curve and a path. A curve is a single segment with its own control points. A path is a list of segments with a fill rule and a stroke, and every drawing format is a path rather than a curve. The path is what the renderer flattens into a polygon, and the flattening tolerance is what decides how many straight lines a curve becomes before it is filled.
+
+Flattening is where the abstract maths meets the pixel grid. A renderer samples the curve at intervals small enough that the straight line between two samples is within half a pixel of the true curve, and then fills the resulting polygon. A tight tolerance means more samples and a smoother edge, a loose one means fewer samples and a visible faceting on a shallow curve. That tolerance is a quality setting in some tools and a fixed constant in others, and it is why the same shape can look different in two renderers at the same size.
+
+The joins between segments are also where a fill can go wrong. A path that crosses itself needs a fill rule to decide what counts as inside, and the two rules, nonzero and even-odd, disagree exactly where the path overlaps. A star drawn as five crossing lines is a hole in the middle under one rule and a solid shape under the other, which is why every vector format lets you choose.
+
+None of this is exotic to anyone who has written an SVG by hand, and all of it is invisible to someone who has only dragged a pen tool. The tool is a good one precisely because it hides the arithmetic without hiding the control, and the arithmetic is what the rest of this chapter has been about. Learn the four control points and the tool stops being a magic pen and becomes a way of writing the numbers down.
+
+The practice of drawing well with a pen tool comes down to placing points where the curve's direction changes rather than where the curve is, and putting the handles along the direction the curve travels at that point. A curve that changes direction sharply needs a point there; a long gentle arc needs two points at its ends and nothing in between. Most badly drawn vector art is a curve with too many points, each one fighting the others.
+
+That is also why tracing a bitmap by hand produces better vectors than the automatic trace, and why the automatic trace produces files with thousands of points. An algorithm that follows every pixel has no idea which points matter, so it puts a point everywhere, and the result is a shape that looks right at one size and wrong at every other.
+
+The reverse operation, simplifying a path, is the same judgement applied backwards. A simplification algorithm removes points whose removal changes the shape by less than a tolerance, which is exactly the flattening tolerance in reverse. Run it too hard and the corners round off; run it too gently and the file stays bloated. Designers argue about the tolerance for the same reason engineers do, which is that it is a judgement about what the shape is for.
+
+Curvature is the quantity that makes those judgements precise, and it is worth knowing what it means even if you never compute it. Curvature is one over the radius of the circle that best fits the curve at a point, so a straight line has zero curvature and a tight corner has a large one. A curve whose curvature changes smoothly looks like a machined edge, and a curve whose curvature jumps looks like two shapes glued together even when the outline is continuous.
+
+That is the visual reason for everything in the second half of this chapter. C one continuity gives you a continuous outline, C two continuity gives you continuous curvature, and only the second one survives being rendered with a highlight on it. A car body, a phone case and a letterform all need the second, which is why the tools that design them think in curvature combs rather than in control points.
+
+One last piece of the picture is how a curve gets from a file into a pixel, because that handover is where most of the surprising behaviour lives. The renderer flattens the path, fills the polygon, and then antialiases the edges by computing how much of each pixel the shape covers. A curve that is nearly horizontal along a pixel row produces a long shallow edge, and that edge is where the coverage estimate has the most room to be wrong. It is why a circle at small sizes looks lumpy in some renderers and smooth in others, and why the same logo can look different in a browser and in a print pipeline.
+
+The maths in this chapter has not changed since the 1960s, and the reason it is still what every tool uses is that it hits a sweet spot nobody has improved on. It is simple enough to evaluate in a shader, rich enough to describe any shape a designer draws, and stable enough that a file written in 1990 still opens correctly today. That is a rare combination, and it is why the pen tool has looked the same for thirty years.
+
 ## Where you meet them
 
 ::fig /diagrams/drawing-curves/glyph.png | A letter is a closed path of curves. The filled points are on the curve, the rest are controls that pull it into shape.
 
-Every vector format you use is a list of these curves and nothing else. An SVG path is a short string of commands and numbers, and reading it is just reading the construction back:
+Every vector format you use is a list of these curves and nothing else. An SVG path is a short string of commands and numbers, and reading it is just reading the construction back. A logo is a few hundred numbers, and the reason it scales to a billboard without losing an edge is that the numbers describe the shape rather than the pixels.
 
 ```
 M 40 200
@@ -182,6 +206,6 @@ That path is four segments: a cubic, a smooth cubic, a quadratic and a line, clo
 
 ::interactive bezier
 
-The pink point is the point on the curve at `t`. The cyan and purple segments are the lerps that produced it: one level for the quadratic, two for the cubic. Nothing is drawn from a formula; the whole curve is the set of results you get by sliding `t` from 0 to 1 and keeping every point.
+The pink point is the point on the curve at `t`. The cyan and purple segments are the lerps that produced it: one level for the quadratic, two for the cubic. Nothing is drawn from a formula; the whole curve is the set of results you get by sliding `t` from 0 to 1 and keeping every point. Drag any of the handles and the whole construction updates, which is the clearest way to see that the control points are weights rather than waypoints.
 
 Change a control point and the shape changes, but the construction never does. That is the whole reason this algorithm is in every drawing program ever written: it is trivial to implement, it is numerically stable, and it degrades gracefully. Subdivide a curve and you get two smaller curves that are exactly the same shape. Clip it, chop it, animate it, and the same four points are all you need.
