@@ -1,5 +1,5 @@
 <!-- chunk 7849.51b421c962115d80.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /data-and-compression/cryptography/hero.png | AES encryption process diagram. | 2400x1228
 

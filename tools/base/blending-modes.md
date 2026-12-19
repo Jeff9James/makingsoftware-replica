@@ -1,5 +1,5 @@
 <!-- chunk 1107.1d3f26336ad9bd13.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /pixels-and-color/blending-modes/hero.png | Blending modes grouped by their function. | 2400x1776
 

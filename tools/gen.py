@@ -5,7 +5,7 @@ HOME=os.path.expanduser('~'); REPO=HOME+'/ms'; SITE=REPO+'/site'; CH=SITE+'/_nex
 TOOLS=HOME+'/ms-tools'
 # slug -> (chunk prefix, route dir, metadata slug)
 CHAPTERS=json.load(open(TOOLS+'/chapters.json'))
-BANNER_STYLE='{backgroundColor:"#FFF8E6",border:"1px solid #E3B341",borderRadius:"10px",padding:"12px 16px",marginBottom:"28px",fontSize:"13px",lineHeight:"1.55",color:"#573D00"}'
+BANNER_STYLE='{backgroundColor:"#FFF8E6",border:"1px solid #E3B341",borderRadius:"10px",padding:"14px 18px",marginBottom:"28px",fontSize:"16px",fontWeight:"500",lineHeight:"1.6",color:"#3F2C00"}'
 def js(s): return json.dumps(s,ensure_ascii=False).replace('\u2028','\\u2028').replace('\u2029','\\u2029')
 X='__X';F='__F';G='__G';L='__L'
 def inline(s):

@@ -1,5 +1,5 @@
 <!-- chunk 1831.84c922196771ac4e.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /networking-and-the-web/what-is-a-browser/hero.png | The rendering engine architecture of a web browser. | 2400x952
 

@@ -1,5 +1,5 @@
 <!-- chunk 7773.cdc0b2e696281fd5.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /misc/qr-and-barcodes/hero.png | The components of a QR code. | 2400x922
 

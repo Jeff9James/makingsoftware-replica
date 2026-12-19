@@ -1,5 +1,5 @@
 <!-- chunk 767.eb77e7ae4e4674eb.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /fonts-and-vectors/rasterisation-and-anti-aliasing/hero.png | How the letter A is rasterised. | 2400x1166
 

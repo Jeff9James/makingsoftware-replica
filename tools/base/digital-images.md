@@ -1,5 +1,5 @@
 <!-- chunk 4280.5971d8dd6c47edeb.js -->
-::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /pixels-and-color/digital-images/hero.png | A CMOS image sensor | 2400x1044
 
