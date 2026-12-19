@@ -179,3 +179,55 @@ To denoise images of everything - faces, landscapes, text, horses, astronauts - 
 And because we can steer that model with language, we get to combine those rules in ways that have never existed. An astronaut on a horse was never in the training data. But "astronaut" and "horse" and "riding" were, and the model learned the rules well enough to compose them.
 
 Which is a pretty good working definition of imagination, for a machine that only knows how to remove noise.
+
+---
+
+## The training objective, in one sentence
+
+Dan's chapter explains the trick well: you take an image, add noise to it in small steps until it is pure static, and train a network to undo one step. Do that a few hundred thousand times and the network learns the shape of the whole distribution of images, because the only way to reliably remove noise from a cat is to know what cats look like.
+
+The sentence worth adding is why the noise schedule matters. Each step adds a *small* amount of noise, and the network only ever has to predict the noise that was added at that step. If the steps were large, the network would be asked to jump from static to a face in one move, which is a much harder problem and one it cannot learn from a single example. Small steps mean the training signal is local, and local signals are what gradient descent is good at.
+
+That is also why sampling takes many steps: at generation time you start from pure noise and apply the reverse process one step at a time, using the same network you trained. Twenty to fifty steps is the usual range for a modern sampler, and each step is a full forward pass of the model, which is why image generation costs seconds rather than milliseconds.
+
+## Guidance, and why the prompt has a dial
+
+A text-to-image model is trained on pairs: an image and a caption. The network learns to predict noise conditioned on the caption, which means at sampling time you can hand it any caption you like and it will steer the denoising towards images that match.
+
+It works, but it is timid. If you ask for "a photo of a corgi in a spacesuit", the model will produce something that is plausibly a dog and plausibly in space, because the training data contains plenty of ambiguous cases and the model hedges towards the average of everything that could match.
+
+**Classifier-free guidance** is the fix, and it is one of the most consequential tricks in the field. During training, the caption is randomly dropped for some fraction of examples, so the same network learns both "denoise conditioned on this text" and "denoise with no text at all". At sampling time you run both predictions and extrapolate away from the unconditional one:
+
+```
+prediction = uncond + scale * (cond - uncond)
+```
+
+With a scale of 1 you get the plain conditional prediction. Above 1 you amplify the difference, which pushes the result further in the direction the prompt points. That is the "guidance scale" or "CFG" slider in every interface, and it is why a low value gives soft, average images and a high value gives saturated, over-literal ones. Push it past about 15 and the model starts to burn: colours clip, faces go waxy, and the composition collapses. You are not asking for more of what you want, you are asking for the model to leave its own distribution.
+
+## Latent space, and why it got cheap
+
+The first diffusion models worked directly on pixels, at 512 by 512, which means the network's input was three quarters of a million numbers and every sampling step processed all of them. It worked, and it was slow enough that only well-funded labs could run it.
+
+**Latent diffusion** moved the whole process into a smaller space. A separate network, a variational autoencoder, is trained to compress an image into a much smaller grid of numbers, a latent, and to decompress it back. At 512 by 512 the latent is typically 64 by 64 by 4, which is about a two-hundredth of the data. The diffusion model then runs entirely in that compressed space, and only the final result is decompressed to pixels.
+
+That is the change that made image generation something you can run on a laptop. It is also the source of a specific kind of artefact: if the autoencoder cannot represent something, the diffusion model can never produce it, no matter how good the prompt. Small text, fine repeating patterns and thin structures are all things a compressed latent struggles with, which is why the same model that draws a photorealistic face will mangle a shop sign.
+
+## What the sampler is actually doing
+
+The network predicts noise. Turning that into an image is a numerical integration, and there are several ways to do it.
+
+The original approach, DDPM, is stochastic: it takes a small random step at every stage, which is why the same prompt and seed give a slightly different image on a different run. **DDIM** and the samplers that followed are deterministic given a seed, which is why a seed reproduces an image exactly, and why the community can share "this prompt, this seed, this sampler, this step count" and get the same picture.
+
+The step count is a real trade. Fewer steps means a faster image and a coarser integration, which shows up as mushiness and lost detail. More steps means a better approximation and diminishing returns. Modern samplers get a usable image in four to eight steps, which is what makes real-time generation possible at all.
+
+::interactive denoise
+
+The widget above is the process, without a model: a target pattern buried in fixed noise, revealed as the "sampling" slider moves. The real thing replaces the interpolation with a network prediction at every step, but the shape of the process is the same, and it makes the two failure modes obvious. Stop early and you have static with a hint of structure. Push the guidance too hard and you get the visual equivalent of shouting.
+
+## What is actually being learned
+
+It is tempting to read the process as "the model draws". It does not. It predicts noise, and the image falls out of the prediction being right.
+
+That distinction explains a lot of the behaviour people find strange. It explains why negative prompts work: they are the unconditional branch being replaced with a specific unwanted caption, so the model is steered away from it. It explains why the model is bad at counting and at spatial relations, because "three cats" and "cats" produce very similar noise predictions. And it explains why the same prompt at the same seed with a different sampler gives a different picture: the model's knowledge is fixed, but the path through it is not.
+
+If you want the part underneath, [neural nets and transformers](/chapters/neural-nets-and-transformers) is the architecture, [gradient descent and backpropagation](/chapters/gradient-descent-and-backpropagation) is how it learns, and [embeddings and attention](/chapters/embeddings-and-attention) is how the text gets into the noise prediction at all.
