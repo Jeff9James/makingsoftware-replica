@@ -42,6 +42,9 @@ def parse(md, slug):
             blocks.append(f'({X}.jsx)("pre",{{children:({X}.jsx)("code",{{children:{js(chr(10).join(code)+chr(10))}}})}})'); i=j+1; continue
         if l.startswith('::banner '):
             blocks.append(f'({X}.jsx)("div",{{style:{BANNER_STYLE},children:{js(l[9:])}}})'); i+=1; continue
+        if l.startswith('::interactive '):
+            nm=l[14:].strip(); fp=os.path.join(TOOLS,'interactives',slug,nm+'.js')
+            blocks.append(open(fp).read().strip()); i+=1; continue
         if l.startswith('::fig '):
             fig+=1; body=l[6:]
             m=re.search(r' \| (\d+)x(\d+)$',body); w=h=None
@@ -104,8 +107,11 @@ def splice(slug, blocks):
     if '__X=' not in s:
         mm=re.search(r'\w+\.d\(\w+,\{default:\(\)=>\w+\}\);',s)
         req=re.search(r'(\w+)\.r\(\w+\)',s).group(1)
-        decl=f'var __X={req}(95155),__F={req}(9642),__G={req}(71221),__L={req}(66781);'
+        decl=f'var __X={req}(95155),__F={req}(9642),__G={req}(71221),__L={req}(66781),__R={req}(12115);'
         s=s[:mm.end()]+decl+s[mm.end():]
+    if '__R=' not in s:
+        req=re.search(r'(\w+)\.r\(\w+\)',s).group(1)
+        s=s.replace('var __X=',f'var __R={req}(12115),__X=',1)
     # ensure link module present
     if '66781:(e,t,n)=>' not in s:
         src=open(CH+'/'+[f for f in os.listdir(CH) if f.startswith('524.')][0]).read()
