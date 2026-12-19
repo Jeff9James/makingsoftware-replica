@@ -171,3 +171,67 @@ Color mode takes the hue and saturation of the top layer and the luminosity of t
 The striking thing about this whole list is how arbitrary it is. These modes were reverse-engineered from one programmer's choices in 1994, chosen to imitate darkroom chemicals, and they have survived every redesign of every graphics tool since - including the web, where `mix-blend-mode` gives you the same set in CSS.
 
 They're a reminder that a lot of what feels like physics in software is actually just history. Multiply isn't fundamental. It's just what Thomas Knoll thought film did. And now it's load-bearing in every design tool on Earth.
+
+---
+
+## The equation underneath every mode
+
+Every blending mode in every program is the same equation with a different function in the middle:
+
+```
+result = (1 - alpha) * backdrop + alpha * blend(backdrop, source)
+```
+
+`backdrop` is what is already on the canvas, `source` is what you are painting, and `blend` is the mode. Normal blending is `blend(b, s) = s`, which is why painting at full opacity just replaces. Multiply is `blend(b, s) = b * s`, which is why it can only darken: both values are between 0 and 1, so their product is always smaller than either.
+
+That is the whole family. The groups Dan describes - darken, lighten, contrast, component - are just ways of sorting the functions. Multiply, colour burn and darken are all "pick a function whose output is below the backdrop". Screen, colour dodge and lighten are all above it. Overlay is a piecewise function that does one on each side of the midpoint, which is why it is the first mode that feels like it is doing something clever rather than something obvious.
+
+Once you see it as one equation, two practical facts fall out. The first is that modes compose: applying multiply and then screen is not the same as either, because the result of the first becomes the backdrop of the second, and the functions are not commutative. The second is that a mode is only as good as its inputs, which is why the same multiply looks different on two different images: the function is fixed, the pixels are not.
+
+## Alpha, and the part everyone gets wrong
+
+The `alpha` in that equation is where most of the bugs in real graphics code live.
+
+There are two conventions for storing a colour with transparency. **Straight alpha** stores the colour and the transparency separately: a half-transparent red is (255, 0, 0, 0.5). **Premultiplied alpha** stores the colour already multiplied by the transparency: the same pixel is (127, 0, 0, 0.5). Both describe the same thing, and mixing them up produces the classic dark or bright halo around anti-aliased edges, where the colour has been multiplied twice.
+
+Premultiplied is what GPUs prefer, because it makes the blend equation a single multiply-and-add that fixed-function hardware can do in one pass. Straight alpha is what designers prefer, because "red at 50%" is a sentence a human can hold in their head. Every conversion between the two is a place where a renderer can be wrong, and every compositing bug you have ever seen on a rounded corner is probably one of them.
+
+There is also the question of what "50% transparent red over white" should look like. The answer depends on the colour space you blend in, which brings us to the next problem.
+
+## Blending in the wrong colour space
+
+Your screen's pixels store values in sRGB, which is a non-linear encoding: a stored value of 128 is not half the light of 255, it is about a fifth of it. That encoding exists because human vision is more sensitive to dark tones, and it saves bits, and it is the right choice for storage.
+
+It is the wrong choice for arithmetic. Multiply two sRGB values and you are multiplying two encoded numbers, not two amounts of light. The result is darker than a physically correct multiply would be, and the error is largest in the midtones, which is exactly where most images live. Screen has the mirror-image problem: it brightens too much.
+
+This is why a blend that looks right in Photoshop can look wrong in a browser, and why a physically based renderer will do all its compositing in linear light and only encode to sRGB at the very end. If you are blending for effect, sRGB is fine and it is what everyone expects. If you are blending to simulate something real - a gel over a light, a filter over a lens - you want [linear light](/chapters/color-spaces-models-and-gamuts), and you will need to convert in and out.
+
+## What the GPU actually does
+
+There are two completely different implementations of "blending" in a browser, and they do not have the same capabilities.
+
+**Fixed-function blending** is part of the GPU's output stage. When a fragment shader produces a colour, the hardware can combine it with what is already in the framebuffer using a small set of operations: add, subtract, min, max, and a few weighted combinations controlled by two factors. That set covers normal alpha blending, additive blending and multiply, and it is essentially free.
+
+**Programmable blending** is what `mix-blend-mode` in CSS and the blend modes in Canvas actually do. The browser reads the backdrop into a texture, runs a shader that implements the mode per pixel, and writes the result. That costs a render target and a full-screen pass, and it is why a page with a lot of blended layers gets slower: every blend group is another texture and another pass, and they cannot always be batched.
+
+::interactive blender
+
+The interactive above runs the same arithmetic the browser does, in sRGB, on two colours. Change the mode and watch the numbers, not just the swatch: the formula in the caption is the entire difference between them.
+
+## Choosing a mode without guessing
+
+A short field guide, in the order most people actually need them.
+
+**Multiply** is for shadows, ink on paper, and anything that should behave like a filter. It is the mode that makes a texture read as material rather than as a sticker, because it lets the backdrop's detail survive.
+
+**Screen** is the inverse, and it is for light: glows, flares, highlights, smoke. Two screens never produce black, which is why it is the safe way to add light without clipping to white.
+
+**Overlay and soft light** are for contrast, and they are the ones designers reach for when an image needs to feel like it has more depth. Overlay is aggressive and clips; soft light is gentle and is the one to try first.
+
+**Difference** is for alignment and for glitch. If two images are identical, difference gives black; the brighter the result, the more different the pixels are. It is how you check whether two renders actually match.
+
+**Hue, saturation, colour and luminosity** are for recolouring without destroying detail: paint with luminosity to keep the texture and change the colour, or the reverse. They are the only modes in the list that operate on a decomposed colour rather than per channel, which is why they behave so differently from the rest.
+
+And the one that is not a blend mode at all: **opacity**. Half the time someone reaches for overlay, what they actually want is the same layer at 40% opacity, which is cheaper, reversible, and does not depend on what is underneath.
+
+If you want to see where these run, [shaders](/chapters/shaders) covers the programmable stage that implements the expensive ones, and [how a GPU works](/chapters/how-does-a-gpu-work) covers the fixed-function one that makes the cheap ones free.
