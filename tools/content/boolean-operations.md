@@ -175,3 +175,43 @@ Which is the real lesson of boolean operations. Nobody designs a complex shape b
 ::fig /diagrams/boolean-operations/recap.png | The whole idea in four lines |
 
 ::fig /diagrams/boolean-operations/crescent.png | Subtract as a design tool |
+
+---
+
+## What "inside" means, exactly
+
+Before a program can union two shapes it has to answer a simpler question: is this point inside this shape? For a circle, that is a distance comparison. For the shapes people actually draw, it is not.
+
+A path in a vector file is a set of curves that may cross themselves, may run in either direction, and may consist of several separate loops. Whether a given point counts as inside depends on a rule, and there are two rules in common use.
+
+The **non-zero winding rule** counts how many times the path wraps around the point. Draw a line from the point out to infinity and count each time the path crosses it: add one for a crossing in one direction, subtract one for a crossing in the other. If the total is not zero, the point is inside. This is the rule most vector editors use by default, and it is why a shape drawn as two nested circles in the same direction is solid all the way through, while the same two circles drawn in opposite directions has a hole.
+
+The **even-odd rule** just counts crossings and ignores direction: odd is inside, even is outside. It gives you the hole automatically, without caring which way the loops were drawn.
+
+The same path can mean two different shapes depending on the rule, and the rule is a property of the fill, not of the geometry. If you have ever opened an SVG and found a hole where you expected solid colour, or the reverse, this is almost always why.
+
+## The three operations, and the fourth one nobody names
+
+Union, intersection and difference are the ones in the menu. The fourth is **exclusive or**, and it is the one that makes the set complete: everything in either shape but not both. In logic it is XOR; in geometry it is the shape you get when you subtract each shape from the other and union the results.
+
+All four are defined the same way: take the boundary of each shape, split every curve at every point where the two boundaries cross, keep the pieces that satisfy the rule, and stitch them back into closed loops. That is the entire algorithm, and it is called boundary evaluation.
+
+Everything hard about booleans lives in the second step. Splitting curves at intersections is a root-finding problem, and root-finding on cubic Béziers has no closed form. Programs solve it numerically, which means they solve it approximately, which means two curves that should cross at exactly one point can produce two intersections a nanometre apart, or none at all.
+
+## Why the seams are where it breaks
+
+The failure mode of a boolean operation is almost never a wrong shape. It is a correct shape with a bad seam.
+
+When two edges are nearly parallel and nearly touching, the intersection routine has to decide whether they cross, and the answer can flip with the last bit of a float. Get it wrong and you produce a sliver: a degenerate loop with zero area, or a pair of edges that run alongside each other and then diverge. The result renders fine at screen resolution and explodes the moment someone zooms in, or tries to extrude it, or sends it to a laser cutter.
+
+This is why serious geometry kernels - CAD programs, font compilers, 3D modelling tools - spend most of their complexity not on the boolean maths but on robustness: snapping coordinates to a grid, using exact arithmetic where it matters, merging points within a tolerance, and refusing to produce a result that fails a validity check. It is also why the same two shapes can boolean cleanly in one program and produce garbage in another.
+
+::interactive ops
+
+The interactive above is the definition, drawn: every pixel asks "is this point in A, and is this point in B", and the operation decides what to do with the answer. Real vector software does not work pixel by pixel, but it is doing the same test on the boundary.
+
+## Where they run
+
+Fonts are the biggest user. A glyph like the letter O is not two curves, it is an outer contour and an inner contour, and the hole is produced by the winding rule rather than by subtraction. When a type designer overlaps two shapes and merges them, the font editor runs a boolean and rebuilds the contours, which is why a badly built glyph can look fine and still fail to render in a different rasteriser.
+
+Then there is every vector editor, every CAD package, every map renderer that unions administrative boundaries, and every game that builds a mesh from overlapping boxes. And there is one place it shows up that surprises people: [signed distance fields](/chapters/rays-and-sdfs). Union, intersection and subtraction of distance fields are a `min`, a `max` and a `max(a, -b)` - the same three operations, with none of the seam problems, because the shapes are never converted to boundaries at all. That is the trade in one line: boundary booleans are exact and fragile, field booleans are approximate and bulletproof.
