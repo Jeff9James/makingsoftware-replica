@@ -82,6 +82,8 @@ More importantly, this table contains a bunch of cross-platform metrics for the 
 
 When your computer lays out some text it goes through a bunch of steps that we generally call {{text-shaping|text shaping}}.
 
+::fig /diagrams/how-to-make-a-font/shapingflow.png | Text shaping: from characters to positioned glyphs |
+
 ::fig /fonts-and-vectors/how-to-make-a-font/shaping-01.png | The process of text shaping. | 2400x764
 
 Before any actual glyphs are rendered, your computer needs to know how to lay out the text by dividing it up into chunks called *runs*. A single run is a segment of text that shares the same font, size, color and language. If anything changes, like an italicized word in a sentence, the run ends and a new run is started.
