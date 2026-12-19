@@ -111,6 +111,8 @@ The thing that has changed most in the last decade is the display. A phone at fo
 
 The last piece is the ordering problem that every renderer has to solve before any of this matters. A translucent object has to be drawn after everything behind it, which means the geometry has to be sorted, which means the pipeline cannot simply draw triangles in the order they arrive. Coverage antialiasing makes that worse, because a pixel can be partially covered by several layers that each need compositing in order. It is the reason a renderer has a whole stage for sorting, and why a transparent surface is so much more expensive than an opaque one.
 
+One more consequence is worth naming, because it catches people who assume a screenshot is the truth. A screenshot of a page is a capture of samples, not of the page, and a capture at a different pixel density resamples those samples again. Text captured at one scale and viewed at another looks softer than the text on the screen it came from, and a diagonal edge captured at one resolution and scaled to another shows a staircase that was never there. When two people disagree about whether a rendering looks right, the first question is how each of them captured it.
+
 ## Why it still matters
 
 All of this - Bresenham, scanlines, coverage, MSAA - was invented when computers were desperately slow, and every one of these algorithms is a little masterpiece of avoiding expensive arithmetic. What's remarkable is that we still use them, unchanged in spirit, on hardware millions of times faster. Every letter on your screen right now was rasterised this way, some fifty thousand times a second, without you ever noticing a single staircase.
