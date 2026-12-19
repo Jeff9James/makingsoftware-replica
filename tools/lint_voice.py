@@ -19,7 +19,7 @@ BANNED = [
 ]
 BOX = set('─│┌┐└┘├┤┬┴┼━┃╔╗╚╝║╠╣╦╩╬╭╮╯╰╱╲╳▁▔')
 
-ABBREV = ('e.g.', 'i.e.', 'etc.', 'vs.', 'Mr.', 'Dr.', 'cf.', 'al.', 'no.', 'Fig.')
+ABBREV = ('e.g.', 'i.e.', 'etc.', 'vs.', 'Mr.', 'Dr.', 'cf.', ' et al.', 'no.', 'Fig.')
 
 
 def prose_blocks(md):

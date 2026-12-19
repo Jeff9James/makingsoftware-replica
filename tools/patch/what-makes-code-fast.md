@@ -4,10 +4,10 @@
 @@ doubling the input only adds one extra step
 ::dg doubleinput | What happens when you double the input? |
 
-@@ databases fast at scale. Their indexes are actually trees
+@@ and it is why an index is worth the write cost it adds to every insert
 ::dg dbindex | Database indexes: binary search, grown into a tree |
 
-@@ is it worth sorting a list just so you can binary search it
+@@ the question is whether it is worth sorting a list just so you can binary search it
 ::dg sortonce | Sort once, search forever |
 
 @@ Linear algorithms grow linearly with input typically because they need to process each
@@ -31,7 +31,7 @@
 @@ real sorting libraries switch strategies depending on the size of the list
 ::dg switchsort | Real sorting libraries switch strategies by size |
 
-@@ {{memory-hierarchy|memory hierarchy}} means that *where* your data lives often matters more
+@@ means that where your data lives often matters more
 ::dg memhierarchy | The memory hierarchy: where your data lives is the real speed limit |
 
 @@ a memory-access pinball machine
@@ -52,14 +52,14 @@
 @@ such a reliable way to waste a week
 ::dg optwrong | Optimising the fun thing instead of the slow thing |
 
-@@ fast code is mostly about *doing less work*
+@@ fast code is mostly about doing less work
 ::dg recap | So what makes code fast? |
 
 @@ With logarithmic algorithms the time grows
 ::dg bsteps | Binary search, step by step |
 @@ To sort our list, we split it in half
 ::dg mergetree | Merge sort |
-@@ Let's scale it down.
+@@ We can scale it down.
 ::dg birthday | Pairs grow quadratically |
 @@ An `O(1)` algorithm takes the same number
 ::dg hashlookup | A hash table lookup |
