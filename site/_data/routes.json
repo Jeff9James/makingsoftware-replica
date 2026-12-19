@@ -50,7 +50,7 @@
  {
   "route": "/chapters/cryptography",
   "title": "Making Software: Cryptography.",
-  "words_in_html": 5262,
+  "words_in_html": 5062,
   "state": "completed-unofficial",
   "words_claimed": 3438,
   "section": ""
@@ -82,7 +82,7 @@
  {
   "route": "/chapters/entropy-and-compression",
   "title": "Making Software: Entropy and compression.",
-  "words_in_html": 4240,
+  "words_in_html": 5151,
   "state": "completed-unofficial",
   "words_claimed": 5149,
   "section": ""

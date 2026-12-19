@@ -96,21 +96,21 @@ A block cipher on its own is a machine for turning sixteen bytes into sixteen di
 
 The naive answer is to encrypt each block independently, which is called electronic codebook mode. It fails immediately, because identical plaintext blocks produce identical ciphertext blocks. An image encrypted this way still shows the shape of the image, and a message with a repeated header shows the repetition. The mode leaks the structure of the plaintext without revealing a single byte of it, and that is enough for an attacker to learn something they should not.
 
-::dg ecb | ECB mode: identical blocks get identical ciphertext |
+::fig /diagrams/cryptography/ecb.png | ECB mode: identical blocks get identical ciphertext |
 
 Cipher block chaining fixes that by mixing each ciphertext block into the next plaintext block before encrypting it. Every block then depends on all the blocks before it, so two identical plaintexts produce different ciphertexts, and changing one block scrambles everything after it. The cost is that the mode is sequential, because you cannot encrypt block fifty until block forty-nine is done, which makes it slow on hardware that would rather process everything in parallel.
 
-::dg cbc | CBC: each block depends on the one before |
+::fig /diagrams/cryptography/cbc.png | CBC: each block depends on the one before |
 
 Counter mode takes the opposite approach and turns the block cipher into a stream cipher. Instead of encrypting the plaintext, it encrypts a counter, producing a keystream that is XORed with the plaintext. The counter values are independent, so every block can be encrypted in parallel, and the mode needs no padding because the keystream can be truncated to any length. It also has a catastrophic failure mode, which is that reusing a counter value with the same key reuses the keystream, and two messages encrypted with the same keystream can be combined to cancel it out entirely.
 
-::dg ctr | Counter mode: the cipher becomes a keystream |
+::fig /diagrams/cryptography/ctr.png | Counter mode: the cipher becomes a keystream |
 
 That failure is not theoretical. It is why nonce management is one of the most dangerous parts of any system that uses a stream cipher or a counter mode. It is also why modern libraries push you towards an authenticated mode with a nonce that is generated for you. A nonce is a number used once, and the security of the whole scheme rests on that promise being kept across every device, every restart and every key.
 
 Padding is the other trap in the classical modes. Because a block cipher works on fixed-size blocks, the last block has to be filled out to a full block, and the standard way of doing that is a padding scheme that encodes how many bytes were added. A padding oracle attack does not break the cipher at all. It exploits the fact that a server behaves differently when the padding is wrong, and it uses that difference as a one-bit signal to decrypt the message one byte at a time.
 
-::dg tamper | Encryption hides a message, it does not protect it |
+::fig /diagrams/cryptography/tamper.png | Encryption hides a message, it does not protect it |
 
 The modern answer to all of this is authenticated encryption, usually written as AEAD, which combines encryption with a message authentication code in one construction. AES-GCM and ChaCha20-Poly1305 are the two you will meet, and both produce a tag that the receiver checks before decrypting anything. If a single bit of the ciphertext, the nonce or the associated data has changed, the tag fails and the message is rejected. That property is what stops an attacker from flipping bits in transit, and it is why a modern protocol will not accept an unauthenticated cipher at all.
 
@@ -118,23 +118,23 @@ The modern answer to all of this is authenticated encryption, usually written as
 
 Symmetric encryption has one problem that no amount of cleverness fixes, which is that both sides need the same key before they can talk. If two people have never met, they have no safe way to agree on a key over a network that somebody else can read. That is the key problem, and solving it is what public key cryptography is for.
 
-::dg keyproblem | The key problem: strangers on an open line |
+::fig /diagrams/cryptography/keyproblem.png | The key problem: strangers on an open line |
 
 The idea is a pair of keys with a strange relationship. One is public and can be handed to anybody. The other is private and never leaves its owner. Anything encrypted with the public key can only be decrypted with the private key, and anything signed with the private key can be verified by anyone holding the public key. The pair is generated together, and the mathematics guarantees that knowing one does not give you the other.
 
-::dg padlock | The padlock model of public-key crypto |
+::fig /diagrams/cryptography/padlock.png | The padlock model of public-key crypto |
 
 Diffie-Hellman key exchange was the first practical answer, published in 1976, and it works by having both sides do a calculation that is easy in one direction and hard in the other. Each side picks a secret number, raises a public base to that power modulo a large prime, and sends the result. Each side then raises what it received to its own secret, and both arrive at the same shared value without either secret ever crossing the network.
 
-::dg paint | Diffie-Hellman, with paint |
+::fig /diagrams/cryptography/paint.png | Diffie-Hellman, with paint |
 
 The security rests on the discrete logarithm problem, which is the assumption that recovering the exponent from the result is computationally infeasible when the numbers are large enough. Modular exponentiation is cheap, because a computer can raise a number to a power modulo a 2048-bit prime in a fraction of a second. Going backwards is believed to require work that grows exponentially with the size of the prime, which is why the same problem that makes the exchange possible is also what makes it safe.
 
-::dg discretelog | The one-way door: modular exponentiation |
+::fig /diagrams/cryptography/discretelog.png | The one-way door: modular exponentiation |
 
 RSA, published a year later, takes a different route to the same destination. It builds a public and private pair from two large primes, and its security rests on the assumption that factoring the product of two large primes is hard. The public key is the product, the private key is derived from the factors, and anyone who could factor the public modulus could reconstruct the private key and read everything.
 
-::dg rsafactor | RSA's trapdoor: factoring is hard |
+::fig /diagrams/cryptography/rsafactor.png | RSA's trapdoor: factoring is hard |
 
 Both schemes are only as strong as their key sizes, and the sizes have moved a long way since the seventies. A 1024-bit RSA key is no longer acceptable, 2048 bits is the current floor, and 3072 is what people choose when they expect the data to matter for a decade. Elliptic curve cryptography reaches the same security level with far smaller keys, which is why a 256-bit curve key is roughly equivalent to a 3072-bit RSA key and why phones prefer curves for the battery cost alone.
 
@@ -142,41 +142,41 @@ Elliptic curves also changed the shape of the protocols. X25519 is a Diffie-Hell
 
 AES is the block cipher underneath almost all of it, and it has been the standard since 2001. It takes a 128-bit block and a key of 128, 192 or 256 bits, and it scrambles the block over ten, twelve or fourteen rounds depending on the key size. Each round is a small set of operations that are individually reversible and collectively produce confusion and diffusion. Changing one input bit changes many output bits, and the relationship between key and ciphertext is not visible in the structure.
 
-::dg aesblock | AES: a block cipher working on 16 bytes at a time |
+::fig /diagrams/cryptography/aesblock.png | AES: a block cipher working on 16 bytes at a time |
 
-::dg aesrounds | Scrambling happens over rounds of simple steps |
+::fig /diagrams/cryptography/aesrounds.png | Scrambling happens over rounds of simple steps |
 
 The reason AES has survived twenty-five years of attack is not that the rounds are complicated. It is that the design was chosen through an open competition, and every serious attempt to break it since has failed in a way that increased confidence rather than reducing it. The best known attacks on the full cipher are theoretical and require more computation than exists, which is the honest definition of a cipher nobody can break today.
 
 In practice, nobody encrypts a message directly with a public key. Public key operations are slow, they are limited in how much data they can carry, and their security proofs assume things about padding that are easy to get wrong. The standard pattern is hybrid encryption, where the public key is used to agree on or wrap a symmetric key, and the message itself is encrypted with AES or ChaCha20 at a speed the hardware can sustain.
 
-::dg hybrid | In practice: public keys carry the symmetric key |
+::fig /diagrams/cryptography/hybrid.png | In practice: public keys carry the symmetric key |
 
 ## Hashes and signatures
 
 A hash function takes any amount of data and produces a fixed-size digest, and the useful ones have three properties. They are one-way, so you cannot recover the input from the digest. They are collision resistant, so it is infeasible to find two inputs with the same digest. And they avalanche, so changing one character in the input changes roughly half the bits of the output.
 
-::dg hashprops | The avalanche effect: one letter changes half the bits |
+::fig /diagrams/cryptography/hashprops.png | The avalanche effect: one letter changes half the bits |
 
 SHA-256 is the workhorse, and SHA-3 is the alternative built on a different construction so that a break in one family does not take the other with it. MD5 and SHA-1 are broken in the sense that collisions have been produced in public, which is why a certificate signed with either is treated as unsigned by anything current. The break did not happen overnight, and the pattern is worth knowing: a hash is deprecated years before it becomes dangerous, because the attacks get better gradually and the migration takes longer than the warning.
 
 Signatures are the mirror image of encryption, and they solve a different problem. A signature proves that a message came from the holder of a private key and that it has not been altered. That is what you need for software updates, certificates and anything a third party has to verify without sharing a secret. The usual construction is to hash the message and sign the hash, because signing is expensive and the hash is small and fixed-size.
 
-::dg signverify | Digital signatures: the padlock, reversed |
+::fig /diagrams/cryptography/signverify.png | Digital signatures: the padlock, reversed |
 
 A certificate is a signature on a public key, made by somebody a third party already trusts. Your browser ships with a set of root certificates, each one a public key belonging to a certificate authority, and a site presents a chain that leads back to one of those roots. Verifying a site means checking the chain of signatures, checking that the names match, and checking that none of the certificates has expired or been revoked.
 
-::dg cert | Certificates: a chain of vouching |
+::fig /diagrams/cryptography/cert.png | Certificates: a chain of vouching |
 
 That model has an obvious weakness, which is that any one of the hundreds of authorities can vouch for any domain, and a single compromised authority breaks the chain of trust for everyone. Certificate Transparency was the answer: every certificate issued is published to append-only logs that anyone can audit, so a misissued certificate is visible rather than invisible. Browsers now refuse certificates that are not in a log, which turns a silent failure into a public one.
 
 TLS is where all of it comes together, and a modern handshake does the whole thing in one round trip. The client says hello and offers cipher suites and a key share. The server replies with its own key share, its certificate and a signature over the transcript. Both sides derive the same symmetric keys from the exchange, and everything after that is encrypted with AES or ChaCha20 and authenticated.
 
-::dg tls | TLS: every tool in the chapter, in under a second |
+::fig /diagrams/cryptography/tls.png | TLS: every tool in the chapter, in under a second |
 
 Forward secrecy is the property that makes a stolen private key less catastrophic than it used to be. Each connection generates an ephemeral key pair that is thrown away when the connection ends, so a recording of yesterday's traffic cannot be decrypted with today's stolen key. That is why the RSA key exchange, which encrypted the session key with the server's long-term key, was removed from TLS 1.3 entirely.
 
-::dg forward | Forward secrecy: yesterday's key is already gone |
+::fig /diagrams/cryptography/forward.png | Forward secrecy: yesterday's key is already gone |
 
 ## What can go wrong
 
@@ -192,7 +192,7 @@ Passwords are the fourth, and they are where cryptography meets human behaviour.
 
 Then there is the quantum question, which is worth understanding without panicking. Shor's algorithm, given a large enough quantum computer, breaks both RSA and elliptic curve cryptography, because it solves the factoring and discrete logarithm problems efficiently. Grover's algorithm only halves the effective key length of a symmetric cipher, so AES-256 stays safe. No such computer exists today at the size required, and the estimates for when one might range from a decade to never.
 
-::dg quantum | The quantum question, and harvest now, decrypt later |
+::fig /diagrams/cryptography/quantum.png | The quantum question, and harvest now, decrypt later |
 
 The reason people are already migrating is not that the machine exists. It is that an adversary can record encrypted traffic today and decrypt it later, so a secret that has to stay secret for twenty years is already at risk. The replacements are ML-KEM, formerly Kyber, for key exchange, and ML-DSA, formerly Dilithium, for signatures, both standardised by NIST in 2024. Hybrid schemes that run a classical and a post-quantum exchange together are the current recommendation, because they stay safe if either one turns out to be broken.
 
@@ -221,5 +221,7 @@ Formal verification is where the field has quietly made the most progress. Proto
 What all of this adds up to is a field where the primitives have been stable for decades and the engineering around them changes constantly. AES and SHA-256 are not going anywhere, the curves and the padding schemes get replaced every few years, and the failures keep happening in the layer where a human decided to save a byte by reusing a nonce. That is worth holding onto when you read about a new attack, because the headline usually names the algorithm and the cause is usually a person.
 
 There is one more primitive worth naming, because it appears in every messaging app you use. A key derivation function with a salt and a work factor turns a shared secret into a session key, and a ratchet replaces that key with a new one after every message. The double ratchet in Signal combines a Diffie-Hellman ratchet, which gives forward secrecy, with a hash ratchet, which gives the property that a stolen key cannot decrypt earlier messages. The result is a conversation where every message has its own key, and where a compromised phone leaks only the messages sent after the compromise rather than the whole history.
+
+There is one more piece of the puzzle worth naming, because it is where most people meet cryptography without knowing it. Every time you open a page over HTTPS, your browser and the server agree on a symmetric key that exists for the length of that connection and then disappears. The public key machinery did its work in the first few milliseconds, and everything you actually did afterwards was protected by a symmetric cipher that nobody had to agree on in advance.
 
 The honest summary of the whole field is that the mathematics is the easy part. Every primitive in this chapter has survived decades of attack, and every serious breach has come from a key that leaked, a nonce that repeated, an error that talked, or a password that was guessable. Cryptography is not a thing you add to a system. It is a set of assumptions about randomness, timing and human behaviour, and the system is only as strong as the weakest of them.

@@ -162,6 +162,7 @@ def compose(slug):
             blocks.insert(j,'\x00'+content)
         blocks=[b.lstrip('\x00') for b in blocks]
     out='\n\n'.join(blocks)
+    out=re.sub(r'^::dg (\S+) \| (.*)$',lambda m:f'::fig /diagrams/{slug}/{m.group(1)}.png | {m.group(2)}',out,flags=re.M)
     # split multi-block content back into standalone blocks harmlessly
     open(TOOLS+'/content/'+slug+'.md','w').write(out+'\n')
     return out
