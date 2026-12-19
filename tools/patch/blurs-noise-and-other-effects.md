@@ -3,7 +3,7 @@
 
 ::dg gauss1d | What separable means: the 2D Gaussian is an outer product of two 1D curves |
 
-@@ amplified the difference
+@@ amplifying the difference
 ::dg sharpkernels | A blur kernel vs a sharpen kernel: both sum to 1 |
 
 @@ pushes the bright side brighter and the dark side darker
