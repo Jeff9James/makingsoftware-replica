@@ -210,7 +210,7 @@ The test of a typeface is not one letter but a handful. Draw the letters in hamb
 
 ::fig /diagrams/how-to-make-a-font/hamburg.png | Test the rhythm with a handful of letters |
 
-## Spacing
+## Spacing, kerning and the features between letters
 
 Drawing the letters is half the work and spacing them is the other half, which is the part nobody expects. A glyph sits in a box whose width is called the advance width, and inside that box the drawn shape is surrounded by space on the left and the right. Those spaces are the left side bearing and the right side bearing, and their sum plus the ink width equals the advance.
 
@@ -248,6 +248,16 @@ OpenType features are the mechanism that makes those substitutions and adjustmen
 
 That design is why a single font file can contain old-style figures, small capitals, fractions and a dozen stylistic alternates without the text having to say which ones it wants. The text says what it means and the font knows how to render it, which is a small piece of the reason typography works across languages and scripts without a different format for each one.
 
+Numerals are where the feature system earns its keep in ordinary documents. A typeface can carry two sets of figures: proportional ones, which have different widths and sit nicely in running text, and tabular ones, which all have the same width so that columns of numbers line up. The same font can also carry old-style figures, which have ascenders and descenders and sit better in a paragraph, and lining figures, which are all cap height and sit better in a table. All four sets are the same ten digits, and the text says which it wants through a feature tag.
+
+Accents are handled by a different mechanism, and it is one of the reasons font files are larger than they look. A font does not have to draw every accented letter separately. It can define an anchor point on the base letter and an anchor point on the mark, and a positioning rule that says when this mark follows this base, place the mark's anchor on the base's. That is mark-to-base positioning, and it means an e with an acute is the e plus a combining accent plus a rule, rather than a third glyph.
+
+Stacked accents need one more layer, which is mark-to-mark positioning. Vietnamese can put a tone mark above a vowel that already carries a diacritic, and the second mark has to be placed relative to the first rather than to the letter underneath. Without the mark-to-mark table the two collide, which is why so many older fonts render Vietnamese badly even when they contain all the characters.
+
+Stylistic sets are the escape hatch for everything that does not fit a standard feature. A font can define up to twenty sets, tagged ss01 to ss20, each swapping a group of glyphs for alternates, and a designer or a user can turn them on by name. That is how a typeface offers a single-storey a, a different ampersand, or a set of alternate numerals without shipping a second font file.
+
+## Variable fonts, the file and the pixel
+
 A static font family is a set of files, one per weight and style, and that is wasteful in a way that only became obvious when fonts moved to the web. A family with eight weights in four widths is thirty-two files, each containing the same outlines at slightly different coordinates. A variable font replaces the set with one file that contains the extremes and a set of deltas describing how to move between them.
 
 ::fig /diagrams/how-to-make-a-font/masters.png | Variable fonts: draw the masters, interpolate the rest |
@@ -266,7 +276,7 @@ The file stores one master as the default and the others as deltas, which is why
 
 ::fig /diagrams/how-to-make-a-font/intermediate.png | Intermediate masters |
 
-Two axes are the common case, weight and width, and a design space with two axes is a rectangle in which every point is a valid font. More axes make the space a cube or worse. The interesting ones are optical size, which lets a typeface change its proportions for small text, and grade, which changes weight without changing width so text can be made darker on a bad screen without reflowing.
+Two axes are the common case, weight and width, and a design space with two axes is a rectangle in which every point is a valid font. The cost of each axis is that the masters multiply, because a design needs a drawn version at every corner of the space, and four corners become eight as soon as a third axis appears. That is why a family with several axes is a serious project rather than a weekend one. More axes make the space a cube or worse. The interesting ones are optical size, which lets a typeface change its proportions for small text, and grade, which changes weight without changing width so text can be made darker on a bad screen without reflowing.
 
 ::fig /diagrams/how-to-make-a-font/designspace.png | Two-axis design space |
 
@@ -329,8 +339,6 @@ The history is worth keeping because the vocabulary still carries it. A font was
 The digital equivalents kept the names and lost the metal. A leading value is now a number of pixels, a sort is a glyph index, and a case is a data structure. That is true of most of computing, and it is worth noticing because it tells you that the problem the names describe has not changed nearly as much as the technology around it.
 
 ::fig /diagrams/how-to-make-a-font/coverage.png | Coverage across scripts |
-
-## So what is a font?
 
 A font is a program for turning text into shapes, and everything in it exists to answer a question that a picture cannot. Which glyph represents this character. How wide is it. Where does the next one start. What happens when two of them collide. How does it change when the size changes or the weight changes or the language changes.
 
