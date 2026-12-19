@@ -15,8 +15,6 @@ Type designers are very sensitive about terminology so let's spend some time get
 
 From a technical perspective, a font file is a structured database made up of tables. Only one of the tables in this database contains the outline data for each {{glyph|glyph}}, which is what we typically think of as the font.
 
-::fig /diagrams/how-to-make-a-font/tables.png | A font file is a database of tables |
-
 ::fig /fonts-and-vectors/how-to-make-a-font/font-01.png | The structure of an OpenType font file. | 2400x792
 
 The other tables contain all the stuff that actually makes the font render correctly, like spacing metrics that define how much room each character takes up, {{kerning|kerning}} tables that adjust spacing for specific letter pairs, {{hinting|hinting}} instructions for rendering at small sizes, and metadata like the font's name, license, and supported languages.
@@ -26,8 +24,6 @@ The format of this container has evolved significantly over the decades. In the 
 ::fig /fonts-and-vectors/how-to-make-a-font/font-02.png | Glyph data for 'R' using cubic Bézier curves. | 2400x962
 
 Apple responded in the late 1980s with **TrueType**, which used quadratic {{bezier-curve|Bézier curves}} instead. Quadratic curves are simpler (three control points instead of four) but require more points to achieve the same shapes. TrueType's big advantage was its built-in hinting system, which gave type designers precise control over how glyphs snapped to the pixel grid at small sizes. Microsoft adopted TrueType for Windows, and it quickly became ubiquitous.
-
-::fig /diagrams/how-to-make-a-font/formats.png | Decades of formats, one container |
 
 ::fig /fonts-and-vectors/how-to-make-a-font/font-03.png | Glyph data for 'R' using quadratic Bézier curves. | 2400x962
 
@@ -45,11 +41,7 @@ TrueType-flavored fonts use `glyf` and `loca` tables. The `glyf` data is a serie
 
 This format is kind of clever. If there are two consecutive on-curve points, that's a straight line. If we have an on-curve → off-curve → on-curve sequence, it forms a quadratic Bézier segment, where the off-curve point is the control point. If there are two consecutive off-curve points, the {{rasterization|rasterizer}} inserts a virtual on-curve point halfway between them, which allows us to construct the Bézier segment without explicitly storing every anchor point.
 
-::fig /diagrams/how-to-make-a-font/ttpoints.png | TrueType on- and off-curve points |
-
 The `loca` table simply stores the byte offsets for each glyph so the system knows exactly where one glyph ends and another begins.
-
-::fig /diagrams/how-to-make-a-font/loca.png | loca and glyf |
 
 ::fig /fonts-and-vectors/how-to-make-a-font/font-06.png | The LOCA table stores byte offsets for each character. | 2400x560
 
@@ -62,8 +54,6 @@ The `CFF2` format is a modern version of this designed for variable fonts, which
 ::fig /fonts-and-vectors/how-to-make-a-font/font-08.png | Variable fonts store offsets from the base which can be used to interpolate at any point between them. | 2400x1036
 
 The glyph data is translated to actual characters using a `cmap` table which maps them to Unicode character codes. When you type an A your computer recognizes that as `U+0041` and looks up the glyph for that character code in the font file.
-
-::fig /diagrams/how-to-make-a-font/cmapflow.png | cmap: code point to glyph ID |
 
 ::fig /fonts-and-vectors/how-to-make-a-font/font-09.png | The CMAP table stores a mapping between Unicode code points and the font's internal glyph IDs. | 2400x836
 
@@ -82,8 +72,6 @@ We also have a `hmtx` table (`vmtx` for vertical languages) that stores all the 
 The {{advance-width|Advance Width}} is basically like the bounding box for each letter and is pretty crucial for the system to allocate space accurately when constructing a {{text-run|text run}}.
 The LSB is the amount of left padding in the bounding box and RSB is the right padding, which is usually calculated using the width and the LSB.
 
-::fig /diagrams/how-to-make-a-font/sidebearings.png | Advance width and side bearings |
-
 There are a few other tables that store the memory requirement for the font (`maxp`) and the textual information related to the font (`name`), but the last really important table is the `OS/2` table. Its name originally comes from the OS/2 operating system from the late 1980s but today it's used for storing all the information a given operating system or application needs to render the font.
 
 This is where the font weight and width ranges are stored as well as the family style (e.g., Serif, Sans-Serif, Script, Monospace). It also contains the optical alignment information the renderers need to align the text, the {{x-height|x-height}} and {{cap-height|cap height}}.
@@ -93,8 +81,6 @@ More importantly, this table contains a bunch of cross-platform metrics for the 
 ### Text shaping
 
 When your computer lays out some text it goes through a bunch of steps that we generally call {{text-shaping|text shaping}}.
-
-::fig /diagrams/how-to-make-a-font/shapingflow.png | Text shaping: from characters to positioned glyphs |
 
 ::fig /fonts-and-vectors/how-to-make-a-font/shaping-01.png | The process of text shaping. | 2400x764
 
@@ -107,8 +93,6 @@ Characters are generally classifiable into *strong* and *weak*. A strong charact
 ::fig /fonts-and-vectors/how-to-make-a-font/shaping-03.png | A character strongly associated with a language can cause a new run to be created but weak characters don't. | 2400x796
 
 These runs are important because the computer treats them as completely isolated from each other. If a Greek letter is in Run #1 and a Latin letter is in Run #2, the computer cannot create smooth spacing (kerning) between them, because it refuses to look across the border of a run.
-
-::fig /diagrams/how-to-make-a-font/bidi.png | Text runs |
 
 After the text has been divided into these runs, each run goes through a 4-step process.
 The first step is the dictionary lookup, where it takes the Unicode value for A `U+0041` and uses the `cmap` table to get a Glyph ID for that character.
@@ -141,13 +125,9 @@ At 11px, a stem that is 100 units wide works out to just over one pixel and it a
 
 Hinting is a set of instructions stored in the font that distort the outlines at specific sizes so they snap to the pixel grid before being rasterized. The goal isn't to preserve the true shape of the letter, it's to betray it slightly in exchange for crispness - rounding stems to whole pixel widths, forcing both stems of an H to be identical, and keeping the x-height consistent across every letter on the line.
 
-::fig /diagrams/how-to-make-a-font/hinting.png | Hinting: snapping outlines to the pixel grid |
-
 ::fig /fonts-and-vectors/how-to-make-a-font/hinting-02.png | Hinting manipulates the glyph information to to produce crisper text at low resolutions. | 2400x1046
 
 The two flavors of font handle this very differently. TrueType hints are literally tiny programs, stored as bytecode in the `fpgm`, `prep` and `glyf` tables and executed by a little virtual machine inside the rasterizer. This gives the type designer control over every pixel at every size, and in the era of low-resolution CRTs that control really mattered - fonts like Verdana and Georgia were hand-hinted pixel by pixel, which is a big part of why they were so readable on the screens of the time.
-
-::fig /diagrams/how-to-make-a-font/hintkinds.png | Two hinting philosophies |
 
 ::fig /fonts-and-vectors/how-to-make-a-font/hinting-03.png | Lowercase 'a' in Verdana at different sizes / resolutions. | 2400x1104
 
@@ -162,250 +142,200 @@ In fact, most of these names and concepts come from the physical medium we used 
 
 The word font itself comes from the French *fondre*, "to melt/cast", and a font was originally a complete casting of a typeface in one particular size. Each letter was called a sort and they were stored in cases, with the capitals stored in the upper case and the other letters stored in the lower case because they were used more and it was closer.
 
-::fig /diagrams/how-to-make-a-font/casting.png | A case of cast sorts |
-
 ::fig /fonts-and-vectors/how-to-make-a-font/language-01.png | A lot of type terminology comes from the physical origins of type setting. | 2400x1112
 
 Typesetters would use thin strips of lead to space rows of letters apart, which is where we get the term leading to describe line spacing. Kerns were pieces of a letter that overhung the metal body to compensate for spacing and now we use kerning to describe the digital process of letter spacing.
 
-::fig /diagrams/how-to-make-a-font/leading.png | Leading |
-
 Anyway, there are a lot more terms that have very specific meanings in type design.
-
-::fig /diagrams/how-to-make-a-font/anatomy.png | Anatomy of a letter |
 
 ### Sizing and proportions
 
 Each glyph is designed against a reference square area called an *Em* and when we discussed the contents of the font file earlier, you'll remember that we set the unit scale (Units Per eM) for this area, typically at 1000. Everything we'll come to define is based on this coordinate system but we aren't limited to this area - glyphs can extend outside of the square.
 
+## The em square
+
+Everything in a font is measured against a reference square called the em, and the font file sets how many units that square contains. A thousand units per em is the common choice, which means the coordinate system of the design lives on a grid of a thousand by a thousand with the baseline near the bottom. Glyphs may extend outside the square, and many do, because a lowercase f with a tall ascender or a swash capital will overhang the box without breaking anything.
+
 ::fig /diagrams/how-to-make-a-font/emsquare.png | The em square: a 1000 x 1000 unit canvas |
 
-::fig /fonts-and-vectors/how-to-make-a-font/sizing-01.png | The em square sets the unit scale for drawing our letterforms. | 2400x962
+The em matters because it is the unit that scales. When you set type at sixteen pixels, the renderer scales the thousand-unit square to sixteen pixels and every coordinate with it. That is why a font can be used at any size without redrawing, and why the design has to work when it is scaled down to a tenth of a millimetre per unit and up to a metre.
 
-## Vertical metrics
-
-Now that we have a square to draw in, let's put some lines on it. Almost every Latin typeface is built around a handful of horizontal guides, and learning to see them changes how you look at text forever.
+The horizontal lines every Latin typeface is built on are the vertical metrics, and they are the scaffolding the letters hang from. The baseline is where the letters sit. The x-height is the top of the lowercase, and it varies enormously between typefaces. The cap height is the top of the capitals, the ascender line is where the tall lowercase letters reach, and the descender line is where the tails of g and p stop.
 
 ::fig /diagrams/how-to-make-a-font/vmetrics.png | The horizontal lines every Latin typeface is built on |
 
-The most important is the **baseline**, the invisible line the letters sit on. In our coordinate system it's y = 0, and nearly everything is positioned relative to it. Above it comes the **x-height**, which is the height of a lowercase letter without any parts sticking up, like `x`, `v` or `z`. It's the single biggest factor in how large a typeface *feels*. Two fonts set at exactly the same point size can look dramatically different in size, simply because one has a taller x-height than the other. Fonts built for screens, like Inter or Verdana, tend to have large x-heights, because it makes small text easier to read.
+Those lines are what make two fonts feel related. A typeface with a large x-height reads larger at the same point size, which is why a modern sans at twelve pixels looks bigger than a Garamond at twelve pixels. The ratio of x-height to cap height is one of the strongest signals of a typeface's character, and it is the first thing a designer decides after the basic proportions.
 
-Above that is the **cap height**, which is the height of the capital letters, and above that sits the **ascender** line, the top of letters like `b`, `d`, `h` and `l`. In many typefaces the ascenders are a little taller than the capitals, and it's a surprisingly good way to spot the font. Below the baseline we have the **descender**, which is how far letters like `g`, `p` and `y` hang down.
-
-```
- ascender  ─────  b d h l
- cap height ───── B D H
- x-height  ─────  x v z  (lowercase body)
- baseline  ─────  ← everything sits here (y = 0)
- descender ─────  g p q y
-```
-
-On a 1000 unit em, a typical sans-serif might have a baseline at 0, an x-height of around 520, a cap height around 700, an ascender near 750 and a descender around -200. None of these numbers is law, but they have to be consistent across the entire font, and a lot of the early work is simply deciding them.
-
-::fig /diagrams/how-to-make-a-font/xheightcmp.png | X-height varies between fonts |
-
-## Overshoot
-
-Here's where it gets interesting, because the numbers can't be followed religiously. If you draw an `H` and an `O` to exactly the same cap height, the `O` will look *smaller*. That's an optical illusion: a flat edge sits firmly on the guideline, whereas a round shape only touches it at a single point, and our eyes read that as falling short.
+Round letters need a correction that looks wrong until you understand it. A circle that touches a line does so at a single point, and the eye reads that tangent as smaller than a flat edge meeting the same line along its whole width. So an O, a C and a lowercase o are drawn slightly taller and wider than an H, which is called overshoot, and the overshoot is usually about one and a half per cent of the cap height.
 
 ::fig /diagrams/how-to-make-a-font/overshoot.png | Overshoot: round letters must poke out to look equal |
 
-To fix this, designers let round letters **overshoot**, poking a little above the cap height and below the baseline, typically by 10 to 15 units on a 1000 em. It's invisible to most readers, but it's the reason a well-made font looks even and a lazy one looks wobbly. The same goes for pointy letters like `A` and `V`, whose apexes overshoot as well, since a sharp point looks even smaller than a curve.
-
 ::fig /diagrams/how-to-make-a-font/overshoot2.png | The fix: a curve touches the line only at one point, so it goes past |
 
-You'll find this all over type design. Optical corrections are everywhere because the goal isn't to be geometrically right, but to *look* right. A perfectly mathematical circle in a font looks wrong, and a good designer will push and pull it until it feels correct to the eye.
+Pointed letters need the same treatment in a different direction. The apex of an A, the point of a V and the tip of a w all need to extend slightly past the cap line, because a point is even less visible than a curve at the same height. Get the overshoot right and a line of text sits on the baseline evenly. Get it wrong and the round letters look like they are floating.
 
 ## Drawing a glyph
 
-Let's get to the actual drawing. A glyph outline is a closed path, made of straight lines and Bézier curves, just like we saw in the chapters on [drawing curves](/chapters/drawing-curves) and [SVG](/chapters/scalable-vector-graphics). A letter like `O` needs two paths: an outer contour and an inner one. And here's where the winding order matters, which you may remember from fill rules. In a PostScript-flavoured font the outer contour runs counter-clockwise and the inner (the counter) runs clockwise, so the fill rule can tell inside from outside. TrueType flips that convention. Get it wrong and your letter fills in its own hole.
-
-If you've used a vector tool like Figma or Illustrator you'll feel at home, but there are a handful of rules that type designers follow which you wouldn't normally care about:
-
-::fig /diagrams/how-to-make-a-font/winding.png | Contour direction |
-
-**Put points at the extremes.** Every curve should have an on-curve point at its horizontal and vertical extremes: the very top, bottom, left and right of any bend. This isn't aesthetic, it's practical. Rasterisers, hinting engines and tools all find the bounding box and the key features of a shape by looking at those points, and it makes curves much easier to edit and to interpolate between weights.
-
-::fig /diagrams/how-to-make-a-font/extremes.png | Drawing an O: on-curve points at the extremes, handles straight |
-
-**Use as few points as you can.** An outline that looks smooth can still hide a dozen unnecessary points, and each one is a place for a lump to sneak in. Fewer points means smoother curves, smaller files, and cleaner interpolation between masters.
-
-::fig /diagrams/how-to-make-a-font/fewpoints.png | As few points as you can |
-
-**Keep handles horizontal or vertical at extremes.** The control handles of a point at an extreme should point exactly along the axis. Otherwise the curve is no longer at an extreme there, and the bounding box and rendering get subtly wrong.
-
-**Smooth where it should be smooth.** Where two curves join and you want a smooth transition, the handles on either side of the point must be in a straight line, so the tangent doesn't change direction. If they don't line up, you get a tiny kink, and on a large display it'll look like a flaw in the glass.
-
-::fig /diagrams/how-to-make-a-font/smoothjoin.png | Smooth where it should be smooth: collinear handles |
-
-Then there's the matter of curve type. As we saw earlier, a PostScript font uses cubic Béziers while a TrueType font uses quadratics. Most designers draw in cubic curves, since you can describe a circular arc with just two segments per quadrant, and the tools are built around them. When you export a TrueType font, the software converts each cubic into a handful of quadratics, which is why TTF files typically have more points than OTF files. A cubic can't be represented exactly by a quadratic, so the converter approximates it with a few small ones, within a tolerance of about a unit.
+A glyph is a set of contours, and each contour is a closed path of straight lines and curves. The curves are usually cubic Béziers with two control points, or quadratic Béziers with one, and the choice depends on the format. TrueType uses quadratics, PostScript and OpenType CFF use cubics, and the difference matters because a cubic can describe some shapes with fewer points.
 
 ::fig /diagrams/how-to-make-a-font/cubicquad.png | Cubic vs quadratic curves |
 
-## Stems, contrast and rhythm
+The first rule of drawing a glyph is to put points at the extremes. On a curve, the leftmost, rightmost, topmost and bottommost points should be on-curve points with horizontal or vertical handles, because that is where the renderer measures the glyph and where the hinting engine expects to find something to snap. A curve whose extreme falls between two points is harder to control and harder to hint.
 
-Draw every letter alone and you'll end up with a set of unrelated shapes. A typeface has to look like a *family*, and what ties the letters together is rhythm: repeated details that your eye picks up on without ever being told to.
+::fig /diagrams/how-to-make-a-font/extremes.png | Drawing an O: on-curve points at the extremes, handles straight |
 
-Look at the vertical strokes, called **stems**, in `n`, `m`, `h`, `i` and `l`. In a good font they have the same thickness, and so do the horizontal strokes, though not the same as the verticals. In most typefaces the horizontals are a little thinner than the verticals, because crossing strokes would otherwise look too heavy. This difference is called **contrast**, and it comes from the pen: a broad-nibbed pen held at an angle makes thick strokes in one direction and thin ones in the other. Even when a font's shapes are fully digital, the contrast pattern tends to follow the logic of a pen.
+The second rule is to use as few points as possible. Every extra point is another number to store, another thing to hint, and another place where an interpolation can go wrong. A well drawn O might have eight points, four on-curve and four off, and a badly drawn one might have forty that describe the same shape less accurately.
+
+::fig /diagrams/how-to-make-a-font/fewpoints.png | As few points as you can |
+
+Smoothness is the third rule, and it is geometry rather than taste. Where two curve segments meet and the join should be smooth, the handle coming out of the join and the handle going in must be collinear, which is to say they lie on a straight line through the point. Where the join should be a corner they do not, and the angle between them is the corner.
+
+::fig /diagrams/how-to-make-a-font/smoothjoin.png | Smooth where it should be smooth: collinear handles |
+
+Stems are where a typeface shows its consistency. The vertical stroke of an n, an m, an h, an i and an l should all be the same thickness, because the eye reads them as the same element and any variation looks like a mistake. A designer draws one stem and copies it, and the copying is not laziness but the whole point.
 
 ::fig /diagrams/how-to-make-a-font/stems.png | Stems: the same thickness across n, m, h, i, l |
 
+Contrast is the name for the difference between thick and thin strokes, and it is one of the properties that separates a serif from a sans. A high contrast face has thin horizontals and thick verticals, which mimics how a broad-nib pen behaves when held at an angle. A low contrast face has strokes of nearly equal weight, which is what a monoline tool produces.
+
 ::fig /diagrams/how-to-make-a-font/contrast.png | Contrast: thick and thin strokes (optionally with serifs) |
 
-Then there are the little details. **Serifs** are the small strokes at the ends of the letters in fonts like Times, and **terminals** are the way a stroke ends: cut straight, slanted, rounded or flared. Whether the curves of `n` and `h` leave their stem at the top, the shape of the bowl in `a`, and the tail of the `y` all repeat across the alphabet, and a designer's main job is to make them agree.
+The small details are what make a typeface recognisable, and they are the hardest part to get right. A serif is the flare at the end of a stroke, and its shape, angle and length are a signature. A terminal is the end of a stroke that has no serif, and whether it is cut horizontally, vertically or at an angle changes the feel of the letter.
 
 ::fig /diagrams/how-to-make-a-font/serifterm.png | The small details: serifs and terminals |
 
-A trick I really like is that you can test your rhythm using just a handful of letters. Designers start with the word *hamburgefonstiv* (or the variant *adhesion*) because it contains the main shapes: round, straight and diagonal, ascenders and descenders. If those few letters work together, the rest of the alphabet follows from them. It's like seeding a model with the minimum viable DNA.
+::fig /diagrams/how-to-make-a-font/anatomy.png | Anatomy of a letter |
+
+The test of a typeface is not one letter but a handful. Draw the letters in hamburgefonstiv, because between them they cover the stems, the bowls, the shoulders, the diagonals, the curves and the joins. If those letters work together at text size the rest of the alphabet usually follows, and if they do not, no amount of work on the exotic characters will save the font.
 
 ::fig /diagrams/how-to-make-a-font/hamburg.png | Test the rhythm with a handful of letters |
 
 ## Spacing
 
-You can draw perfect letters and still end up with a terrible font, because most of the quality of type comes from the *space* between letters and not the letters themselves. Typographers say that you're really designing the white, and the black comes along for the ride.
-
-Remember the `hmtx` table, which stores an advance width and a left side bearing for every glyph. Those numbers are the whole story. The **side bearings** are the gaps to the left and right of the outline within its advance width. When the text is set, each glyph is placed one after another, the pen moving by the advance width each time, so the bearings *are* the spacing.
+Drawing the letters is half the work and spacing them is the other half, which is the part nobody expects. A glyph sits in a box whose width is called the advance width, and inside that box the drawn shape is surrounded by space on the left and the right. Those spaces are the left side bearing and the right side bearing, and their sum plus the ink width equals the advance.
 
 ::fig /diagrams/how-to-make-a-font/bearings.png | Spacing: advance width = LSB + glyph + RSB |
 
-The goal is an even **rhythm of white** across a line of text. This is harder than it sounds, because the area between two letters depends on their shapes. Two straight stems side by side (`ll`) have a big, boxy gap between them, while a round letter next to a straight one (`ol`) needs to be tucked in closer, since there's so much open space around the curve. A `T` next to an `o` looks very loose, because the empty space under the crossbar adds to the gap.
+The goal is not to make the gaps equal, because equal gaps do not look equal. A round letter like o needs less space beside it than a straight letter like n, because the curve pulls away from the neighbouring stem gradually and the eye reads the closest point rather than the average. That is why spacing a font is a matter of looking at a wall of text and adjusting until the rhythm of white is even, rather than measuring anything.
 
 ::fig /diagrams/how-to-make-a-font/whitespace.png | Even rhythm of white |
 
-So the usual approach is to set the spacing for the simplest letters first. Designers start with `n` and `o`, getting the stem-to-stem gap right, which sets the rhythm of the whole font. Then every other letter is spaced relative to those. Straight-sided letters like `h`, `m` and `u` take their side bearing from the `n`, while round ones take theirs from the `o`. In the process you get a tidy system where changing one letter's bearing is a decision about the entire family, not a one-off.
+The practical method is to space the easy letters first. An n and an o give you the two basic cases, one straight and one round, and once those are right you can derive the rest by analogy. The letters that combine both, like d and b and p and q, follow from the two, and the letters with diagonals follow from those. Doing it in that order means you make a few decisions and apply them, rather than making a hundred independent ones.
 
 ::fig /diagrams/how-to-make-a-font/spaceorder.png | Space the simple letters first, then derive the rest |
 
-Of course there are exceptions. Letters with diagonal or open shapes, like `v`, `w`, `y`, `A` and `T`, always cause trouble, since their open space can't be counted the same way. Those get tuned by eye, which brings us to the part of the job that type designers either love or hate.
-
-## Kerning
-
-Even with perfect side bearings, certain pairs of letters are going to look wrong when placed next to each other. Consider `AV`. The slanted strokes of the two letters leave a big triangular gap above and below, which makes it look like there's a hole in the word. The solution is to pull the two letters closer together than their advance widths dictate, so the corner of the `V` tucks into the space of the `A`. That's **kerning**.
+Even perfect sidebearings leave pairs that look wrong, and the reason is that sidebearings are a per-letter property while spacing is a per-pair problem. A capital T followed by a lowercase o has a gap that no amount of adjusting the T or the o alone can fix, because the problem is the shape of the pair. The fix is kerning, which is an adjustment applied when two specific glyphs sit next to each other.
 
 ::fig /diagrams/how-to-make-a-font/kernav.png | Kerning: pairs that look wrong even with perfect sidebearings |
 
-The kerning data lives in the `GPOS` table as a list of **pairs**, with an adjustment value for each: `A V -80`, `T o -60`, `L T -90`. A negative number pulls the pair together, and a positive number pushes it apart. The text shaper, which we met earlier, applies these during the positioning step.
-
-The obvious catch is that the number of possible pairs is enormous. A font with 200 letters has 40,000 possible combinations, and nobody is going to hand-tune each one. Instead, designers use **kerning classes**, grouping letters with a similar shape on the relevant side. All the round letters on the left side of a pair, `o c e d q`, are one class, and so are the ones with a diagonal, `v w y`. You then kern the *classes* against each other, so that a single rule handles dozens of pairs. A good Latin font may have a few thousand class pairs, covering hundreds of thousands of combinations.
+The number of possible pairs grows with the square of the alphabet, which is the reason kerning is a data problem rather than a drawing one. Two hundred glyphs give forty thousand pairs, and a font with accented characters and punctuation has thousands of glyphs. Hand kerning all of them is impossible, so every serious font uses classes: put the round letters in one class, the straight letters in another, and kern the classes rather than the individual glyphs.
 
 ::fig /diagrams/how-to-make-a-font/kernpairs.png | Kerning pairs explode quadratically |
 
-Kerning is deeply tedious, and there's a lovely story that goes with it. Kerning a professional font by hand can take weeks, and even then you're never done. Foundries now use software that looks at the shapes and proposes spacing, which a human then tidies up. There's even a game called *Kern Type* where you drag letters around to see how well your eye does.
-
 ::fig /diagrams/how-to-make-a-font/kernclass.png | Class kerning: one rule for a whole family of shapes |
 
-It's worth knowing that the same result can come from different places. Older software only supported the basic `kern` feature, while modern text shapers apply kerning from `GPOS`. If you're making a font for the web, you want the `GPOS` version.
-
-## OpenType features
-
-Remember how the shaping step looks up the `GSUB` table to substitute glyphs? This is where a font stops being a lookup table and starts being a small program. **OpenType features** are named bundles of substitution and positioning rules that the software can switch on or off, and they're the secret of how a single font can do so much.
-
-The simplest are **ligatures**. In many fonts the letter pair `fi` would collide, with the dot of the `i` bumping into the hook of the `f`. The designer draws a single combined glyph, and a `liga` rule tells the shaper to swap the pair for it. The Unicode text still contains two characters, `f` and `i`, but the screen shows one shape. Programmers' fonts such as Fira Code and JetBrains Mono take this much further, turning `=>` and `!=` into neat arrows and symbols without changing the underlying characters, a feature that people either adore or find infuriating.
+Ligatures solve a different problem, which is that some pairs collide when they are set next to each other. The f and the i in fi overlap at the top of the f and the dot of the i, so the type designer draws a single glyph that replaces both. This is a substitution rather than an adjustment, and it is one of the reasons a font is a program rather than a picture.
 
 ::fig /diagrams/how-to-make-a-font/ligatures.png | Ligatures: GSUB swaps a colliding pair for one drawn glyph |
 
-Other features have the same shape:
+OpenType features are the mechanism that makes those substitutions and adjustments available, and the mechanism is a lookup table. Each feature is a named set of lookups, and each lookup is a rule that says when this sequence appears, replace it with that one, or adjust this position by that amount. The font carries the rules, and the layout engine decides which features to apply based on the language and the user's settings.
 
 ::fig /diagrams/how-to-make-a-font/features.png | OpenType features: lookups in GSUB and GPOS |
 
-::fig /diagrams/how-to-make-a-font/featuresample.png | OpenType features, before and after |
-
-- `smcp` swaps lowercase letters for **small capitals**.
-
-- `onum` and `lnum` choose between old-style and lining figures, and `tnum` and `pnum` between tabular (fixed-width) and proportional numbers. Tabular numbers are essential in a spreadsheet, so the columns of digits line up.
-
-- `frac` turns `1/2` into a proper fraction.
-
-- `ss01` through `ss20` are stylistic sets, which let a designer offer alternates like a single-storey `a` or a slashed zero.
-
-- `calt` is for **contextual alternates**, where a glyph changes depending on the letters around it. Script fonts use this heavily so that joined handwriting connects naturally.
-
-Each of these is a **lookup**: a rule that says "if you see this sequence of glyphs, replace it with that glyph," optionally limited to certain contexts. Designers write these rules in a text-based language called *feature code*, which looks a bit like a tiny programming language:
-
 ::fig /diagrams/how-to-make-a-font/lookup.png | Every feature is a lookup |
 
-```
-feature liga {
-    sub f i by f_i;
-    sub f l by f_l;
-} liga;
+::fig /diagrams/how-to-make-a-font/featuresample.png | OpenType features, before and after |
 
-feature kern {
-    pos A V -80;
-    pos T o -60;
-} kern;
-```
+That design is why a single font file can contain old-style figures, small capitals, fractions and a dozen stylistic alternates without the text having to say which ones it wants. The text says what it means and the font knows how to render it, which is a small piece of the reason typography works across languages and scripts without a different format for each one.
 
-The font compiler turns that into the binary `GSUB` and `GPOS` tables. In scripts like Arabic and Devanagari, this machinery isn't optional. Letters in Arabic change shape depending on whether they're at the start, middle or end of a word, and Indic scripts stack and reorder consonants. For those scripts, the features *are* the font, and getting them right takes enormous expertise.
-
-## Building a variable font
-
-Variable fonts are where all of this goes from craft to cleverness. As we said earlier, a variable font stores a whole design space in one file. Here's how a designer builds one.
-
-You start by drawing **masters**: complete, fully drawn versions of the font at the extremes of each axis. For a font that varies in weight, that's a Thin master and a Black master. The crucial rule is **compatibility**: every glyph in every master must have exactly the same number of points, in the same order, with the same types. The `O` in Thin and the `O` in Black are the same shape with the same structure, just with the points in different positions.
+A static font family is a set of files, one per weight and style, and that is wasteful in a way that only became obvious when fonts moved to the web. A family with eight weights in four widths is thirty-two files, each containing the same outlines at slightly different coordinates. A variable font replaces the set with one file that contains the extremes and a set of deltas describing how to move between them.
 
 ::fig /diagrams/how-to-make-a-font/masters.png | Variable fonts: draw the masters, interpolate the rest |
 
-That's the reason all those rules about minimal points and clean extremes matter so much. If the structure doesn't match, the interpolation breaks, and the letter turns into a tangle halfway between.
-
-::fig /diagrams/how-to-make-a-font/incompat.png | Incompatible masters: the interpolation falls apart |
-
-With compatible masters, the software can calculate any in-between weight by simple linear interpolation. If a point is at x = 100 in Thin and x = 180 in Black, then at a weight 25% of the way along, it's at x = 120. Multiply that across every point of every glyph, and you get a continuous range from one file. It's a very pleasing use of the maths we learned: the font is just a big pile of coordinates, and "weight" is a blend factor.
+The idea is linear interpolation, and it is simpler than it sounds. Draw the same glyph in two masters, make sure they have the same number of points in the same order, and every intermediate weight is a weighted average of the two. A point at the top of a stem in the light master and the same point in the bold master defines a line, and any weight along that line is a valid interpolation.
 
 ::fig /diagrams/how-to-make-a-font/interp.png | Linear interpolation: one point, two masters |
 
-The data stored in the file is mostly the *differences* from a default master, in the `gvar` table for TrueType outlines or in the CFF2 blend operators for PostScript ones, which is why a variable font with a dozen weights is often smaller than two static fonts. Add a second axis, like width, and the masters form a square of four corners. Add a third, and you've got a cube. The number of masters doubles with each axis, which is why the design space for a complicated family can get large very fast.
+The constraint is that the masters have to be compatible. Every contour must exist in both, every contour must have the same number of points, and the points must be in the same order. Add a point in one master and the interpolation breaks, which is why variable font projects use tools that check compatibility and why the drawing order matters more than it does in a static font.
+
+::fig /diagrams/how-to-make-a-font/incompat.png | Incompatible masters: the interpolation falls apart |
+
+The file stores one master as the default and the others as deltas, which is why a variable font is much smaller than the sum of its instances. The deltas are compressed with the same kind of thinking as the compression chapter, and the result is a file that might be twice the size of one static font and a tenth the size of thirty-two.
 
 ::fig /diagrams/how-to-make-a-font/gvar.png | What the file stores: a default master + deltas |
 
-You can also add **intermediate masters** along the way for the places where straight interpolation looks wrong. A letter might need extra care at its mid-weight, because stroke thickness doesn't change linearly with the perceived weight. And designers can use **rules** that switch in alternate glyphs part of the way along an axis, such as the way some fonts change the form of a letter only above a certain weight.
-
 ::fig /diagrams/how-to-make-a-font/intermediate.png | Intermediate masters |
+
+Two axes are the common case, weight and width, and a design space with two axes is a rectangle in which every point is a valid font. More axes make the space a cube or worse. The interesting ones are optical size, which lets a typeface change its proportions for small text, and grade, which changes weight without changing width so text can be made darker on a bad screen without reflowing.
 
 ::fig /diagrams/how-to-make-a-font/designspace.png | Two-axis design space |
 
-## From drawing to font file
+A font file is a database of tables, and each table holds one kind of information. There is a table of glyph outlines, a table that maps character codes to glyph numbers, a table of horizontal metrics, a table of names, a table of kerning rules and a table of OpenType features. The format is a container rather than a document, and the specification defines what each table must contain rather than how the file should look.
 
-When you've drawn your glyphs, you need to turn them into something a computer can use. Most designers work in dedicated applications like Glyphs, FontLab or RoboFont, and increasingly in open-source setups where the font is described as plain text and built by a script.
+::fig /diagrams/how-to-make-a-font/tables.png | A font file is a database of tables |
 
-The typical pipeline looks like this:
+The mapping from characters to glyphs is where most of the confusion about fonts and text lives. A string in a program is a sequence of code points, and a font does not contain characters at all. It contains glyphs, and a table called cmap says which glyph to use for which code point. One code point can map to several glyphs through OpenType features, and several code points can map to the same glyph. That is why the count of characters in a string and the count of glyphs on the page are different numbers.
 
-::fig /diagrams/how-to-make-a-font/pipeline.png | From drawing to font file |
+::fig /diagrams/how-to-make-a-font/cmapflow.png | cmap: code point to glyph ID |
 
-1. **Source files.** The designer saves their masters, in a format like `.glyphs`, `.ufo` (the Unified Font Object, an open folder of XML files), or `.designspace`, which describes the axes and masters of a variable font.
+Text also runs in both directions, and a font has to support that. Arabic and Hebrew are written right to left, and a bidirectional algorithm decides how a mixed run of Latin and Arabic is ordered on the page. The font supplies the glyphs and the shaping rules, the engine decides the order, and the boundary between the two is a source of bugs in every application that handles more than one script.
 
-2. **Compile.** A tool such as `fontmake` converts the sources into a binary font, building the tables we looked at earlier: the outlines, `cmap`, `hmtx`, `GSUB`, `GPOS` and the rest. It converts cubic curves to quadratics for TrueType output, and merges the masters into the variable tables.
+::fig /diagrams/how-to-make-a-font/bidi.png | Text runs |
 
-3. **Check.** Linters like *Font Bakery* run hundreds of checks, looking for things like missing glyphs, overlapping contours, bad metrics, wrong names, and licence information.
+The older formats are still worth knowing because the web is full of them. TrueType stores outlines as quadratic curves with a table of points and a table of instructions for hinting. PostScript Type 1 stores cubic curves and was the professional standard for a decade. OpenType wraps either kind of outline in a common container, which is why an OpenType file can be a TrueType font or a CFF font underneath.
 
-4. **Hint.** For the screens that still need it, the font is auto-hinted. As we discussed, for most modern fonts this can be fully automatic, by tools like `ttfautohint`.
+::fig /diagrams/how-to-make-a-font/formats.png | Decades of formats, one container |
 
-5. **Package.** The final file may be compressed into `woff2` for the web, which applies a specialised transformation and Brotli compression to squeeze a font down to around a third of its size.
+::fig /diagrams/how-to-make-a-font/ttpoints.png | TrueType on- and off-curve points |
 
-::fig /diagrams/how-to-make-a-font/woff2.png | Web font packaging |
+::fig /diagrams/how-to-make-a-font/loca.png | loca and glyf |
 
-Overlapping contours deserve a special mention. Designers often build a letter from several overlapping shapes, a stem and a bowl say, because it's quicker and easier to edit. But for output, those overlaps need to be merged into a single clean outline, using the same boolean operations we looked at earlier in the book. Some rasterisers fill overlaps incorrectly when the winding rule isn't what they expect, and leave holes where shapes cross. So the final build removes the overlaps, unless it's a variable font, where they're deliberately kept and flagged for the renderer, since merging them would break interpolation.
+::fig /diagrams/how-to-make-a-font/sidebearings.png | Advance width and side bearings |
+
+::fig /diagrams/how-to-make-a-font/winding.png | Contour direction |
 
 ::fig /diagrams/how-to-make-a-font/overlap.png | Removing overlaps |
 
-## Testing
+Web fonts add one more layer, which is compression. WOFF2 wraps the font tables in Brotli and applies a transform that removes redundant point data, which typically halves the file. That is the difference between a font that blocks rendering for a second and one that does not, and it is why the same typeface can be a hundred kilobytes on disk and thirty over the wire.
+
+::fig /diagrams/how-to-make-a-font/woff2.png | Web font packaging |
+
+A font outlines a shape and a screen has pixels, and the gap between them is where hinting lives. At sixteen pixels, the em square is sixteen pixels wide, which means a stem that is a hundred units thick in a thousand-unit em is 1.6 pixels wide. The renderer has to decide whether to draw it two pixels wide or one, and either choice distorts the letterform.
+
+::fig /diagrams/how-to-make-a-font/hinting.png | Hinting: snapping outlines to the pixel grid |
+
+Hinting is a set of instructions attached to the glyph that tell the renderer where to snap. The instructions say that this horizontal edge should land on a pixel boundary, that this stem should be at least one pixel wide, and that these two edges should stay the same distance apart. The result is text that stays legible at sizes where the honest outline would blur into grey mush.
+
+::fig /diagrams/how-to-make-a-font/hintkinds.png | Two hinting philosophies |
+
+There are two philosophies, and they correspond to the two formats. TrueType hinting is a small programming language, with instructions and a stack, executed by an interpreter inside the renderer. It is powerful and it is why TrueType text looked sharp on old Windows screens. PostScript hinting is a set of declarative zones that the rasteriser respects, which is simpler and less precise.
+
+Modern rendering has moved away from both. High-density screens make the pixel grid fine enough that hinting matters less, and the current approach is to render the outline at high resolution and filter it down, which produces smooth text with correct spacing. Subpixel rendering, which used the red, green and blue stripes of an LCD to triple the horizontal resolution, has also largely gone, because phones have screens dense enough not to need it.
+
+::fig /diagrams/how-to-make-a-font/pipeline.png | From drawing to font file |
+
+Testing a font is the part that separates a hobby project from a release. You set a specimen at several sizes, because a typeface that works at display size can fall apart at nine pixels. You set stress words that repeat the letters most likely to collide, and you set a paragraph of real text, because the rhythm only shows up over a paragraph. You check the accents, the punctuation and the numerals, because those are the characters that get forgotten and the ones users notice first when they are wrong.
 
 ::fig /diagrams/how-to-make-a-font/testing.png | Testing: specimen text, stress words, every size |
 
-Once the file is made, the hard part begins: seeing how it *actually* looks. A font that's lovely at 200 point on your designer's screen might be a disaster at 12 pixels in a Windows browser.
+::fig /diagrams/how-to-make-a-font/xheightcmp.png | X-height varies between fonts |
 
-Type designers test relentlessly, and in as many places as possible: on different operating systems, different browsers, a range of sizes, and on a mixture of screen densities. They set long passages of real text, since individual letters can look fine and still fail at rhythm. They look for the things that are almost never obvious from isolated glyphs: spacing that jumps, colour that goes patchy (a typesetter's word for how evenly dark a block of text looks), and combinations that collide.
+The history is worth keeping because the vocabulary still carries it. A font was originally a complete casting of a typeface in one size, which is why the word is now used for the file rather than for the design. Each letter was a sort, and sorts were kept in cases, with capitals in the upper case and the rest in the lower. Leading was strips of lead between lines, and kerning was the part of a letter that overhung its metal body.
 
-There's also the question of *coverage*. A font with just the 26 letters of English isn't much use to someone writing in Polish, Vietnamese or Turkish. Each language needs its own set of accented letters, and each accent has to be placed carefully: a stacked tone mark in Vietnamese needs to sit above a capital letter without colliding with the line above. Designers handle that with **anchors**, marking attachment points on each base glyph and on each accent, and the shaper uses the `mark` and `mkmk` features to position the accents wherever they're needed. It means you only need to draw an accent once, and it'll attach itself to every letter it should.
+::fig /diagrams/how-to-make-a-font/casting.png | A case of cast sorts |
+
+::fig /diagrams/how-to-make-a-font/leading.png | Leading |
+
+The digital equivalents kept the names and lost the metal. A leading value is now a number of pixels, a sort is a glyph index, and a case is a data structure. That is true of most of computing, and it is worth noticing because it tells you that the problem the names describe has not changed nearly as much as the technology around it.
 
 ::fig /diagrams/how-to-make-a-font/coverage.png | Coverage across scripts |
 
-Which is why the real work of a font is vastly bigger than the alphabet. A modern, widely useful typeface can contain thousands of glyphs: several sets of numerals, hundreds of accented forms, punctuation for dozens of languages, arrows, currency symbols and alternates, all spaced, kerned and tested against each other. A serious family can take a team of designers years.
-
 ## So what is a font?
+
+A font is a program for turning text into shapes, and everything in it exists to answer a question that a picture cannot. Which glyph represents this character. How wide is it. Where does the next one start. What happens when two of them collide. How does it change when the size changes or the weight changes or the language changes.
 
 ::fig /diagrams/how-to-make-a-font/recap.png | So what is a font? |
 
-At the start I said a font is just a collection of vectors for each character, and that's technically right. But by now we can see why that's like saying a film is just a collection of photographs. The vectors are the raw material. What makes a font work is everything around them: the careful decisions about proportion and overshoot; the white space between the letters and the thousands of pairs adjusted to fix it; the substitution rules that rewrite your text on the fly; the masters that interpolate smoothly into a hundred weights; and a tangle of tables that let a dozen different pieces of software, written by different people over forty years, agree on how your words should look.
+The reason it takes a year to make a good one is that the answers have to be consistent across thousands of glyphs and dozens of contexts. A single letter is a drawing. An alphabet is a system, and a typeface with several weights across several scripts is a system of systems, which is why the people who make them are as much engineers as artists.
 
-It's some of the most underappreciated engineering you'll ever use. Every time you read a sentence on a screen, thousands of tiny decisions made by someone you'll never meet are quietly doing their job, and the best result of all that work is that you don't notice any of it.
+The last thing worth saying is that the font is the most-used piece of software on your computer and the least examined. Every word you have read tonight was shaped by one, positioned by one, and rendered by one, and none of that would work if a designer had not spent months on the spacing of a single pair of letters. That is a good note to end on, because it is the same note the rest of this site keeps playing: the things that work invisibly are the things somebody thought about hardest.
