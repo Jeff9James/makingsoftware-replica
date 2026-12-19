@@ -1,38 +1,32 @@
 <!-- chunk 6922.a2e0c2c67d97c47f.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /diagrams/drawing-curves/hero.png | One cubic Bezier, which is the shape the pen tool draws. The curve starts and ends on the black points and only bends towards the blue handles.
 
-If you've ever used a vector drawing tool like Figma or Illustrator, you've probably used Bézier curves without even knowing it - they are what power the pen tool.
-
-Sometimes math is really beautiful. Like staggeringly beautiful. And the math behind Bézier curves is just so wonderfully elegant that I can't help but be in awe of it. It's not terribly complicated either, just using a series of linear {{interpolation|interpolations}} to create an almost infinite amount shapes.
+If you've ever used a vector drawing tool like Figma or Illustrator, you've probably used Bézier curves without even knowing it - they are what power the pen tool. Sometimes math is really beautiful. Like staggeringly beautiful. And the math behind Bézier curves is just so wonderfully elegant that I can't help but be in awe of it. It's not terribly complicated either, just using a series of linear {{interpolation|interpolations}} to create an almost infinite amount shapes.
 
 ---
 
 Before we dive into drawing complicated curves with Béziers, I thought it would be interesting to take a second to understand something we sort of take for granted as being simple, rounding corners.
 
-### Rounding corners
+## Rounding corners
 
 Even ignoring the fact that screens are made up of square pixels, drawing curves in computer graphics is quite an interesting problem. Typically the way we describe curves is with graphs - that's really all a circle is, a relationship between x and y described by a function where `h,k` are the origin, `r` is the radius and `x,y` is any point on the circle.
 
 ::fig /diagrams/drawing-curves/circle.png | A circle is every point at a fixed distance from its centre, which is why a radius is all you need to describe it.
 
-We only store the description of the curve, not every single co-ordinate in the curve, and then the computer can recreate it for any given set of parameters. But how do we use this to round the corners of a rectangle? Well, first we need the radius of the circle, which is what you're setting when you the define the corner radius in CSS or a program like Figma.
+We only store the description of the curve, not every single co-ordinate in the curve, and then the computer can recreate it for any given set of parameters. The next question is how to use this to round the corners of a rectangle. Well, first we need the radius of the circle, which is what you're setting when you the define the corner radius in CSS or a program like Figma.
 
 ::fig /diagrams/drawing-curves/radius.png | The corner radius you type into Figma or CSS is the radius of this circle.
 
 Next we need to find the tangent points of the circle to each of the lines that intersect at the corner point `P`. The
-tangent of a circle, is a line that is perpendicular to the diameter at a given point on the circle. 
-
-In our case, we actually already have the tangent lines, which are the edges of our rectangle, and we want to find the points at which
+tangent of a circle, is a line that is perpendicular to the diameter at a given point on the circle. In our case, we actually already have the tangent lines, which are the edges of our rectangle, and we want to find the points at which
 those lines intersect with a circle of a given radius.
 
 ::fig /diagrams/drawing-curves/tangent.png | The circle touches both edges at exactly one point each: the tangent points.
 
 To do this, we work out a distance `d` from `P` with this function `d = r / tan(θ / 2)` where `θ` is the internal angle
-of the two lines meeting at `P`. For a rectangle, where this angle is 90°, the distance is the same as our radius.
-
-Now we have the two tangent points, we can work out where the center of this circle should be which is just a case of subtracting the radius from one of our points. We know that the center should lie on the angle bisector of `P` so we know which direction the center lies relative to our points.
+of the two lines meeting at `P`. For a rectangle, where this angle is 90°, the distance is the same as our radius. Now we have the two tangent points, we can work out where the center of this circle should be which is just a case of subtracting the radius from one of our points. We know that the center should lie on the angle bisector of `P` so we know which direction the center lies relative to our points.
 
 ::fig /diagrams/drawing-curves/distance.png | The tangent point sits d = r / tan(theta/2) back from the corner. At 90 degrees that is just r.
 
@@ -58,13 +52,11 @@ So unlike normal rounding, we have to set both the radius, which we keep the sam
 
 We can also set an exponent value less than 1, which has the same effect but in the opposite direction effectively scooping out the shape.You might be wondering why we use infinity here - we don't actually need to. Very large exponent values, 10 or higher, effectively approximate a square so we can just set it to a very high value.
 
-### Bézier curves
+## Bézier curves
 
 Okay, so we can draw curves using graphed functions pretty easily with computers but that's only convenient for cases where the curve we need is easy to graph, like circles, parabolas etc. What if we need to draw an arbitrary curve? To do this we can use an elegant piece of maths known as a Bézier curve and, weirdly, we have French cars to thank for that.
 
-While working at Renault in the 1960s, Pierre Bézier, used them to help him create curves in the bodywork of the cars. He didn't invent the idea, that was technically another French guy called Paul de Casteljau, working at Citroën on similar stuff. Bézier popularised the idea and helped developed the notation, but the algorithm that underpins it all is called de Casteljau's algorithm.
-
-History lesson over, a {{bezier-curve|Bézier curve}} a type of parametric curve defined by a set of control points. It's used anywhere we need to define smooth arbitrary curves, from the pen tool in vector software, to fonts, SVGs, and CAD.
+While working at Renault in the 1960s, Pierre Bézier, used them to help him create curves in the bodywork of the cars. He didn't invent the idea, that was technically another French guy called Paul de Casteljau, working at Citroën on similar stuff. Bézier popularised the idea and helped developed the notation, but the algorithm that underpins it all is called de Casteljau's algorithm. History lesson over, a {{bezier-curve|Bézier curve}} a type of parametric curve defined by a set of control points. It's used anywhere we need to define smooth arbitrary curves, from the pen tool in vector software, to fonts, SVGs, and CAD.
 
 In the simplest form, we have two points in space, `P0` and `P1`, and we want to draw a line between these two points. Imagine doing this by hand on paper with a ruler, you would line the ruler up and draw a line starting a `P0` and ending at `P1`. When a computer does this, we call it {{lerp|linear interpolation, or `lerp`}} for short.
 
@@ -74,25 +66,23 @@ The exponent is the whole trick. At `n = 2` you have an ellipse, at `n = 10` you
 
 When we lerp between two points we use a function that solves for any point on that line. The way we do this is by
 defining a progress value `t` that has a range of `0-1` where `t=0` is the same as `P0` and `t=1` is the same as `P1`.
-If we call the point we are trying to solve for `P`, the lerp function looks like this: `P = (1-t) * P0 + t * P1`.
+If we call the point we are trying to solve for `P`, the lerp function looks like this: `P = (1-t)  P0 + t  P1`.
 
 ::fig /diagrams/drawing-curves/lerp.png | One number, t, says where you are between two points. Every curve in this chapter is this, nested.
 
-The magic of de Casteljau's algorithm is that we can keep nesting this idea. Say we want a curve that bends, defined by three points: a start, an end, and a control point that pulls the curve towards itself. We lerp between the first pair of points, lerp between the second pair, and then lerp between *those two results*. That's it - a quadratic Bézier curve is just a lerp of lerps.
-
-A cubic Bézier - the one you know from the pen tool - has two control points, and it's a lerp of lerps of lerps. No matter how many points we add, the algorithm never gets more complicated: it's linear interpolation all the way down.
+The magic of de Casteljau's algorithm is that we can keep nesting this idea. Say we want a curve that bends, defined by three points: a start, an end, and a control point that pulls the curve towards itself. We lerp between the first pair of points, lerp between the second pair, and then lerp between those two results. That's it - a quadratic Bézier curve is just a lerp of lerps. A cubic Bézier - the one you know from the pen tool - has two control points, and it's a lerp of lerps of lerps. No matter how many points we add, the algorithm never gets more complicated: it's linear interpolation all the way down.
 
 ```
-        P0 ●
+        P0 o
             \
              \    lerp(lerp, lerp)
-              ● Q1 ────── ●  ← the curve point at t
+              o Q1 ------ o  <- the curve point at t
              / 
-   control  ● P1
+   control  o P1
              \
-              ● Q2
+              o Q2
              /
-        P2 ●
+        P2 o
 ```
 
 This is genuinely one of my favorite algorithms. There is no trigonometry, no calculus, no clever trick - just the same weighted average applied recursively, and out falls the smooth curve that underpins basically every vector graphic you have ever seen.
@@ -103,17 +93,17 @@ This is also, not coincidentally, how every letter in every font is drawn. When 
 
 ---
 
-### The weights are the algorithm
+## The weights are the algorithm
 
 Writing the cubic out as a sum is worth doing once, because every property you have ever noticed about Bézier curves falls out of it.
 
 ```
-B(t) = (1-t)3 * P0  +  3(1-t)2 t * P1  +  3(1-t) t2 * P2  +  t3 * P3
+B(t) = (1-t)3  P0  +  3(1-t)2 t  P1  +  3(1-t) t2  P2  +  t3  P3
 ```
 
 Four weights, one for each point, and they always add up to one. At `t = 0` the first weight is 1 and the rest are 0, so the point is exactly `P0`. At `t = 1` it is exactly `P3`. In between the weights slide from the ends towards the middle, and the point is dragged along behind them.
 
-Because the weights are all positive and sum to one, the point is a *weighted average* of the four control points. An average of points can never be outside the shape those points enclose, so the curve is trapped inside the polygon you would get by joining the control points in order. Designers call this the convex hull property; it is the reason you can predict where a curve will go just by looking at its handles.
+Because the weights are all positive and sum to one, the point is a weighted average of the four control points. An average of points can never be outside the shape those points enclose, so the curve is trapped inside the polygon you would get by joining the control points in order. Designers call this the convex hull property; it is the reason you can predict where a curve will go just by looking at its handles.
 
 ::fig /diagrams/drawing-curves/hull.png | The curve is always a weighted average of its control points, so it cannot leave the polygon they form.
 
@@ -123,25 +113,55 @@ The weights also explain the asymmetry you feel when you drag a handle. Near `t 
 
 ::fig /diagrams/drawing-curves/cubic.png | A cubic adds one more level. Two intermediate lerps, then two more, then the point on the curve. No trigonometry anywhere.
 
-### T is not distance
-
-The single most common mistake with parametric curves is assuming that `t` measures how far along the curve you are. It does not. `t` measures progress through the *weights*, and the speed at which the point moves depends entirely on where the control points sit.
+The single most common mistake with parametric curves is assuming that `t` measures how far along the curve you are. It does not. `t` measures progress through the weights, and the speed at which the point moves depends entirely on where the control points sit.
 
 ::fig /diagrams/drawing-curves/speed.png | These dots are evenly spaced in t. Along the curve they bunch up at the ends and spread out in the middle.
 
-This has real consequences. If you animate a dot along a path by stepping `t` in equal increments, it will visibly speed up and slow down. If you set a dash pattern on an SVG path, the browser measures the dashes in distance and has to invert the curve to do it. If you want constant speed, you have to reparameterise by arc length, which means numerically integrating the curve to build a lookup table from distance to `t`. Every motion path in every design tool is doing that under the hood, which is why motion paths have a speed curve separate from the shape.
+This has real consequences. If you animate a dot along a path by stepping `t` in equal increments, it will visibly speed up and slow down. If you set a dash pattern on an SVG path, the browser measures the dashes in distance and has to invert the curve to do it. If you want constant speed, you have to reparameterise by arc length, which means numerically integrating the curve to build a lookup table from distance to `t`. Every motion path in every design tool is doing that under the hood, which is why motion paths have a speed curve separate from the shape. One cubic is rarely enough. A glyph outline is dozens of them end to end, and the joins are where the visible mistakes live.
 
-### Joining curves
-
-One cubic is rarely enough. A glyph outline is dozens of them end to end, and the joins are where the visible mistakes live.
-
-Two curves that meet at a point are *continuous* in position, which is called C0. That is the minimum, and it is not enough: if the incoming and outgoing directions differ, the join is a kink you can see at any zoom. If the handles on either side of the shared point lie on one straight line, the directions match too, and the join is smooth (C1). If the curvature matches as well, it is C2, which is what you need for a curve that is supposed to look like a single sweep.
+Two curves that meet at a point are continuous in position, which is called C0. That is the minimum, and it is not enough: if the incoming and outgoing directions differ, the join is a kink you can see at any zoom. If the handles on either side of the shared point lie on one straight line, the directions match too, and the join is smooth (C1). If the curvature matches as well, it is C2, which is what you need for a curve that is supposed to look like a single sweep.
 
 ::fig /diagrams/drawing-curves/chain.png | Left: the handles are not in line, so the join is a corner. Right: the handles are collinear, so the curve carries straight through.
 
 This is exactly what the `S` command in an SVG path does for you: it mirrors the previous control point so you do not have to think about it. And it is why a [glyph](/glossary#glyph) in a font is stored as alternating on-curve and off-curve points, with the off-curve ones placed to keep the joins smooth.
 
-### Where you meet them
+The circle is the easy case because it has a closed form. Every point on it is a fixed distance from the centre, so drawing one is a matter of walking an angle and computing a sine and cosine. Almost nothing else in a drawing tool has a closed form, which is why the rest of this chapter is about the curve that does not need one.
+
+A rectangle with rounded corners is really four straight lines and four quarter circles, and the drawing tool builds it by trimming the lines back by the radius and joining the ends with arcs. That is why the radius cannot be larger than half the shorter side. Once it is, the arcs overlap and the shape has to decide what to do, and different tools make different choices, which is why a card with a very large radius looks different in Figma, CSS and Illustrator.
+
+A Bezier curve is defined by control points, and the reason it is the standard is that it is easy to evaluate, easy to split, easy to join and easy to bound. Those four properties matter more than any aesthetic, and a curve family that has three of them and not the fourth tends not to survive in a drawing tool.
+
+The cubic has four points: a start, an end and two handles. The curve starts at the first point heading towards the second, and ends at the last point arriving from the third. The handles are not on the curve, which is the part that confuses everyone at first. They are directions and distances, and moving one changes the shape without the curve ever passing through it.
+
+De Casteljau's algorithm is the clearest way to evaluate one, and it is nothing but repeated linear interpolation. Take the three lines between the four points, and put a point at the same fraction along each. That gives three points. Take the two lines between those and put a point at the same fraction along each. That gives two points. Take the line between those two and put a point at the same fraction, and that is the point on the curve. Do it for every fraction between zero and one and you have the curve.
+
+The algorithm is worth knowing because it explains three things at once. It explains why the curve is smooth, since every step is a linear interpolation and linear interpolations do not introduce corners. It explains why the curve stays inside the shape formed by its control points, since every interpolated point is between two points that were already inside. And it explains how to split a curve, since the intermediate points from one evaluation are exactly the control points of the two halves.
+
+The polynomial form is what the hardware actually evaluates. The same curve is written as a weighted sum of the four control points, where the weights are the Bernstein polynomials, and the weights for a given fraction sum to one. That is the form a shader uses, because it is four multiplies and three adds rather than six interpolations, and it is the form the SVG specification describes.
+
+Quadratic curves have three points and are what a TrueType font uses for its outlines. Cubic curves have four and are what PostScript, SVG and every modern design tool uses. The reason the cubic won is that a quadratic cannot represent an S shape with a single segment, so a font needs more segments to describe a letter and a designer needs more clicks to draw a curve.
+
+Continuity is the property that makes a chain of curves look like one curve. Two segments meeting at a point are continuous in position, which is called C zero. They are continuous in direction if the incoming and outgoing handles are collinear, which is called C one and is what a pen tool enforces when you drag through a point. They are continuous in curvature if the handles also have the right lengths, which is called C two and is what a spline solver arranges automatically.
+
+That distinction explains a lot of what looks wrong in a drawing. A shape made of C zero joins looks like a series of straight-ish segments with visible corners in the shading, even when the outline seems smooth. A shape made of C one joins looks smooth in the outline and still has a subtle kink in the curvature, which shows up as a highlight that changes direction abruptly. Only a C two join is smooth in every derivative, and that is why a font designer spends so much time on handle lengths.
+
+Arc length is the property that a Bezier does not have. There is no closed form for the length of a cubic, so every tool that needs one approximates it. The usual approach is to sample the curve at many points and sum the segments, or to split it into pieces small enough that a straight line is a good enough approximation. That is why an animation that travels along a path at constant speed needs a lookup table of arc lengths rather than a formula.
+
+Offsetting is the other property a Bezier does not have. The curve parallel to a Bezier at a fixed distance is not a Bezier, so a stroke of a given width around a curve cannot be described exactly by the same four control points. Every renderer approximates it, which is why a thick stroke around a tight curve has slightly uneven width at the tightest point. It is also why a design tool's outline stroke feature sometimes produces a shape with more points than you started with.
+
+Joins and caps are where a stroke's character comes from. A miter join extends the two edges until they meet, which gives a sharp corner and can shoot off to infinity at a shallow angle, which is why every graphics API has a miter limit. A round join fills the gap with an arc, a bevel join cuts it with a straight line, and the choice is visible at any corner in a logo. The cap at the end of an open path has the same three options, and a round cap is why a line drawn with a pen tool looks like it was drawn with a pen.
+
+The pen tool is a UI built on top of those facts. Clicking places a corner point, which is a C zero join. Clicking and dragging places a smooth point and sets the two handles symmetrically, which is a C one join. Alt-dragging breaks the symmetry and gives you a cusp, which is what you need to draw a corner that is also curved on one side. Every pen tool in every application is that same three-gesture vocabulary.
+
+Font outlines are the place where all of this matters most, because a glyph is a set of contours. Every contour is a chain of curves whose joins have to survive being scaled from eight pixels to eight hundred. That is why a font is designed on a grid with integer coordinates and hinted. It is also why a type designer cares about where the extremes of a curve fall, since those are the points where the outline's direction is horizontal or vertical and where the rasteriser has the least room for error.
+
+Easing curves in CSS and animation are cubic Beziers with the two endpoints fixed at zero and one. The four control points are written as two, because the endpoints are implied, and `cubic-bezier(0.4, 0, 0.2, 1)` is a curve whose handles decide how the animation accelerates and decelerates. That is why the same curve vocabulary appears in a design tool and in a stylesheet, and why a designer can hand an engineer four numbers and get the motion they drew.
+
+Splines are what you use when the curve has to pass through its points rather than near them. A Catmull-Rom spline is defined by the points it passes through, and it is converted to Beziers by computing handles from the neighbouring points. That is why a charting library can draw a smooth line through data with a handful of arithmetic. The conversion is exact for the curve family and is the standard trick for going from data points to a drawable path.
+
+NURBS are the industrial version, and they add a weight to each control point so that a curve can represent a circle exactly. That exactness is why CAD software uses them and why a drawing tool does not, since a designer does not need a circle to be a single segment and an engineer does. A rational curve with the right weights is a conic section, and the whole family of shapes a mechanical part needs falls out of that. None of this is visible when you drag a handle, and all of it is what makes the drag feel predictable. The tool is a thin layer over an algorithm that has been stable for sixty years, and the reason it has been stable is that the properties it needs are the properties the curve already had.
+
+## Where you meet them
 
 ::fig /diagrams/drawing-curves/glyph.png | A letter is a closed path of curves. The filled points are on the curve, the rest are controls that pull it into shape.
 
@@ -158,13 +178,7 @@ Z
 
 ::fig /diagrams/drawing-curves/path.png | Move, draw, smooth, close. Every path you have ever exported is this, with more numbers.
 
-That path is four segments: a cubic, a smooth cubic, a quadratic and a line, closed back to the start. Nothing in it is a pixel. When the browser draws it, it [rasterises](/chapters/rasterisation-and-anti-aliasing) those curves into the pixel grid, which is a separate problem with its own chapter, and when a [font](/chapters/how-to-make-a-font) renders a letter it does the same thing with [hinting](/glossary#hinting) on top.
-
-If you want to read further in this direction, [Scalable Vector Graphics](/chapters/scalable-vector-graphics) is where the file format lives, and [How to make a font](/chapters/how-to-make-a-font) is where the same curves have to survive being drawn at eleven pixels tall.
-
-### Try it
-
-The widget below is the algorithm, running. Drag the two blue control points and watch the curve; slide `t` and watch the three levels of lerp collapse to a single point.
+That path is four segments: a cubic, a smooth cubic, a quadratic and a line, closed back to the start. Nothing in it is a pixel. When the browser draws it, it [rasterises](/chapters/rasterisation-and-anti-aliasing) those curves into the pixel grid, which is a separate problem with its own chapter, and when a [font](/chapters/how-to-make-a-font) renders a letter it does the same thing with [hinting](/glossary#hinting) on top. If you want to read further in this direction, [Scalable Vector Graphics](/chapters/scalable-vector-graphics) is where the file format lives, and [How to make a font](/chapters/how-to-make-a-font) is where the same curves have to survive being drawn at eleven pixels tall. The widget below is the algorithm, running. Drag the two blue control points and watch the curve; slide `t` and watch the three levels of lerp collapse to a single point.
 
 ::interactive bezier
 
