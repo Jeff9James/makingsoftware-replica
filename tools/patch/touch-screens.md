@@ -31,3 +31,16 @@
 
 @@ The history is older than the iPhone by four decades
 ::dg timeline | Touch screens existed for decades before they became pleasant to use.
+
+@@ An active stylus changes the problem completely
+::dg stylus | An active stylus sends its own signal, so the panel can listen for the pen and ignore the hand.
+
+@@ On-cell and in-cell sensors put the touch electrodes inside the display
+::dg incell | Where the sensor lives: a separate sheet, deposited on the glass, or built into the display.
+
+@@ Palm rejection is worth understanding because it looks like intelligence
+::dg palm | A fingertip and a palm look different in the raw grid: one small blob against one large flat one.
+
+@@ Then there is the question of what happens when the screen is wet
+::dg wet | Water couples rows to columns, so a film of it reads as one huge contact and the touch is thrown away.
+

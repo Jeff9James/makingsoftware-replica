@@ -80,6 +80,8 @@ The grid arrangement is what makes multi-touch possible. A resistive screen meas
 
 Palm rejection is worth understanding because it looks like intelligence and is mostly geometry. The controller knows the size of each contact patch, the shape of it, and how it changes over a few frames. A fingertip is a small round blob with a sharp edge. A palm is a large flat blob that arrives with several contacts at once and barely moves. Throwing away the large flat one is a classification problem, and the reason it fails on some phones is that the classifier is tuned for a hand holding the phone rather than a hand resting on it.
 
+::fig /diagrams/touch-screens/palm.png | A fingertip and a palm look different in the raw grid: one small blob against one large flat one.
+
 ## What the controller has to work out
 
 A touch panel does not report fingers. It reports a grid of capacitance values, and everything above that is inference. The first step is to find local minima in that grid, which gives candidate contacts. The second is to compute a centroid over the pixels around each one, so the reported position is sub-pixel rather than snapped to an intersection.
@@ -104,11 +106,17 @@ A modern touch screen is a stack, and the order of the stack is the design. At t
 
 That last change is the interesting one. On-cell and in-cell sensors put the touch electrodes inside the display rather than on a film above it. That removes a layer and an air gap, and it improves brightness and contrast because there is one less interface for light to reflect from. It also makes the display and the touch sensor share a substrate, which is why the noise problem gets harder as panels get thinner.
 
+::fig /diagrams/touch-screens/incell.png | Where the sensor lives: a separate sheet, deposited on the glass, or built into the display.
+
 The transmitter and receiver lines are usually diamond shaped rather than square, because a diamond tiles the plane with a shape whose edges are not parallel to the neighbouring row. That reduces the parasitic capacitance between lines that are not supposed to be coupled. The visual artefact of a sensor grid, if you can see it at all, is a faint pattern of dots under a bright light at an angle, which is the metal mesh showing through.
 
 An active stylus changes the problem completely. Instead of sensing a passive finger, the panel switches into a mode where it transmits a beacon and the pen answers with its own signal, timed to the panel's scan. That gives the pen's position with far more precision, gives pressure and tilt from sensors in the pen, and lets the panel reject your palm entirely because the pen is the only thing it is listening for. The cost is a pen with a battery or a capacitor in it, and a panel that has to alternate between finger mode and pen mode many times a second.
 
+::fig /diagrams/touch-screens/stylus.png | An active stylus sends its own signal, so the panel can listen for the pen and ignore the hand.
+
 Then there is the question of what happens when the screen is wet. Water on glass is conductive, so a film of it couples the rows and columns together and looks like a very large, very flat finger. Controllers handle this by looking at the shape of the contact and rejecting anything too large and too uniform, which is why a phone with a wet screen sometimes refuses to work at all rather than working badly. It is a good example of the general rule in this chapter, which is that the sensing is easy and the deciding is hard.
+
+::fig /diagrams/touch-screens/wet.png | Water couples rows to columns, so a film of it reads as one huge contact and the touch is thrown away.
 
 The history is older than the iPhone by four decades, and it explains why the technology was sitting there waiting. The first capacitive touch screen was built by E.A. Johnson at the Royal Radar Establishment in 1965, for air traffic control, and it was a grid of transparent conductors on glass that reported a single touch. It worked, it was reliable, and it was expensive, which is why the world spent the next thirty years prodding resistive panels at cash machines while the better idea sat in a lab.
 
