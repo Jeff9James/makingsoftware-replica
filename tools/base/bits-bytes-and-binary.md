@@ -90,3 +90,53 @@ Let's take stock, because the claim is genuinely audacious. Text, images, video,
 It's tempting to think of binary as a limitation computers suffer from. But it's the opposite. Because everything is the same kind of thing - just bits - the same hardware can store anything, the same wires can carry anything, and the same operations can transform anything. A computer doesn't need a special part for music and another for photos. It just needs to be very, very good at flipping bits.
 
 Two states turned out to be enough for everything we've ever wanted to say. And honestly, it's not obvious why that should be true - but here we are.
+
+---
+
+## Text is a code, not a fact
+
+Everything above is about numbers. Text is the part people assume is simple, and it is where the abstractions leak.
+
+A character is not a byte. A character is a **code point**, a number assigned by a standard, and Unicode currently defines about 155,000 of them. The letter A is code point 65. The emoji you sent this morning is a code point somewhere above 128,000. None of that says anything about how many bytes it takes to store.
+
+The encoding is the mapping from code points to bytes, and there are several. **UTF-32** uses four bytes for everything, which is simple and wasteful. **UTF-16** uses two or four, which is what JavaScript strings are built on and why `.length` lies about emoji. **UTF-8** uses one to four bytes, and it is the one the web runs on, for a reason worth understanding.
+
+In UTF-8, the first 128 code points are encoded as a single byte, and that byte is identical to the old ASCII encoding. This is not a coincidence, it was the design constraint: UTF-8 had to be able to read an ASCII file and produce the same characters, so that every existing document, protocol and program did not have to change on the day the world switched. Everything above 128 is encoded in a multi-byte sequence where the leading bits of each byte say how many bytes are in the sequence, which means a decoder can always tell where a character starts even if it joins the stream halfway through.
+
+That last property is why UTF-8 is so robust in practice. Drop a byte, and the decoder resynchronises at the next character boundary instead of producing garbage forever. Compare that with a fixed-width encoding, where a single lost byte shifts everything after it.
+
+## Floating point: the other way numbers lie
+
+Integers are exact within their range. Fractions are not, and the reason is that the hardware stores them in scientific notation with a fixed number of bits.
+
+An IEEE 754 single-precision float is 32 bits: one sign bit, eight exponent bits, twenty-three fraction bits. That gives you a number with about seven significant decimal digits, a range from roughly 10^-38 to 10^38, and a set of values that is dense near zero and sparse far away. A double is 64 bits with about sixteen digits of precision, which is what most languages give you by default.
+
+The consequence is that 0.1 cannot be represented. In binary, 0.1 is a repeating fraction, exactly like 1/3 is in decimal, so the stored value is the nearest float, which is 0.100000001490116... Add it ten times and you do not get 1, you get 0.9999999999999999. This is not a bug in your language, it is the arithmetic working as specified.
+
+It also means comparison is a trap: `0.1 + 0.2 == 0.3` is false, and the standard advice - compare with a tolerance - is the only correct answer. The places where this bites in practice are money (use integer cents), physics simulations (accumulated error), and anything that loops on a float counter.
+
+There is a third kind of number worth knowing about: fixed point. Store the value multiplied by a constant, so 1.23 becomes the integer 1230, and you get exact arithmetic with a known number of decimal places. Every audio and video codec you have ever used does this, because an integer is exact and a float is not.
+
+## Bitwise operators, and where they earn their place
+
+You can operate on the individual bits of a number with four operators, and they are not an academic curiosity.
+
+`AND` keeps the bits that are set in both operands, `OR` keeps the bits set in either, `XOR` keeps the bits that differ, and `NOT` flips everything. Shift operators move the bits left or right, which multiplies or divides by powers of two.
+
+The classic use is flags: one integer can hold thirty-two yes/no settings, and you test one with `flags & MASK`, set it with `flags |= MASK`, and clear it with `flags &= ~MASK`. A file's permission bits work exactly this way, which is why `chmod 644` is a number and not a list of words.
+
+The second use is packing. A pixel in a 32-bit integer is four bytes, one each for red, green, blue and alpha, and extracting them is three shifts and three masks. This is why image formats, network headers and file formats are all specified in terms of bit fields: at that level you are not storing numbers, you are storing layouts.
+
+::interactive bits
+
+Toggle the bits above and watch the three readings change together. The signed value is the same eight bits as the unsigned one, read under a different convention, which is the whole point: a byte has no type until something decides how to read it.
+
+## Where the bits actually live
+
+One last thing worth knowing, because it explains a class of bug that has confused people for decades.
+
+When a number is wider than one byte, the bytes have to be stored in some order. **Big-endian** stores the most significant byte first, which matches how we write numbers. **Little-endian** stores the least significant byte first, which is what almost every processor you own uses, because it makes the arithmetic slightly cheaper in hardware.
+
+Neither is wrong, and the argument about which is better has been running since the 1970s. What matters is that the two sides agree. A file written on one machine and read on the other will produce a number that is byte-reversed and completely plausible-looking, which is the worst kind of bug. This is why every network protocol specifies its byte order explicitly, and why the phrase "network byte order" exists at all: it is big-endian, and the internet agreed on it so that nobody has to guess.
+
+If you want the version of this where the redundancy gets squeezed out, [entropy and compression](/chapters/entropy-and-compression) is next, and if you want the version where the bits get hidden from people, that is [cryptography](/chapters/cryptography).
