@@ -19,10 +19,10 @@
 @@ Photoshop 3.0 launched with 12 blending modes
 ::dg ps3 | The 12 modes of photoshop 3.0 (1994), computed |
 
-@@ Over the years we've added some blending modes
+@@ Over the years we have added modes
 ::dg inputs | The two input layers used for every tile |
 
-@@ Over the years we've added some blending modes
+@@ Over the years we have added modes
 ::dg groups | Darkroom groups |
 
 @@ First, we split the blend and base layers
@@ -103,14 +103,14 @@
 @@ Probably the biggest day in blending mode history
 ::dg timeline | A short history of blending |
 
-@@ ## Why they're all still here
+@@ The striking thing about this whole list
 ::dg formulas | Formulas for every separable mode (b = base, s = blend) |
 
-@@ ## Why they're all still here
+@@ The striking thing about this whole list
 ::dg order | Order matters for some modes |
 
-@@ ## Why they're all still here
+@@ The striking thing about this whole list
 ::dg when | When to reach for which |
 
-@@ ## Why they're all still here
+@@ The striking thing about this whole list
 ::dg all | All 16 modes, one image pair |
