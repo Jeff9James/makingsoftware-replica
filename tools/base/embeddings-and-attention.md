@@ -9,167 +9,148 @@ So how the hell do you teach a computer to understand the vagaries of language a
 
 *This is part three of a three part series explaining how LLMs actually work under the hood.*
 
----
+This is part three of the series on how LLMs work. The last part ended with a model that could adjust its weights to lower a loss, and left open what those weights were arranged to do. The answer starts with a problem that has nothing to do with neural networks, which is how to turn a word into something arithmetic can touch.
 
-This is the final part of the series on how LLMs work. We've seen that a neural network is a pile of adjustable dials, and that gradient descent tunes them by following the slope of a cost. What's left is the architecture itself: how do you feed *language* into a network built to process numbers, and how does it work out which words matter to which?
+## Words as points
 
-## Words aren't numbers
+A model cannot do anything with the string of characters in a word, so the first job is to turn each word into numbers. The naive version is one-hot encoding: give every word in the vocabulary a position, and represent a word as a vector of zeros with a single one in its place. It works, and it is useless on its own.
 
-A neural network can only work with numbers, so the first problem is how to turn text into numbers. The obvious approach is to give every word an ID: `the` is 1, `cat` is 2, `sat` is 3, and so on. It's easy and compact, but it's a terrible thing to feed into a network, because those numbers mean nothing. The network would think `cat` is somehow "between" `the` and `sat`, and twice `the`. IDs are labels, not quantities, and the arithmetic a neuron does on them is meaningless.
+::fig /diagrams/embeddings-and-attention/onehot.png | One-hot encoding gives every word its own column of zeros with a single 1 in it.
 
-A slightly better approach is **one-hot encoding**: if the vocabulary has 50,000 words, represent each word as a list of 50,000 numbers that are all zero except for a single 1 in the word's position. Now no word is bigger than another. But there's a different problem. Every word is exactly as far from every other word. `cat` is as unlike `kitten` as it is like `carburettor`, and nothing in the representation captures the fact that some words are related, and others are not.
+The uselessness is easy to see once you try arithmetic on it. Two one-hot vectors for different words are the same distance apart as any other two, so cat is as similar to dog as it is to helicopter. Nothing about meaning survives the encoding, and every pair of words looks equally unrelated.
 
-What we want is a representation where words with similar meanings have similar numbers. And remarkably, we can get one by letting the network learn it.
+::fig /diagrams/embeddings-and-attention/ids.png | Token ids are just positions in a list. The numbers carry no meaning of their own.
 
-## Tokens
+The fix is to learn the vectors instead of assigning them. Give every word a row of, say, 768 numbers, start those numbers at random, and let training move them. The table of all those rows is the embedding matrix, and it has one row per token in the vocabulary. Before any of that, the text has to be cut into tokens, and the cutting is a learned compromise. Byte pair encoding starts from single characters and repeatedly merges the most frequent adjacent pair, so common words end up as one token and rare words are split into pieces. The vocabulary that comes out has a few tens of thousands of entries, and the pieces are chunks of words rather than words.
 
-First, a note on what we call a "word". Language models don't actually work with whole words. A fixed vocabulary of words can't handle names, typos, new slang or other languages, and if you include every rare word, the vocabulary becomes enormous. Instead they work with **tokens**: chunks of text that might be a whole common word, a piece of a rarer one, or a single character.
+The scheme explains behaviour that looks like a bug. A model that has never seen a word can still handle it, because the word arrives as pieces it has seen. A model that miscounts the letters in a word is doing something reasonable, because it never saw the letters, only the pieces. A service that charges for tokens rather than words is charging for the units it processes. The vocabulary sizes are worth knowing because they set the scale of everything else. GPT-2 used 50,257 tokens, BERT used 30,522, and the Llama models use 32,000. A larger vocabulary means shorter sequences for the same text and a bigger embedding table, which is the trade a compression scheme makes.
 
-The usual method, **byte pair encoding**, builds the vocabulary from data. You start with individual characters (or bytes). Then you look through a huge pile of text for the pair of tokens that most often appear next to each other, and merge them into a new token. Then you do it again, and again, tens of thousands of times. Common sequences like `th`, then `the`, then ` the` (with a leading space) become single tokens, while rare words are left as several smaller pieces.
+::fig /diagrams/embeddings-and-attention/embtable.png | The embedding table: one row of numbers per token, learned rather than assigned.
 
-```
-"unbelievably"  ->  "un" "believ" "ably"
-"the"           ->  "the"
-"Hollick"       ->  "Hol" "lick"
-```
+The learning happens because the embedding is the first layer of the network rather than a preprocessing step. A word's vector is looked up, passed forward through everything else, and whatever gradient comes back for that vector is applied to the row. Words that need to behave similarly get pushed towards similar rows, because that is the arrangement that lowers the loss.
 
-If you recall Huffman coding from the chapter on compression, the thinking is very similar: the common things get short representations. Typical vocabularies have between 30,000 and 200,000 tokens, and an English word averages roughly 1.3 tokens. It's also the reason language models are famously bad at tasks like counting the letters in a word: they never see the letters, only token IDs.
+The width of the table's rows is a separate decision from the number of rows. GPT-2 small uses 768 numbers per token and GPT-3 uses 12,288, and the width is what people mean by the size of the model's hidden state. A wider model can hold more distinctions per token, and it costs quadratically more in the matrices that process it.
 
-## Embeddings
+::fig /diagrams/embeddings-and-attention/embtrain.png | The gradient flows back into the table, so the rows move towards whatever arrangement lowers the loss.
 
-Now to the central idea. We give each token in the vocabulary its own **vector**: a list of numbers, perhaps 768 or 4,096 of them. This is the token's **embedding**. We store them in a big table, one row per token, and looking up a token is just a matter of fetching its row.
+The result is a space where distance means something. Words used in similar contexts end up near each other, which is the distributional idea from linguistics made arithmetic: you shall know a word by the company it keeps. A cat and a dog end up closer to each other than either is to a carburettor.
 
-At the start, the numbers in the table are random, so the embeddings mean nothing. But, and this is the clever part, they're just weights like any other. They're part of the network, so during training they receive gradients and get nudged to reduce the cost. If putting `cat` and `kitten` closer together helps the network predict the next word, backpropagation will quietly move them that way. After training on trillions of words, the embedding table has been shaped into something quite remarkable.
+::fig /diagrams/embeddings-and-attention/semmap.png | A learned embedding space, projected to two dimensions. Similar words cluster.
 
-You can think of each embedding as a point in a high-dimensional space, a position on a very big map of meaning. Words with similar meanings or uses end up close together. `cat`, `kitten` and `dog` form a cluster, `Tuesday`, `Wednesday` and `Friday` another, and `run`, `ran` and `running` sit together too. And it isn't only proximity that's meaningful: *directions* in this space carry meaning as well.
+::fig /diagrams/embeddings-and-attention/dot.png | The dot product measures how much two vectors point the same way.
 
-The famous example comes from the word2vec model, published by Tomáš Mikolov and colleagues at Google in 2013. Take the vector for `king`, subtract the vector for `man`, add the vector for `woman`, and the closest word to the result is `queen`.
+Similarity is measured with the dot product, or with the cosine of the angle between the vectors if length should not matter. Two vectors pointing the same way have a large positive dot product, two at right angles have zero, and two pointing opposite ways have a negative one. That single number is the whole notion of closeness.
 
-```
-king - man + woman ≈ queen
-Paris - France + Italy ≈ Rome
-```
+::fig /diagrams/embeddings-and-attention/cosine.png | Cosine similarity ignores length and measures only the angle.
 
-Nobody told the model about gender or capital cities. But there's a consistent direction in the space that carries "male to female", and another that carries "country to capital", because that's the most efficient way of arranging the words so as to predict their neighbours. The geometry of the space has absorbed the structure of the language.
+Search is the application that made embeddings famous outside machine learning. A search engine that compares vectors finds documents that mean the same thing as the query without sharing a word with it, which keyword search cannot do. The same idea powers recommendation, deduplication and the retrieval half of every system that answers questions from a document collection. Doing it at scale is a different problem from doing it once. Comparing a query with ten million vectors is ten million multiplications, which is slow, so the vectors are indexed in a structure that narrows the search to a few thousand candidates. The index trades a small amount of accuracy for a large amount of speed.
 
-## Measuring similarity
+::fig /diagrams/embeddings-and-attention/search.png | A search over the table: compare the query vector with every row and keep the closest.
 
-If meaning is position, then similarity is distance. There are a few ways to measure how close two vectors are, but the one that's used the most is the **dot product**, which we've met before in the chapter on lighting. Multiply the two vectors element by element, and add up the results.
+The famous demonstration is that directions carry meaning as well as positions. Take the vector for king, subtract man, add woman, and the nearest word to the result is queen. Tomas Mikolov and colleagues published that result in 2013, and it is the moment the field became convinced that vectors could hold semantics.
 
-```
-a · b = a1*b1 + a2*b2 + a3*b3 + ...
-```
+::fig /diagrams/embeddings-and-attention/kingqueen.png | King minus man plus woman lands near queen. Directions in the space carry meaning.
 
-If the vectors point in the same direction, the dot product is large and positive. If they're at right angles, it's zero, and if they point in opposite directions, it's negative. Divide by the lengths of the two vectors, and what you're left with is the **cosine similarity**, the cosine of the angle between them: 1 means identical direction, 0 means unrelated, and -1 means opposite.
+Word2vec, published by Mikolov and colleagues in 2013, made this practical, and its training objective is worth knowing because it is so simple. Take a word and a neighbour from a real sentence, and train the model to tell that pair apart from a random pair. Nothing in the objective mentions meaning, and the vectors that result arrange themselves by meaning anyway. GloVe, published by Jeffrey Pennington and colleagues in 2014, reached a similar space from a different direction, by factorising a matrix of how often words co-occur. The two methods produce comparable spaces, which is evidence that the structure is in the language rather than in the algorithm.
 
-This simple operation is used everywhere in modern AI. A search engine can turn a query and every document into embeddings, and return the documents whose vectors are the closest to the query's, matching on meaning rather than keywords. The dot product is also, as we're about to see, the core of attention.
+::fig /diagrams/embeddings-and-attention/analogy.png | The same arithmetic works for capitals, tenses and plurals, with varying accuracy.
 
-## The meaning problem
+The result is more fragile than the demonstration suggests. It holds for well-represented relations and fails for most others, and the nearest neighbour to a computed vector is often not the word you wanted. It is a real property of the space rather than a party trick, and it is not a general purpose calculator for meaning. The single vector is also the limitation that the rest of this chapter exists to fix. A word like bank has one row in the table, so the vector for bank is an average of the financial institution and the side of a river. Nothing in the table can tell you which one is meant, because the table has no access to the sentence.
 
-But the table of embeddings has a flaw, and it's the very one we started this series with. A token's row in the table is the same wherever it appears. The word `bank` gets one vector, whether it's in "she sat on the river bank" or "he deposited cash at the bank". The embedding is some blurry average of every sense of the word, and it can't know which one is meant.
-
-Humans solve this effortlessly by looking at the surroundings. We know that "river" implies the first meaning, and "cash" implies the second. So what we need is some way for each word to *look at the other words in the sentence* and update its own meaning based on what it finds. The initial embedding is only a starting point, a first guess, which needs to be refined by context.
-
-That's precisely what attention does.
+::fig /diagrams/embeddings-and-attention/bank.png | One row per word means one vector for bank, blending the river and the money.
 
 ## Attention
 
-The idea is to let every token ask a question of all the other tokens, collect the answers, and use them to update itself. Let's make this concrete with the sentence "the animal didn't cross the street because it was too tired". What does `it` refer to? To a human, it's obviously the animal, and the model needs to work this out too. When processing the word `it`, it needs to look back across the sentence, find `animal`, and pull some of that meaning into its own representation.
+The way out is to let every word look at the words around it and adjust its vector accordingly. That operation is attention, and it is the reason a modern language model can tell the two banks apart without being told which one is coming. The mechanism starts with three projections of each word's vector. A query asks what this word is looking for, a key says what each word has to offer, and a value is what actually gets passed along if the word is chosen. All three are produced by multiplying the word's vector by a learned matrix, which is why they are called projections rather than separate embeddings.
 
-To make this work, each token's vector is used in three different ways, which are called the **query**, the **key** and the **value**. It helps to think of a library or a database:
+::fig /diagrams/embeddings-and-attention/qkv.png | Each token produces a query, a key and a value by multiplying its vector by three learned matrices.
 
-- The **query** is what a token is *looking for*. For `it`, the query is something like "I'm a pronoun; I need a noun that's a living thing, and singular".
+The score between two words is the dot product of one's query with the other's key, which is the same similarity measure as before. A high score means this word is looking for something that word has. The scores for one word against every word in the sentence form a row of numbers. The three projections are learned along with everything else, and nothing forces them to specialise in the way the names suggest. What training enforces is that the combination works: a query that matches a key gets that key's value, and the loss rewards the arrangement that helps predict the next token. The names describe a role rather than a mechanism.
 
-- The **key** is what each token *advertises about itself*, like a label on a filing card. `animal`'s key says "I'm a singular noun, and a living thing".
+::fig /diagrams/embeddings-and-attention/proj.png | Queries, keys and values are three different views of the same vector.
 
-- The **value** is the *actual information* that a token hands over if someone decides it's relevant: the content to be copied across.
+Those scores are turned into weights by a softmax, which exponentiates them and divides by the total so they sum to one. The weights are then used to take a weighted average of the value vectors, and that average is the new vector for the word. A word that pays attention to two others gets a blend of what they carry.
 
-The three are produced by multiplying the token's embedding by three different weight matrices, `W_Q`, `W_K` and `W_V`, which are learned during training, like all the other weights:
+Written out, the operation is four lines: multiply the queries by the transposed keys, divide by the square root of the head width, softmax each row, and multiply by the values. The whole of attention is that, and every diagram in this chapter is a picture of one of those four steps. The shapes are worth following once. A sequence of n tokens becomes an n by d matrix of queries, and multiplying it by the transposed keys gives an n by n matrix of scores. That matrix is the quadratic cost, and the softmax runs along each of its rows so that every token's weights sum to one.
 
-```
-query = embedding × W_Q
-key   = embedding × W_K
-value = embedding × W_V
-```
+::fig /diagrams/embeddings-and-attention/four.png | The four steps: score every pair, scale, softmax the scores into weights, and mix the values.
 
-The process for each token goes in four steps.
+The scaling step is a small detail with a real reason. Dot products of high dimensional vectors grow with the dimension, so in a model with 768 dimensions the scores can be large enough that the softmax saturates and every weight goes to one word. Dividing by the square root of the dimension keeps the scores in a range where the softmax has a useful gradient.
 
-**Step 1: score.** Take the token's query, and compare it with the key of every token in the sentence by using a dot product. A large score means the key matches what the query was looking for. `it` would get a high score against `animal`, and a low one against `the` or `street`.
+::fig /diagrams/embeddings-and-attention/scale.png | Without scaling the softmax saturates. Dividing by the square root of the dimension keeps it usable.
 
-**Step 2: scale.** Divide each score by the square root of the key's dimension. Without it, the dot products grow large in high dimensions, which pushes the softmax into the extreme parts where it's almost all-or-nothing and its gradients vanish. It's a small detail, but the training would fall over without it.
+The softmax is what makes the weights a competition rather than a set of independent scores. Raising one score lowers every other weight in the row, so attention always divides a fixed budget of one between the words available. That is why a head which attends strongly to one word is, by construction, ignoring the rest.
 
-**Step 3: softmax.** Run the scores through the softmax function from the first part, to turn them into positive weights that add up to 1. These **attention weights** say what fraction of its attention each token pays to every other. For `it`, perhaps 70% might go to `animal`, 10% to `street` and the rest spread thinly.
+::fig /diagrams/embeddings-and-attention/heat.png | The attention weights for a sentence, drawn as a heat map. Each row sums to one.
 
-**Step 4: blend.** Multiply each token's value by its attention weight, and add them all up. The result is a new vector for the token: a weighted mix of the information from the tokens it paid attention to. In our example, the new vector for `it` now includes a good share of the meaning of `animal`.
+The weights are the part worth looking at, because they are interpretable in a way that most of a network is not. A pronoun attends to the noun it refers to, a verb attends to its subject, and an adjective attends to the noun it modifies. Nobody programmed any of that, and it falls out of the training objective.
 
-The whole thing fits in a single line of maths:
+::fig /diagrams/embeddings-and-attention/patterns.png | Different heads learn different patterns: the previous token, the subject, the punctuation.
 
-```
-Attention(Q, K, V) = softmax( Q × Kᵀ / √d ) × V
-```
+::fig /diagrams/embeddings-and-attention/itanimal.png | The word it attends to animal rather than to the street, which is the resolution of an ambiguity.
 
-If you've followed the earlier chapters, you've seen every piece of it. It's a few matrix multiplications and a softmax. That's why it works so well on GPUs: all the queries, keys and values for a whole sentence can be computed at once, in parallel, as big matrix multiplications.
+One attention operation is called a head, and a layer runs several heads in parallel on different projections of the same vector. Each head has its own query, key and value matrices, so each can specialise, and the outputs are concatenated and projected back to the original width. The number of heads divides the model width rather than adding to it. A model with a width of 768 and twelve heads gives each head 64 dimensions, so the concatenated output is the same width as the input and the block's cost does not change. Fewer, wider heads see fewer relations; more, narrower heads see more of them with less capacity each.
 
-## Attention as a table
+::fig /diagrams/embeddings-and-attention/heads.png | Several heads run in parallel, each with its own projections, and their outputs are concatenated.
 
-It's often useful to draw the attention weights as a grid, with one row for each token doing the looking and one column for each token being looked at. Each row adds up to 1.
+::fig /diagrams/embeddings-and-attention/ctx.png | Attention rewrites each vector using its context, so the same word gets different vectors in different sentences.
 
-Every row is a little probability distribution over the sentence, and the picture that emerges when you look at these grids for a trained model is wonderfully diverse. Some patterns look at the previous word, some link verbs to their subjects, some line up opening and closing brackets in code, and some connect a pronoun back to its noun. Nobody designed these patterns. They're what gradient descent found to be useful.
+The cost of all this is quadratic in the length of the sequence, because every word is compared with every other word. Doubling the context quadruples the attention work, which is why long context models are expensive and why so much effort goes into approximations that avoid the full comparison. This is also the point where the residual stream becomes the useful way to think about a transformer. Every block reads from the stream, computes something, and adds its result back, so the vector for a token is a running sum of contributions from every layer rather than a value that gets replaced. Nothing is overwritten, and the final prediction is read off the sum.
 
-## Multiple heads
+::fig /diagrams/embeddings-and-attention/order.png | Attention on its own has no notion of order, which is why the next section exists.
 
-One attention pattern isn't enough, because a word can relate to others in many different ways at once. In "the animal didn't cross the street because it was too tired", the word `tired` relates to `animal` as the thing that's tired, to `because` as a reason, and to `was` as part of the same verb phrase. A single softmax has to share one attention budget across all of those.
+## Position, and the block
 
-The solution is **multi-head attention**: run several attention operations in parallel, each with its own separate `W_Q`, `W_K` and `W_V`, and let each learn to look for something different. A model might have 32 or 96 of these heads in each layer, and each one works on a smaller slice of the vector. Then the outputs of all the heads are glued together and mixed with another matrix. Since each head is small, the total cost is about the same as one big head, but the model gets many different kinds of relationships in each layer.
+Attention has no sense of order, which is a problem for language. The sentence the dog bit the man and the sentence the man bit the dog contain the same words and would produce the same attention weights, because nothing in the operation cares where a word sits.
 
-## Where's the order?
+::fig /diagrams/embeddings-and-attention/posenc.png | A positional signal is added to each word's vector so that order survives the attention.
 
-There's a subtle gap in what we've described. Attention looks at the tokens as an unordered collection: nothing so far says that one comes before another. The scores are the same whatever order the tokens come in, so "the dog bit the man" and "the man bit the dog" would give the same result. For language, that won't do.
+The first fix, published with the transformer in 2017, was to add a pattern of sines and cosines to each word's vector, with a different frequency for each dimension. The pattern for position ten is different from the pattern for position eleven, and the difference is the same for every pair of adjacent positions, which lets the model learn relative offsets.
 
-The fix is to add **position information**. In the original transformer paper, each position in the sequence had its own vector, built from sine and cosine waves of different frequencies, added to the token's embedding before anything else happens. Each position gets a distinct pattern, a bit like the way a binary counter uses a different mix of bits for every number, and the network can learn to use it. Modern models mostly use a variant called **rotary position embeddings** (RoPE), which, rather than adding something, rotates the query and key vectors by an angle that depends on their position, so that the dot product between them naturally depends on how far apart the tokens are.
+The modern fix is rotary position embedding, published by Jianlin Su and colleagues in 2021. Instead of adding anything, it rotates the query and key vectors by an angle proportional to their position, so the dot product between two words depends on the difference in their positions rather than on either one alone. That property is what lets a model trained on short sequences handle longer ones.
 
-## Masking: no peeking
+The second problem is that a language model must not see the future. When it is predicting the next token, the tokens after the current position do not exist yet, so the attention weights for them are set to zero before the softmax. That mask is a matrix of minus infinity above the diagonal, and it is the difference between a model that can generate text and one that can only look at it.
 
-For a model that writes text, there's one more rule. When it's predicting the next token, it must only be able to see the tokens that come *before* it. If it could look ahead, it could cheat by simply copying the answer, and learn nothing useful.
+::fig /diagrams/embeddings-and-attention/mask.png | The causal mask: a token may attend to itself and to everything before it, and nothing after.
 
-This is done with a **causal mask**. Before the softmax, any score that would let a token look at a later position is set to minus infinity, so that after the softmax the weight is exactly zero.
+::fig /diagrams/embeddings-and-attention/maskmath.png | Adding minus infinity before the softmax drives the weight for a future token to exactly zero.
 
-This also yields a very nice property for training. A sentence of 1,000 tokens contains 1,000 separate prediction problems: given the first token, predict the second; given the first two, predict the third, and so on. With the causal mask, the model can handle all of them in a *single pass*, and gets 1,000 training signals from each sentence.
+Attention on its own is a mixing operation, and a stack of mixing operations is still linear. The thing that makes a transformer more than a smoothing filter is the small feed forward network that follows each attention layer, which is two linear layers with a nonlinearity between them and is applied to each position separately. The feed forward network inside the block is where most of the parameters live. It expands the width by a factor of four, applies a nonlinearity, and projects back down, so a model with a width of 768 has an inner layer of 3,072. Two thirds of the weights in a transformer sit in those two matrices.
 
-## The transformer block
+The division of labour that emerged from interpretability work is that attention moves information between tokens and the feed forward layer processes what has arrived. A head can bring the subject of a sentence next to a verb, and the feed forward layer can decide what the combination implies. Neither is useful alone, and the residual connection lets both contribute to the same stream.
 
-Attention is the star, but it isn't the only component. A transformer is built from a **block** that's repeated dozens of times, and each block has two main parts.
+::fig /diagrams/embeddings-and-attention/block.png | One transformer block: attention, then a feed forward network, each wrapped in a residual connection and a normalisation.
 
-First is the attention layer we've just described, where the tokens exchange information. Second is a **feed-forward network**, an ordinary two-layer neural network of the type we looked at in part one, which is applied to each token's vector on its own. If attention is where tokens *communicate*, the feed-forward layer is where each one *thinks* about what it's heard. This part holds about two thirds of the model's parameters, and is where a lot of the stored knowledge of facts seems to be kept.
+Both parts are wrapped in a residual connection, so the output of each is added to its input rather than replacing it. That addition is the reason a network with ninety-six layers can be trained at all, because the gradient has a path back to the start that does not pass through any of the layers. Depth is what turns the block into a model. The early layers attend locally, resolving pronouns and picking up the nearest useful words, and the later layers attend more abstractly, tracking the topic of a paragraph or the state of a calculation. Nothing assigns those roles, and the pattern is consistent enough across models to be treated as a finding.
 
-Wrapped around both of these are two other tricks that make deep stacks trainable. **Residual connections** add the input of each part back to its output, so that each layer only has to learn a small *change* to the vector rather than rebuilding it. It gives the gradients a direct path from the top of the network to the bottom, which cures the vanishing gradient problem. And **layer normalisation** rescales the numbers at each step to keep them in a well-behaved range.
+::fig /diagrams/embeddings-and-attention/stack.png | The stack: the same block repeated, with the residual stream carrying information up the layers.
 
-Stack a block on top of another, and another, perhaps 32 for a mid-sized model and over 100 for the largest. The vector for each token travels up through the stack, getting refined by each layer. In the early layers, the representation tends to capture surface features like spelling and syntax. In the middle ones, the facts and relationships, and in the later layers, it's shaped towards the specific prediction of the next token.
+The width of the model and the number of blocks are the two numbers that define its size. GPT-2 small is twelve blocks wide with a model width of 768 and twelve heads per block, and GPT-3 is ninety-six blocks with a width of 12,288 and ninety-six heads, which is about 175 billion parameters in total.
 
-## The final step
+::fig /diagrams/embeddings-and-attention/final.png | The last block's output, one vector per token, ready to be turned into a prediction.
 
-At the top of the stack, each token's vector has been through dozens of rounds of attention and thinking, and absorbed the context around it. To predict the next token, we take the vector at the *last* position, and multiply it by a big matrix, often the embedding table reused in reverse, to get one score for every token in the vocabulary. These raw scores are called **logits**. Softmax turns them into probabilities.
+## What comes out
 
-```
-"The capital of France is"  →  " Paris": 0.92, " a": 0.02, " the": 0.01, ...
-```
+The output of the last block is a vector for each token, and a language model needs a probability for every token in the vocabulary. That is one more matrix multiply, by a matrix the same shape as the embedding table, which turns each vector into a score for every possible next token. The scores are called logits, and they are not probabilities until a softmax turns them into one. The softmax is the same operation as in attention, and the temperature is a divisor applied to the logits before it, which flattens or sharpens the distribution without changing the order.
 
-Then we have to choose a token. We could always pick the most probable one, which gives consistent but often dull and repetitive text. More usually we *sample* from the distribution, with a setting called **temperature** to control how adventurous it is. A low temperature sharpens the distribution so the top choices dominate, and a high temperature flattens it so that unlikely tokens get a chance. The chosen token is appended to the text, and the whole process runs again to find the one after it.
+Sampling is the step that turns a distribution into text, and the choice of method changes the output more than the temperature does. Taking the single most likely token every time produces a loop, because the most likely continuation of a loop is the loop. Sampling produces variety, and the truncation schemes that keep only the top few candidates get variety without nonsense.
 
-Doing this from scratch for every token would be wasteful, since the keys and values for the earlier tokens haven't changed. So models keep them in memory, the **KV cache**, and for each new token only compute its own query, key and value. It's why a model has a limit on its **context window**, the number of tokens it can attend to at once. The cost of attention grows with the square of the length, since every token looks at every other, and the KV cache grows with every token, so long contexts take a lot of memory.
+::fig /diagrams/embeddings-and-attention/temp.png | Temperature divides the logits before the softmax. A low temperature sharpens, a high one flattens.
 
-## From predictor to assistant
+A temperature of zero is the limit where the model always picks the single most likely token, which is deterministic and repetitive. A temperature of one is the distribution the model was trained to produce, and anything above one flattens it towards uniform, which produces text that is surprising and often incoherent. The unembedding matrix is often tied to the embedding matrix, so the same numbers are used to turn a token into a vector and a vector into a token. That saves a large fraction of the parameters in a small model, and it encodes a reasonable assumption, which is that a word's meaning and its likelihood should live in the same space.
 
-The model we've described is trained only to predict the next token of text taken from the internet. That's called **pre-training**, and it gives you a **base model**, which is a remarkably good autocomplete. Ask it a question, and it might continue with more questions, because that's what often follows a question online.
+The arithmetic of one forward pass is worth a rough count, because it explains why the hardware matters so much. A model with a hundred billion parameters does about two hundred billion multiply and add operations per token, since each parameter is used once. Generating a hundred words is therefore tens of trillions of operations, and a graphics card is involved because it does those in parallel.
 
-To turn it into something like ChatGPT, there are further stages of training. In **fine-tuning**, the model is trained on examples of good conversations, written by people, to learn the format of being a helpful assistant. Then, in **reinforcement learning from human feedback**, people compare pairs of the model's answers and say which is better, and the model is nudged to produce more of the kind that people prefer. It's still the same architecture, the same attention, and the same gradient descent, but now with a different thing to minimise.
+::fig /diagrams/embeddings-and-attention/stages.png | The whole forward pass: tokenise, embed, add position, run the blocks, unembed, sample.
 
-## What's really going on?
+Generation runs that forward pass once per token, and the naive version recomputes everything from scratch for every new token. The key value cache is the fix: the keys and values for tokens already processed do not change, so they are stored and reused, and each new token only computes its own query against the stored ones.
 
-It's fair to wonder whether all of this really amounts to understanding. We've just walked through every step: tokens, vectors, dot products, softmax, blending and a few matrix multiplications repeated a hundred times. There's no step where meaning is explicitly stored, and no moment where anyone told the model what a cat is.
+::fig /diagrams/embeddings-and-attention/kv.png | The key value cache keeps what earlier tokens already computed, so each new token costs one step rather than a full pass.
 
-And yet. By being forced to predict the next token, the network is pressured to build internal structure that represents the world described by the text. Researchers have found directions in its vectors that correspond to concepts, circuits that carry out specific tasks like copying a name from earlier in the text, and in some cases internal maps of things like board games and geography. Whether that counts as understanding is a question I'll leave to philosophers, but it's certainly more than a table of word frequencies.
+The cache is why memory is the binding constraint on long conversations. Its size grows with the context length, the number of layers, the number of heads and the width of each head, and for a large model with a long context it can exceed the memory used by the weights themselves.
 
-What I find remarkable is how *small* the core ideas are. A neuron is a weighted sum. A network is layers of them. Learning is nudging weights downhill. Attention is a dot product followed by a softmax. Embeddings are points in space. None of this is deeply mysterious, and you could write a working transformer in a few hundred lines of code. The astonishing part is what happens when you scale these simple pieces up to hundreds of billions of parameters and show them most of the written words humans have produced.
+::fig /diagrams/embeddings-and-attention/recap.png | The whole chapter in one picture: words to vectors, vectors to context, context to a prediction.
 
-That's the real lesson of the last decade of AI. The recipe was simple enough to fit in a short series of articles. It took the data, the hardware and the nerve to scale it up before anyone discovered how much it could do.
+The thing worth taking away is that none of this is a model of language in the linguistic sense. There is no grammar, no parse tree and no notion of a sentence. There is a table of vectors that moved because moving them lowered a loss, and an operation that lets each vector look at its neighbours, and a stack of those operations deep enough to build up the kind of structure that grammar describes.
+
+That is why the same machinery handles code, arithmetic and prose without any change. A transformer does not know what a word is, it knows which vectors have been useful in which company, and the attention weights are the mechanism by which the company is taken into account. The cost of the design is the quadratic attention and the enormous parameter count, and the benefit is that one architecture replaced almost every specialised system in the field within five years. Everything in the next chapters of this series is a variation on the block described here, and the variations are mostly about how to make it bigger, cheaper or longer.
