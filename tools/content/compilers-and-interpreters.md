@@ -1,5 +1,5 @@
 <!-- chunk 2873.a03a434fa77fb691.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /code-and-compilation/what-is-a-compiler/hero.png | A diagram showing the steps involved in code compilation. | 2400x926
 

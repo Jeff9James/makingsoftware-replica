@@ -1,5 +1,5 @@
 <!-- chunk 4960.4e63b3149b16619b.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /fonts-and-vectors/how-to-make-a-font/hero.png | Font data for the letters Abc. | 2400x1194
 

@@ -1,5 +1,5 @@
 <!-- chunk 767.eb77e7ae4e4674eb.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /fonts-and-vectors/rasterisation-and-anti-aliasing/hero.png | How the letter A is rasterised. | 2400x1166
 

@@ -1,5 +1,5 @@
 <!-- chunk 3137.03113edc9835ce31.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /data-and-compression/bits-bytes-and-binary/hero.png | Converting between number systems | 2400x992
 

@@ -1,5 +1,5 @@
 <!-- chunk 4280.5971d8dd6c47edeb.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. Parts of this chapter quote the publicly visible preview of Dan Hollick’s chapter. The rest was written by Instinct for Jeff, in his style.
 
 ::fig /pixels-and-color/digital-images/hero.png | A CMOS image sensor | 2400x1044
 
