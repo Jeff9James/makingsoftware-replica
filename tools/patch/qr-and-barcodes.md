@@ -31,10 +31,10 @@
 @@ The design problem is much harder, though.
 ::dg anatomy | The anatomy of a qr code (version 1, 21 x 21 modules) |
 
-@@ The three big squares in the corners are *finder patterns*.
+@@ The three big squares in the corners are finder patterns.
 ::dg finder | The finder pattern: 1 : 1 : 3 : 1 : 1 |
 
-@@ The three big squares in the corners are *finder patterns*.
+@@ The three big squares in the corners are finder patterns.
 ::dg rotate | The ratio survives rotation |
 
 @@ Once the grid is calibrated
@@ -58,16 +58,16 @@
 @@ When a QR code is generated
 ::dg poly | The idea behind reed-solomon: points determine a curve |
 
-@@ Here's the party trick everyone has seen
+@@ Here is the party trick everyone has seen
 ::dg logo | Why a logo in the middle still scans |
 
-@@ There is one more subtle problem.
+@@ There is one more subtle problem, which is that the data itself might produce awkward patterns.
 ::dg masks | The eight mask patterns (0 to 7) |
 
-@@ There is one more subtle problem.
+@@ There is one more subtle problem, which is that the data itself might produce awkward patterns.
 ::dg maskeffect | Masking breaks up awkward patterns |
 
-@@ Think about what's being defended against there
+@@ Think about what is being defended against there
 ::dg format | Format information: how to read the rest |
 
 @@ ## Why the QR code won

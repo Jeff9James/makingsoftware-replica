@@ -59,29 +59,51 @@ One last quiet piece of design: the blank margin on either side of the bars, cal
 
 ::fig /diagrams/qr-and-barcodes/quiet.png | The quiet zone |
 
-So the humble barcode is binary, calibration patterns, error detection and redundancy, all compressed into a rectangle that a laser can read in a fraction of a second, from 1974 onwards. Not bad for some stripes.
+So the humble barcode is binary, calibration patterns, error detection and redundancy, all compressed into a rectangle that a laser can read in a fraction of a second. It has been doing that since 1974, which is longer than most of the software running the checkout it feeds. Not bad for some stripes, and a reminder that the physical layer of a system is often the part that lasts longest. Not bad for some stripes.
+
+The right hand side of the barcode holds the remaining six digits, encoded the same way but with the bits inverted, so black becomes white and vice versa. That inversion is not decoration. It means a scanner dragged across the code can tell from any single digit whether it is in the left half or the right half. That is how the whole thing still reads when it is scanned upside down at a checkout, and it is why a barcode does not need to be printed the right way up on a packet.
+
+There is more structure than that, and it is the part that makes the barcode a piece of engineering rather than a row of stripes. Each digit is seven modules wide, and the seven are chosen from a set of twenty patterns that all start with a white module and end with a black one. Every digit therefore contributes exactly two bars, four edges and an odd number of dark modules, which keeps the average darkness of the code constant no matter which digits it carries. A code full of eights has the same black-to-white ratio as a code full of ones, so the scanner's threshold does not drift as it moves along the symbol.
+
+The left half of the code carries six digits, and the parity of those six digits, which is to say the pattern of odd and even parities of the individual digits, encodes the twelfth digit. That digit is not printed anywhere as bars. It is implied by which of the twenty patterns the encoder chose for the first six digits, and a decoder recovers it by looking at the parity sequence rather than at the widths. That is a small piece of information smuggling, and it is the reason a UPC-A symbol carries twelve digits in the space of eleven.
+
+The final digit of the twelve is a check digit, calculated from the other eleven with a weighted sum and a modulo ten. Multiply the odd positions by three, add the even ones, take the remainder of the total against ten, and subtract it from ten. The scanner does the same arithmetic on every read and compares the answer to the digit it recovered. If a bar got smudged in printing and a digit came out wrong, the check digit will not match and the whole scan is thrown away. The barcode does not just carry the number. It carries evidence that the number arrived intact, which is why a misread at a supermarket checkout almost never results in the wrong price being charged.
+
+One last quiet piece of design is the blank margin on either side of the bars, called the quiet zone, which is part of the standard too rather than an accident of printing. Nine modules of nothing on each side, and the specification is specific about it because the decoder needs a run of white to know where the symbol begins and ends. Without it, the first black bar is indistinguishable from any other dark edge in the field of view. Without it the scanner cannot tell where the code begins, because the first black bar is indistinguishable from any other edge in the field of view. The standard specifies a quiet zone nine modules wide on each side, and the reason you sometimes see a product with a black border crowding the barcode is that someone did not read that clause. Even nothing has to be specified, and getting the nothing wrong is one of the most common ways to break a code that is otherwise perfect.
+
+Printing is the other half of the specification, and it is where the numbers get interesting. A barcode has an X dimension, which is the width of the narrowest bar, and the standard sets a nominal value of 0.33 millimetres for retail. At 300 dots per inch that is four printed dots, and the tolerance on each edge is a fraction of a dot, which is why barcode printers cost more than they look like they should. The magnification range runs from 80 per cent to 200 per cent of nominal, and outside it a scanner is entitled to refuse the symbol. Below 80 per cent the bars are narrower than the ink spread of the printing process, and above 200 per cent the code stops fitting on the packaging.
+
+That is also why there is a grading system. A printed barcode is measured for edge contrast, modulation, defects, decodability and the ratio of the bar widths, and it comes out with a letter grade from A to F. Most retail supply chains reject anything below a C, which sounds harsh until you consider what a checkout lane costs per minute when a scan fails. A barcode that reads on the first attempt in a lab and on the third attempt under a fluorescent tube is a barcode that costs a supermarket a great deal of money.
+
+The one-dimensional code survives for reasons that have nothing to do with elegance. A laser scanner reads a single line, so it needs a symbol it can sweep, and a printed barcode can be read at the speed a hand moves a product past a window. The database holds the price, the code holds only the identity, so a price change is a row update rather than a reprint. The redundancy is generous, because every horizontal slice of the code carries the same information, which is why a barcode can be torn in half lengthwise and still scan. And the whole system was standardised internationally early, which means a can of beans printed in one country scans in another without anyone agreeing on anything new.
+
+The cost of that design is capacity, and it is a hard ceiling rather than a soft one. A UPC-A symbol holds twelve digits and nothing else. An EAN-13 holds thirteen, and the extra digit is mostly a country prefix that tells you where the manufacturer registered rather than where the product was made. If you want to hold a URL, a serial number and a batch code in the same symbol, the one-dimensional format has nowhere to put them. Adding digits means adding width, and a supermarket shelf only has so much room.
 
 ## Going 2D
 
 ::fig /diagrams/qr-and-barcodes/redund.png | A 1d code repeats itself vertically |
 
-A barcode is a one-dimensional code - it only stores information along one axis, which is why the bars can be tall: every horizontal slice of the code contains the same information. That redundancy is great for reliability, but it caps you at a dozen or so digits.
+A barcode is a one-dimensional code, storing information along a single axis, which is why the bars can be tall and why the standard spends so much of its text on printing tolerances rather than on data. Every horizontal slice of the code contains the same information, and that redundancy is what makes a torn label still scan, but it also caps the format at a dozen or so digits.
 
-A QR code goes two-dimensional, and the jump in capacity is enormous: up to about 7,000 digits or 4,000 characters, enough for a URL, a Wi-Fi password, or a boarding pass.
+A QR code goes two-dimensional, and the jump in capacity is enormous, at around seven thousand digits or four thousand characters in the largest version. That is enough for a URL, a Wi-Fi password with its encryption type, a boarding pass, or a contact card, and it is why the format ended up on everything from restaurant tables to bus stops.
 
 ::fig /diagrams/qr-and-barcodes/compare.png | 1d versus 2d |
 
-The design problem is much harder, though. A 2D code can be presented at any rotation, any distance, any angle, printed on a curved coffee cup, partially covered by a logo - and it still has to scan instantly. Every distinctive feature of a QR code exists to solve one of these problems.
+The design problem is much harder, though. A two-dimensional code can be presented at any rotation, any distance and any angle, printed on a curved coffee cup, half covered by a logo, and it still has to scan instantly on a phone that is moving. Every distinctive feature of a QR code exists to solve one of those problems, and none of them are decorative.
 
 ::fig /diagrams/qr-and-barcodes/anatomy.png | The anatomy of a qr code (version 1, 21 x 21 modules) |
 
-The three big squares in the corners are *finder patterns*. Their specific proportions (a black square, a white ring, a black square, in a 1:1:3:1:1 ratio) almost never occur by accident in the real world, so the scanner can find them fast. Three of them means the scanner knows the code's position, size, and rotation - the fourth corner deliberately has none, which is how it tells the orientation. The smaller square near the opposite corner is the *alignment pattern*, used to correct for perspective distortion when you're scanning at an angle, and the alternating dotted lines running between the finder patterns are *timing patterns*, which let the scanner work out the grid size and calibrate the module pitch, just like the barcode's guard patterns.
+The three big squares in the corners are finder patterns. Their proportions are fixed at one black module, one white, three black, one white, one black. That 1:1:3:1:1 ratio almost never occurs by accident in the real world, so a decoder can find them by scanning a single line and looking for that rhythm of run lengths. Because the ratio is scale invariant, the same detector works on a sticker and on the side of a bus. Three finder patterns give the decoder three corners of a square in a known arrangement, which fixes position, orientation and scale at once, and the absence of a fourth tells it which corner is which.
 
 ::fig /diagrams/qr-and-barcodes/finder.png | The finder pattern: 1 : 1 : 3 : 1 : 1 |
 
 ::fig /diagrams/qr-and-barcodes/rotate.png | The ratio survives rotation |
 
-Once the grid is calibrated, the scanner reads the actual data in a fixed zigzag pattern starting from the bottom-right corner, working its way up and down in two-module-wide columns, skipping the function patterns.
+The smaller square near the bottom right is the alignment pattern, and its job is to correct for the fact that a camera lens does not project a square onto a plane without bending it. A code photographed at an angle has perspective distortion, and the fourth corner of the grid is the one furthest from all three finder patterns, which is exactly where the error would be largest. Placing a known small pattern near that corner gives the decoder a control point it can use to fit a better transform.
+
+The alternating dotted lines running between the finder patterns are timing patterns, a row and a column of modules that alternate black and white. They do two jobs. They tell the decoder the grid size, because counting the alternations between two finder patterns gives the module pitch directly, and they confirm after sampling that the grid really is aligned. If the sampled timing pattern does not alternate perfectly, the transform was wrong and the decoder adjusts it before reading a single bit of data.
+
+Once the grid is calibrated, the scanner reads the actual data in a fixed zigzag pattern starting from the bottom right corner, working up and down in two-module-wide columns, skipping the function patterns. The zigzag exists because a burst of damage in one place then lands in a small number of codewords rather than wiping out a contiguous run of the message, which matters for the error correction discussed below.
 
 ::fig /diagrams/qr-and-barcodes/versions.png | Qr versions grow by 4 modules per side |
 
@@ -91,90 +113,84 @@ Once the grid is calibrated, the scanner reads the actual data in a fixed zigzag
 
 ::fig /diagrams/qr-and-barcodes/zigzag.png | Data is read in a zigzag, two modules wide |
 
+The format information sits next to the finder patterns, written twice so that damage to one copy still leaves the other, and it holds the error correction level and the mask number. For versions seven and above there is also version information, eighteen bits encoded with a BCH code, written twice as well. The metadata that explains how to read the metadata gets its own error correction, because if it fails then everything fails.
+
+Capacity is not one number but a table. Version 1 is twenty-one modules on a side and version 40 is one hundred and seventy-seven, in steps of four modules per side, which is how the format grew without breaking the finder patterns. Bigger versions hold more data and need smaller modules for the same physical size, which is the wrong trade for a camera. A well designed code picks the smallest version that fits the payload rather than the largest that fits the poster.
+
+Encoding the payload is a series of decisions that trade capacity for robustness. Numeric mode packs three digits into ten bits, because a thousand is just under two to the tenth. Alphanumeric mode packs two characters into eleven bits from a set of forty-five, which is why a URL full of uppercase letters and digits is more compact than the same URL in lowercase. Byte mode writes eight bits per byte and covers everything else, and kanji mode packs Japanese characters thirteen bits to the pair. Choosing the right mode is why a code holding a phone number can be smaller than one holding the same number of letters, and why an all-caps URL produces a visibly sparser symbol.
+
 ## Error correction, or: how to put a logo in a QR code
 
 ::fig /diagrams/qr-and-barcodes/codewords.png | Data codewords plus error correction codewords |
 
-Here's the party trick everyone has seen: QR codes with a picture slapped in the middle that still scan perfectly. This works because of {{reed-solomon|Reed-Solomon}} {{error-correction|error correction}} - the same maths that lets a scratched CD keep playing.
+Here is the party trick everyone has seen, which is a QR code with a picture in the middle that still scans perfectly on the first attempt. The picture is not a special case in the format and it is not a feature anyone added. It is damage, in the same sense that a scratch is damage, and it works because the format was designed to survive a certain amount of being wrong. It works because of Reed-Solomon error correction, the same mathematics that lets a scratched compact disc keep playing and lets a deep space probe send pictures across the solar system.
 
 ::fig /diagrams/qr-and-barcodes/logo.png | Why a logo in the middle still scans |
 
-When a QR code is generated, the data is encoded together with extra redundant codewords. Depending on the error correction level chosen - L, M, Q or H - the code can survive 7%, 15%, 25% or even 30% of its area being damaged, dirty, or covered. A designer "adding a logo" is really just deliberately damaging the code within its advertised tolerance.
+The idea is not a checksum and it is not a backup copy. Reed-Solomon works in a finite field of two hundred and fifty-six elements, which is to say bytes with a particular kind of addition and multiplication where addition is XOR and multiplication wraps around a polynomial. The data is treated as the coefficients of a polynomial, and the encoder appends the remainder of a division by a fixed generator polynomial. The result is a codeword whose valid values are spread far apart in the space of possible bytes, so a received word with a few wrong bytes is still closer to the original than to anything else. The decoder finds the nearest valid codeword, and that is the original message.
+
+When a QR code is generated, the data is split into blocks and each block gets its own Reed-Solomon codewords appended. Depending on the error correction level chosen, which is L, M, Q or H, the code can survive roughly seven, fifteen, twenty-five or thirty per cent of its codewords being wrong. A designer adding a logo is deliberately damaging the code inside its advertised tolerance, and the tolerance is measured in codewords rather than in area, which is why a small dense logo and a large sparse one are not equivalent.
 
 ::fig /diagrams/qr-and-barcodes/ecc.png | Four error correction levels |
 
 ::fig /diagrams/qr-and-barcodes/poly.png | The idea behind reed-solomon: points determine a curve |
 
-There is one more subtle problem. The data itself might produce awkward patterns - big regions of identical modules, or shapes that look like finder patterns - which would confuse scanners. So before writing the modules, the data is XORed with a *mask pattern*. Eight standard masks exist; the encoder tries them all, scores each result on how visually balanced it is, and picks the best. The code then records which mask it used in a small *format information* region, written twice for redundancy, right next to the finder patterns.
+Interleaving is the detail that makes the tolerance spatial. After the blocks are computed, the codewords are interleaved so that consecutive bytes in the symbol belong to different blocks. A scratch that destroys a run of modules then damages one codeword in each of many blocks rather than many codewords in one block. Each block can only repair a limited number, so spreading the damage is what keeps it repairable. A code with damage concentrated in one block fails even when the total number of damaged codewords is inside the symbol's budget.
+
+There is one more subtle problem, which is that the data itself might produce awkward patterns. A payload can contain a long run of identical modules, or a shape that looks like a finder pattern, and either would confuse a decoder. So before writing the modules, the data is XORed with a mask pattern. Eight standard masks exist, each flipping a different subset of modules according to a simple rule on the row and column numbers, and the encoder tries all eight, scores each result against four penalty rules, and keeps the best.
 
 ::fig /diagrams/qr-and-barcodes/masks.png | The eight mask patterns (0 to 7) |
 
 ::fig /diagrams/qr-and-barcodes/maskeffect.png | Masking breaks up awkward patterns |
 
-Think about what's being defended against there: the format info is the metadata that explains how to read the metadata. It has its own error correction, because if it fails, everything fails.
+The penalty rules are worth knowing because they explain what a well designed code looks like. Long runs of the same colour are penalised, blocks of the same colour are penalised, patterns that resemble the finder pattern are penalised heavily, and an unbalanced ratio of dark to light across the whole symbol is penalised. The chosen mask number is written into the format information so the decoder knows which one to undo, and the format information is itself protected, because a mask number read wrong turns the payload into noise.
+
+Think about what is being defended against there. The format information is the metadata that explains how to read the metadata. It has its own error correction and it is written twice in different places, because the failure mode of getting it wrong is not a degraded read but a confident wrong answer. That is the pattern to notice in every part of this design, which is that the redundancy is concentrated where a failure would be unrecoverable.
 
 ::fig /diagrams/qr-and-barcodes/format.png | Format information: how to read the rest |
+
+The same is true of the logo trick. The covered modules are wrong bits, but they are wrong in a way that is local and bounded. As long as the number of wrong codewords stays inside the level's capacity, the nearest valid codeword is still the right one. It is also why the trick fails when you push it. Cover more than the level allows and the received word becomes closer to some other valid codeword, at which point the decoder returns garbage with no partial credit and no warning. There is no such thing as a QR code that is slightly too damaged to work. It either corrects or it confidently lies.
+
+The other half of the story is getting a code back out of a photograph, and that is the half that decides whether a standard works in the world rather than on a flatbed scanner. A camera does not give you a grid of modules. It gives you a few million pixels of whatever the phone happened to be pointing at, at an angle, in whatever light was available, and the decoder's first job is not to read the code but to find it.
+
+It finds it by scanning horizontal lines across the image and looking for that 1:1:3:1:1 run of dark and light. Three hits give three corners of a square, which fixes position, orientation and scale, and the fourth corner is implied. From those four points the decoder computes a perspective transform, the same mathematics a three-dimensional renderer uses to project a square onto a plane, and uses it to map the image back onto a square grid of modules. Then it samples each module at its centre, takes the majority of the pixels it finds there, and builds a bit grid. The timing patterns confirm the grid is aligned, the format information gives the level and the mask, and only then does the data come out in zigzag order, get de-masked, de-interleaved and repaired.
+
+The pipeline is a good illustration of a general principle. The hard part of reading a code is geometry, and the error correction is there to clean up the last few per cent after the geometry has done its job. A decoder that cannot find the grid will not be saved by thirty per cent redundancy.
+
+Where they break follows from the same logic. Low contrast is the most common cause in practice, because a code printed in light grey on white gives the sampler a threshold problem, and the same module reads dark in one place and light in another. Resolution is the second, since a module has to cover more than a couple of camera pixels before the sampler is guessing rather than reading. That is why a code on a billboard reads from a hundred metres and a code on a business card does not read from across a room. The third is damage the correction was never sized for, and the fourth is a cropped quiet zone, which is the most common way to break a code that is otherwise perfect.
+
+The scanner half of a barcode is worth understanding because it explains the symbology. A laser diode fires a beam at a small mirror mounted on a moving coil, and the mirror sweeps the beam back and forth across the code. The sweep is what gives the scanner a chance of hitting the code at a usable angle when a cashier waves a packet past the window at whatever angle is convenient. The tall bars exist for the same reason, since a taller code is a bigger target for a beam that is sweeping a line rather than a point.
+
+The reflected light comes back to a photodiode next to the mirror. White paper reflects, black ink absorbs, so the photodiode sees a train of pulses as the beam crosses the code. Those pulses are thresholded into a digital signal and the decoder measures the time between edges. Time is proportional to distance along the code only if the beam moves at a constant speed, which it roughly does, and the guard patterns are what turn the raw timings into widths in modules.
+
+That is the whole trick of the guard patterns. The left guard is three modules of 101 and the right guard is three modules of 101. That gives the decoder a way to measure the width of a single module at both ends of the sweep, and to interpolate between them. If the code is far away the modules are narrow and the whole symbol is compressed in time. If the code is close they are wide. The guards tell the decoder which it is looking at, so the same symbol reads correctly from a few centimetres and from half a metre.
+
+The centre guard is five modules of 01010 and it does something different. It sits in the middle of the symbol, between the left six digits and the right six, and it gives the decoder a known landmark to check against. If the decoder has read the left half and the next thing it sees is not that five-module pattern, it knows the read has gone wrong. A badly printed label, a bent packet, or a piece of tape across the middle all produce the same failure, which is a symbol that does not decode rather than a symbol that decodes to the wrong number.
+
+This is a pattern worth naming, because it shows up in every well designed format in this chapter. The decoder is given landmarks it can trust, and the cost of a landmark is a few modules of capacity. A format that skips the landmarks to gain capacity ends up with a faster reader that produces wrong answers, which is a much worse product than a slower reader that produces no answer at all.
+
+The mask is also why two QR codes holding the same data can look completely different. The payload is identical, the error correction is identical, and the mask number chosen by the encoder's scoring pass can be different because the penalty rules depend on the whole symbol. That is why a QR code regenerated by a different library is not pixel-identical to the original even though both scan to the same string.
+
+Error correction levels are chosen rather than fixed, and the choice is a real trade. At level L roughly seven per cent of codewords are redundant, which gives the smallest symbol for a given payload. At level H roughly thirty per cent are redundant, which gives the largest symbol. A code printed on a menu that will be handled and spilled on wants H. A code displayed on a screen that will never be damaged wants L, because a smaller code is easier to scan from further away.
+
+The capacity numbers that get quoted are therefore ranges rather than facts. A version 40 code at level L holds seven thousand and eighty-nine numeric digits, and the same code at level H holds three thousand and thirty-two. A URL of sixty characters fits comfortably in a version 3 code at level M, which is why the code on a poster is usually a small grid rather than a large one. Getting this wrong is the most common reason a generated code looks enormous, which is that the generator defaulted to a high error correction level and a low version rather than picking the smallest symbol that fits.
+
+A worked example makes the check digit concrete. Take the first eleven digits of a UPC-A code, multiply the digits in the odd positions by three, add the digits in the even positions, and take the total modulo ten. If the remainder is zero the check digit is zero, and otherwise it is ten minus the remainder. The scanner does the same arithmetic on every read, and a mismatch throws the whole scan away rather than reporting a probably-correct number. That choice is deliberate, because a checkout that occasionally refuses a good item is a mild annoyance while a checkout that occasionally charges the wrong price is a support queue.
+
+Micro QR and structured append are the two corners of the format worth knowing about. Micro QR shrinks the symbol to a single finder pattern for very small payloads, at the cost of capacity and error correction, and it exists for labels where a full code will not fit. Structured append lets a payload be split across up to sixteen symbols, each carrying a header that says which piece it is, which is how a long document ends up spread over several codes on a page.
 
 ## Why the QR code won
 
 ::fig /diagrams/qr-and-barcodes/encodeflow.png | From text to qr code |
 
-The QR code was invented in 1994 by Denso Wave, a Toyota subsidiary, to track car parts through manufacturing - barcodes simply couldn't hold enough information and were too slow to scan on a production line. It beat every rival 2D format for a few simple reasons: it scans extremely fast (that's literally the name - Quick Response), it works from any angle, it tolerates damage, and, perhaps most importantly, Denso Wave chose not to enforce their patent. Anyone could use it, for free, forever.
+The QR code was invented in 1994 by Denso Wave, a Toyota subsidiary, to track car parts through a manufacturing line where a component might pass a reader once and never again. Barcodes could not hold enough information for a component with a serial number, a batch and a destination, and they were too slow to scan on a production line where a part passes a reader once.
 
 ::fig /diagrams/qr-and-barcodes/history.png | Two generations of printed data |
 
-Even then, it spent years as a slightly nerdy industrial curiosity, because scanning one needed a dedicated app and nobody installs an app to scan a weird square. What finally made it ubiquitous was phone cameras reading them natively - and then a pandemic that made the whole world suddenly very motivated to touch fewer printed menus.
+It beat every rival two-dimensional format for reasons that are mostly about physics and partly about law. It scans extremely fast, which is literally the name, quick response. It works from any angle because of the finder patterns. It tolerates damage because of Reed-Solomon. And Denso Wave chose not to enforce their patent, which meant anyone could implement a reader or a generator without asking, and that decision is the single biggest reason the format is everywhere rather than in a catalogue of also-rans.
 
-Which is a funny arc for a piece of technology: invented for car parts, perfected with error correction borrowed from compact discs, and crowned, thirty years later, as the world's way of finding out what's for lunch.
+Even so it spent years as a nerdy industrial curiosity, because scanning one needed a dedicated app and nobody installs an app to scan a weird square. What made it ubiquitous was phone cameras reading them natively, first through third-party apps that got good, then through the camera itself, and then a pandemic that made the whole world suddenly motivated to touch fewer printed menus.
 
----
+The format has also picked up a security problem that nobody designed for. A code is a link you cannot read, so an attacker can print a sticker and put it over a legitimate code, and the person scanning it has no way to tell. The defence is the one every phone now implements, which is to show the URL before opening it. That defence matters because the entire value of the format is that the payload is opaque to a human being.
 
-## Reading a code with a camera
-
-Everything above is about making a code. The other half is getting one back out of a photograph, and it is the half that makes the difference between a standard that works and a standard that only works on a flatbed scanner.
-
-A camera does not give you a grid of modules. It gives you a few million pixels of whatever the phone happened to be pointing at, at an angle, in whatever light was available. So the decoder's first job is not to read the code, it is to find it.
-
-It does that by looking for the three finder patterns, and it does not look for squares. It scans a horizontal line across the image and looks for a run of dark, light, dark, light, dark whose widths are in the ratio 1:1:3:1:1. That ratio is scale-invariant: it holds whether the code is ten pixels wide or a thousand, which is why the same decoder works on a sticker and on the side of a bus. The 3 is the solid centre of the finder pattern, and the 1s are the ring and the quiet zone around it.
-
-Three of those hits give you everything you need to build a coordinate system: three corners of a square, in a known arrangement, which fixes position, orientation and scale. The fourth corner is implied. From there the decoder computes a perspective transform, the same maths a 3D renderer uses to project a square onto a plane, and uses it to map the image back onto a square grid of modules.
-
-Then it samples. For every module it reads the pixels near the module's centre, takes the majority, and builds a bit grid. The timing patterns, the alternating line of modules between the finder patterns, confirm that the grid really is aligned, because they should alternate perfectly. If they do not, the transform was wrong and the decoder adjusts it.
-
-Only now does it decode. Format information is read, which gives the error correction level and the mask, and then the data is read out in the zigzag order, de-masked, de-interleaved into blocks, and run through Reed-Solomon. Any block that comes back with errors inside its correction capacity is repaired, and the data is reassembled.
-
-The whole pipeline is a nice illustration of a general principle: the hard part of reading a code is geometry, and the error correction is there to clean up the last few percent after the geometry has done its job. A decoder that cannot find the grid will not be saved by 30% redundancy.
-
-## Encoding, step by step
-
-Generating a code runs the same pipeline backwards, and every step is a decision that trades capacity for robustness.
-
-First, the data is encoded in a **mode**. Numeric data packs three digits into ten bits, alphanumeric packs two characters into eleven, byte mode just writes the bytes, and kanji mode packs Japanese characters more tightly. Choosing the right mode is why a QR code holding a phone number can be smaller than one holding the same number of letters.
-
-Then the generator picks a **version**, which is the module count: 21 by 21 for version 1, up to 177 by 177 for version 40, in steps of four modules per side. More modules means more capacity and smaller modules at the same physical size, which is exactly the wrong trade for a camera.
-
-Then an **error correction level**, and this is the interesting one. The data is split into blocks, and each block gets its own Reed-Solomon codewords appended. The levels are L, M, Q and H, roughly 7%, 15%, 25% and 30% of the codewords being redundancy. The redundancy is not spread evenly over the symbol; it lives inside each block, which is why damage that wipes out one small area can be recovered while damage spread across many blocks cannot.
-
-Finally the bits are placed into the grid in the zigzag pattern, skipping the function patterns, and then **masked**. There are eight mask patterns, each one flipping a different subset of modules, and the encoder tries all eight and scores the result against four penalty rules: long runs of the same colour, blocks of the same colour, patterns that look like finder patterns, and an unbalanced ratio of dark to light. It keeps the lowest score. This is not cosmetic. A code with a huge dark region can confuse a decoder looking for finder patterns, and a code with the wrong balance reads badly under uneven light.
-
-The chosen mask number is written into the format information, so the decoder knows which one to undo.
-
-## What error correction actually buys you
-
-::interactive capacity
-
-Reed-Solomon is not a checksum and it is not a backup copy. It is a way of encoding the data so that the set of valid codewords is spread far apart in bit-space: any two valid codewords differ in many positions, so a received word with a few wrong bits is still closer to the original than to anything else. The decoder finds the nearest valid codeword, which is the original.
-
-That is why a logo in the middle of a QR code works. The covered modules are wrong bits, but they are wrong in a way that is local and bounded, and as long as the number of wrong codewords stays inside the level's capacity, the nearest valid codeword is still the right one. It is also why the trick fails when you push it: cover more than the level allows and the received word becomes closer to some other valid codeword, and the decoder confidently returns garbage. There is no partial credit and no warning.
-
-This is the same mathematics that keeps a scratched CD playing and lets a deep space probe send pictures across the solar system. If you want the information-theory version of why it works, [entropy and compression](/chapters/entropy-and-compression) is the chapter next door, and [cryptography](/chapters/cryptography) covers the different problem of stopping someone else reading the data at all.
-
-## Where they break
-
-A code fails when the decoder cannot build the grid, or when the bits it samples are wrong often enough to leave the correction radius.
-
-Low contrast is the most common cause in practice. A QR code printed in a light grey on white, or displayed on a dim screen, gives the sampler a threshold problem: the same module reads dark in one place and light in another. Cameras help by normalising, and decoders adapt their threshold across the image, but a code needs a real difference between ink and paper, which is a [color and contrast](/chapters/color-spaces-models-and-gamuts) problem more than a barcode one.
-
-Resolution is the second. A module has to cover more than a couple of camera pixels, or the sampler is guessing. This is why a code on a billboard can be read from a hundred metres and a code on a business card cannot be read from across a room: it is the module size in the image that matters, not the code size on the object.
-
-The third is damage that the error correction was never sized for: a crease through the middle of a printed label, water on a screen, a sticker half peeled off. And the fourth is the quiet zone. The blank margin around a code is not decoration, it is what lets the scanner find the edge of the symbol, and cropping it off is one of the most common ways to break a code that is otherwise perfect.
+That is a funny arc for a piece of technology. Invented for car parts, perfected with error correction borrowed from compact discs, standardised for free by a car company, and crowned thirty years later as the world's way of finding out what is for lunch. The barcode got there first with stripes, a check digit and a quiet zone, and the QR code got there second with a square, a mask and a finite field. Both of them are the same idea, which is that a machine can read what a person cannot, as long as someone was careful about what happens when the ink smudges.
