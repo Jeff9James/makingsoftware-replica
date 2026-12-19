@@ -14,7 +14,7 @@
 
 ::dg outoforder | Scrambled arrival, fixed at the edge |
 
-@@ The routers in the middle store *no state* about your conversation
+@@ The routers in the middle store no state about your conversation
 ::dg stateless | The middle is dumb, fast, and stateless |
 
 @@ Nobody in the sorting office knows or cares what your letters say

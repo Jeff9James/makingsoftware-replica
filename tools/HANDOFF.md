@@ -45,3 +45,9 @@ Remaining chapters, in priority order (base ::fig count vs Dan's real count):
    <img in rendered DOM.
 4. Delete PAT file. Report to Main with per-chapter before/after figure counts, commit
    hashes, live URL, render check, and what was NOT done.
+
+## Linter traps (learned the hard way)
+
+- **A chapter with only level-three headings scores zero sentences.** `lint_voice.credited_opening()` treats everything before the first `## ` heading as the credited opening of a Dan chapter, so if a chapter has no level-two heading at all, every paragraph is exempt and the lint reports `0 sentences, mean 0.0`. Promote four section headings to `## ` and it scores normally.
+- **`poly()` in `dg.py` closes the path by default.** A curve drawn with `d.poly(pts, sw=5)` comes out as a closed polygon with a chord across it. Pass `close=False` for curves, or use a wrapper that defaults it.
+- **Check the rendered PNG, not the code.** Two figure bugs shipped past a careful read of the generator: the closed-polygon chord above, and a fill-rule figure drawn as a star, which does not demonstrate a fill rule at all. Open the image.
