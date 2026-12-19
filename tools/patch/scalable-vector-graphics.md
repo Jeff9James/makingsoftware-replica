@@ -31,13 +31,13 @@
 @@ The best analogy for the way these commands works
 ::dg pen | A path is a set of instructions for a pen |
 
-@@ - `M x y` - *move*
+@@ - `M x y` - move
 ::dg mline | M lifts the pen; L, H, V draw straight lines |
 
-@@ - `C x1 y1 x2 y2 x y` - *cubic Bézier*
+@@ - `C x1 y1 x2 y2 x y` - cubic Bézier
 ::dg cubic | C: a cubic Bezier |
 
-@@ - `Q x1 y1 x y` - *quadratic Bézier*
+@@ - `Q x1 y1 x y` - quadratic Bézier
 ::dg quad | Q: quadratic, and S: smooth continuation |
 
 @@ Capital letters use absolute coordinates
@@ -46,7 +46,7 @@
 @@ The arc command, `A`, deserves a special mention
 ::dg arcs | A: one pair of points, four possible arcs |
 
-@@ - `Z` - *close*
+@@ - `Z` - close
 ::dg closez | Z: close the subpath |
 
 @@ Drawing shapes is only half of SVG
@@ -58,13 +58,13 @@
 @@ Every shape has two paintable parts
 ::dg fillstroke | Every shape has a fill and a stroke |
 
-@@ One subtlety: the stroke is painted *centered*
+@@ One subtlety: the stroke is painted centred
 ::dg strokecenter | The stroke is centered on the path edge |
 
 @@ Fill has its own famous gotcha
 ::dg fillrule | fill-rule: nonzero vs evenodd |
 
-@@ Here's the thing that makes SVG *scalable*
+@@ What makes SVG scalable rather than just vector
 ::dg zoom | One icon, three sizes |
 
 @@ This is the deep difference from a PNG
@@ -85,7 +85,7 @@
 @@ Every shape has two paintable parts
 ::dg linecaps | Stroke tricks: caps, joins and dashes |
 
-@@ One subtlety: the stroke is painted *centered*
+@@ One subtlety: the stroke is painted centred
 ::dg joins | Stroke joins: miter, round, bevel |
 ::dg miterlimit | Miter limit |
 ::dg dash | Dash arrays |
@@ -114,7 +114,7 @@
 @@ For all its elegance, SVG is not a universal image format
 ::dg nodecost | Cost grows with element count |
 
-@@ There's also no compression-friendly noise
+@@ There is also no compression-friendly noise
 ::dg convert | Which format for which content |
 
 @@ Drawing shapes is only half of SVG
