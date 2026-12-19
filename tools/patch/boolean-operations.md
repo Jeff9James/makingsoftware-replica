@@ -22,7 +22,7 @@
 @@ If you're a programmer, you already recognize these concepts
 ::dg names | The same operations, four names |
 
-@@ There's an easier way to visualize these operations
+@@ There is an easier way to visualise these operations
 ::dg tor | tor |
 
 @@ The `AND` (intersect) operator table looks as follows
@@ -43,16 +43,16 @@
 @@ The classic approach, going back to the Greiner-Hormann algorithm
 ::dg stage1 | Stage 1: find every crossing |
 
-@@ 2. **Classify the segments.**
+@@ 2. Classify the segments.
 ::dg stage2 | Stage 2: is each piece inside or outside the other shape? |
 
-@@ 3. **Keep the right segments.**
+@@ 3. Keep the right segments.
 ::dg stage3 | Stage 3: keep the right pieces |
 
 @@ That's really it.
 ::dg results | The resulting outlines |
 
-@@ 2. **Classify the segments.**
+@@ 2. Classify the segments.
 ::dg pip | Point-in-shape test: count crossings on a ray |
 
 @@ ## Why it's harder than it sounds
@@ -64,7 +64,7 @@
 @@ The curved versions are worse.
 ::dg curves | Curves can cross many times |
 
-@@ ## Why subtract is the one that matters
+@@ Subtract is the operation that matters most in practice
 ::dg winding | Holes: same direction fills, opposite direction cuts |
 
 @@ A letter like "O" is a donut
@@ -82,7 +82,7 @@
 @@ Which is the real lesson of boolean operations.
 ::dg recap | The whole idea in four lines |
 
-@@ We can, of course, combine these filters together
+@@ We can combine these filters together
 ::dg venn3 | Three sets, seven regions |
 @@ The last two operations follow the same pattern.
 ::dg xorderiv | XOR as union minus intersection |
