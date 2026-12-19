@@ -74,3 +74,55 @@ The QR code was invented in 1994 by Denso Wave, a Toyota subsidiary, to track ca
 Even then, it spent years as a slightly nerdy industrial curiosity, because scanning one needed a dedicated app and nobody installs an app to scan a weird square. What finally made it ubiquitous was phone cameras reading them natively - and then a pandemic that made the whole world suddenly very motivated to touch fewer printed menus.
 
 Which is a funny arc for a piece of technology: invented for car parts, perfected with error correction borrowed from compact discs, and crowned, thirty years later, as the world's way of finding out what's for lunch.
+
+---
+
+## Reading a code with a camera
+
+Everything above is about making a code. The other half is getting one back out of a photograph, and it is the half that makes the difference between a standard that works and a standard that only works on a flatbed scanner.
+
+A camera does not give you a grid of modules. It gives you a few million pixels of whatever the phone happened to be pointing at, at an angle, in whatever light was available. So the decoder's first job is not to read the code, it is to find it.
+
+It does that by looking for the three finder patterns, and it does not look for squares. It scans a horizontal line across the image and looks for a run of dark, light, dark, light, dark whose widths are in the ratio 1:1:3:1:1. That ratio is scale-invariant: it holds whether the code is ten pixels wide or a thousand, which is why the same decoder works on a sticker and on the side of a bus. The 3 is the solid centre of the finder pattern, and the 1s are the ring and the quiet zone around it.
+
+Three of those hits give you everything you need to build a coordinate system: three corners of a square, in a known arrangement, which fixes position, orientation and scale. The fourth corner is implied. From there the decoder computes a perspective transform, the same maths a 3D renderer uses to project a square onto a plane, and uses it to map the image back onto a square grid of modules.
+
+Then it samples. For every module it reads the pixels near the module's centre, takes the majority, and builds a bit grid. The timing patterns, the alternating line of modules between the finder patterns, confirm that the grid really is aligned, because they should alternate perfectly. If they do not, the transform was wrong and the decoder adjusts it.
+
+Only now does it decode. Format information is read, which gives the error correction level and the mask, and then the data is read out in the zigzag order, de-masked, de-interleaved into blocks, and run through Reed-Solomon. Any block that comes back with errors inside its correction capacity is repaired, and the data is reassembled.
+
+The whole pipeline is a nice illustration of a general principle: the hard part of reading a code is geometry, and the error correction is there to clean up the last few percent after the geometry has done its job. A decoder that cannot find the grid will not be saved by 30% redundancy.
+
+## Encoding, step by step
+
+Generating a code runs the same pipeline backwards, and every step is a decision that trades capacity for robustness.
+
+First, the data is encoded in a **mode**. Numeric data packs three digits into ten bits, alphanumeric packs two characters into eleven, byte mode just writes the bytes, and kanji mode packs Japanese characters more tightly. Choosing the right mode is why a QR code holding a phone number can be smaller than one holding the same number of letters.
+
+Then the generator picks a **version**, which is the module count: 21 by 21 for version 1, up to 177 by 177 for version 40, in steps of four modules per side. More modules means more capacity and smaller modules at the same physical size, which is exactly the wrong trade for a camera.
+
+Then an **error correction level**, and this is the interesting one. The data is split into blocks, and each block gets its own Reed-Solomon codewords appended. The levels are L, M, Q and H, roughly 7%, 15%, 25% and 30% of the codewords being redundancy. The redundancy is not spread evenly over the symbol; it lives inside each block, which is why damage that wipes out one small area can be recovered while damage spread across many blocks cannot.
+
+Finally the bits are placed into the grid in the zigzag pattern, skipping the function patterns, and then **masked**. There are eight mask patterns, each one flipping a different subset of modules, and the encoder tries all eight and scores the result against four penalty rules: long runs of the same colour, blocks of the same colour, patterns that look like finder patterns, and an unbalanced ratio of dark to light. It keeps the lowest score. This is not cosmetic. A code with a huge dark region can confuse a decoder looking for finder patterns, and a code with the wrong balance reads badly under uneven light.
+
+The chosen mask number is written into the format information, so the decoder knows which one to undo.
+
+## What error correction actually buys you
+
+::interactive capacity
+
+Reed-Solomon is not a checksum and it is not a backup copy. It is a way of encoding the data so that the set of valid codewords is spread far apart in bit-space: any two valid codewords differ in many positions, so a received word with a few wrong bits is still closer to the original than to anything else. The decoder finds the nearest valid codeword, which is the original.
+
+That is why a logo in the middle of a QR code works. The covered modules are wrong bits, but they are wrong in a way that is local and bounded, and as long as the number of wrong codewords stays inside the level's capacity, the nearest valid codeword is still the right one. It is also why the trick fails when you push it: cover more than the level allows and the received word becomes closer to some other valid codeword, and the decoder confidently returns garbage. There is no partial credit and no warning.
+
+This is the same mathematics that keeps a scratched CD playing and lets a deep space probe send pictures across the solar system. If you want the information-theory version of why it works, [entropy and compression](/chapters/entropy-and-compression) is the chapter next door, and [cryptography](/chapters/cryptography) covers the different problem of stopping someone else reading the data at all.
+
+## Where they break
+
+A code fails when the decoder cannot build the grid, or when the bits it samples are wrong often enough to leave the correction radius.
+
+Low contrast is the most common cause in practice. A QR code printed in a light grey on white, or displayed on a dim screen, gives the sampler a threshold problem: the same module reads dark in one place and light in another. Cameras help by normalising, and decoders adapt their threshold across the image, but a code needs a real difference between ink and paper, which is a [color and contrast](/chapters/color-spaces-models-and-gamuts) problem more than a barcode one.
+
+Resolution is the second. A module has to cover more than a couple of camera pixels, or the sampler is guessing. This is why a code on a billboard can be read from a hundred metres and a code on a business card cannot be read from across a room: it is the module size in the image that matters, not the code size on the object.
+
+The third is damage that the error correction was never sized for: a crease through the middle of a printed label, water on a screen, a sticker half peeled off. And the fourth is the quiet zone. The blank margin around a code is not decoration, it is what lets the scanner find the edge of the symbol, and cropping it off is one of the most common ways to break a code that is otherwise perfect.
