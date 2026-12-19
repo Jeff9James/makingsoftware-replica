@@ -1,170 +1,102 @@
 <!-- chunk 3629.9f6ab7f07212eaa8.js -->
-::banner Unofficial. This chapter was written by Instinct for Jeff, not by Dan Hollick. It is a guess at what Dan might write, in his style.
+::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
 
-::fig /ai-and-ml/generating-images/hero.png | Progressive denoising steps showing an image gradually emerging from Gaussian noise. | 2400x810
+Compared to predicting the next text token, generating images seems like an impossibly difficult task and it still amazes me that we are able to do it at all, let alone with the fidelity current models can achieve. The mind blowing thing is that they literally create images out of a bunch of Gaussian noise, like a sculptor slowly chiseling a figure out of rock.
 
-Compared to predicting the next text token, generating images seems like an impossibly difficult task and it still amazes me that we are able to do it at all, let alone with the fidelity current models can achieve.
+## Images as points in a very large space
 
-The mind blowing thing is that they literally create images out of a bunch of Gaussian noise, like a sculptor slowly chiseling a figure out of rock.
+A 1024 by 1024 colour image is 3,145,728 numbers, three for every one of its million pixels. Each of those numbers can take any value between 0 and 255. The picture is not really a picture at all, it is a very long list of small integers with a shape attached. Put one dimension in space for every number in the list and the whole image collapses to a single point in a space with three million dimensions.
 
----
+::fig /diagrams/generating-images/asnumbers.png | A tiny image is a grid of numbers. A real photo is millions of them.
 
-## What are we even asking for?
+That space is larger than anyone can picture, and a computer has no trouble with it at all. Every photograph ever taken is a point somewhere inside it, and so is every image that has never existed and never could, including all the ones made of nothing but static. The photographs are not scattered evenly through it, because they sit on a thin surface winding through the space, and almost everything off that surface is meaningless noise.
 
-Before we get into how it works, it's worth sitting with how strange the request actually is. When we ask a model to generate "a photo of an astronaut riding a horse", we are asking it to produce every single pixel of that image at once. Not a word at a time, like a language model does, but a whole grid of millions of values that all have to agree with each other.
+What a diffusion model learns is that surface, or enough of it to walk on. The surface is curved in ways nobody can write down, but it is continuous, and a continuous surface can be followed one small step at a time. That single property is what makes the problem solvable, and it is why the method works with a plain regression loss rather than anything cleverer.
 
-And there is no single correct answer. There are billions of perfectly valid images of an astronaut on a horse, and roughly an infinity of invalid ones. The model has to navigate to *some* point in that space of valid images, guided only by a short sentence.
+::fig /diagrams/generating-images/space.png | Almost every point in image space is static. The images that look real form a thin ribbon through it.
 
-If that sounds hopelessly underspecified, that's because it is. And yet the trick that makes it work is almost insultingly simple: we teach the model to remove noise, and then we hand it pure noise.
+## Destroying an image, and learning to undo it
 
-## An image is just a point
+Going the other way turns out to be easy. Take a photograph and add a small amount of Gaussian noise to every pixel, which nudges each value by a random amount that is usually tiny and occasionally large. Repeat that a thousand times with a schedule that decides how much noise each step adds, and nothing of the original survives.
 
-Remember from the chapter on [digital images](/chapters/digital-images) that an image is just a grid of numbers - one value (or three, for color) per pixel. A 1024x1024 color image is a list of about 3 million numbers.
+::fig /diagrams/generating-images/forward.png | The forward process turns an image into static one small step at a time.
 
-Here's a fun way to think about that. Imagine a space with 3 million dimensions, where each dimension is the value of one pixel. Any image you can imagine corresponds to exactly one point in that space. Your childhood photos, the Mona Lisa, every frame of every film ever made - they all live somewhere in this space.
+::fig /diagrams/generating-images/gaussian.png | Gaussian noise: mostly small nudges, occasionally big ones, equally likely to be positive or negative.
 
-But - and this is the important part - the overwhelming majority of this space is garbage. If you pick a point at random, you get static. Pure, meaningless noise. The set of points that look like *real images* is an unimaginably thin sliver winding through the space, like a thread through a haystack the size of the universe.
+::fig /diagrams/generating-images/schedule.png | The noise schedule controls how much of the image survives at each step.
 
-So generating an image is really the problem of finding your way from a random point (noise) to the nearest point on that sliver (a plausible image). Everything else is details.
+This is called the forward process, and there is nothing to learn in it. It is arithmetic plus a fixed schedule for how much noise to add at each step. It would run the same way on a photograph of a cat as on a photograph of a chair. The part that has to be learned is the reverse, and the trick that makes it learnable is to never ask a network to jump from static to a photograph in one move.
 
-## Destroying an image is easy
+Instead, take a real photograph, pick a step in the forward process at random, and add exactly that much noise to it. Show the result to a neural network and ask it one question, which is what noise did you just add. Because we generated the noise ourselves we know the correct answer exactly, so the network can be scored and trained with ordinary gradient descent.
 
-The breakthrough idea behind diffusion models is to not try to generate an image in one go. Instead, we define a process that *destroys* an image gradually, and then we teach a neural network to run that process backwards.
+To answer that question about a slightly corrupted photograph, the network has to know what a photograph looks like. That is the whole reason this objective works, and it is why one regression task ends up teaching a model the entire distribution rather than a single average. The objective was published as denoising diffusion probabilistic models by Jonathan Ho, Ajay Jain and Pieter Abbeel in 2020.
 
-Destroying an image turns out to be trivial: just add a little bit of Gaussian noise to every pixel. Do it again. And again. After a few hundred small steps of this, the original image is completely gone and you're left with pure static.
+::fig /diagrams/generating-images/training.png | One training example: take a clean image, add known noise, and ask the network to guess that noise.
 
-```
-  step 0        step 100       step 300       step 1000
-┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐
-│          │   │          │   │          │   │░▒▓█▓▒░▓█░▒│
-│  photo   │──▶│  photo   │──▶│  noisy   │──▶│▓░▒█░▓▒░█▓░│
-│          │   │  + noise │   │  blob    │   │▒█▓░▒▓█░▒▓░│
-│          │   │          │   │          │   │░▒▓█▓░▒█▓░▒│
-└──────────┘   └──────────┘   └──────────┘   └──────────┘
-               forward process: just keep adding noise
-```
+::fig /diagrams/generating-images/inout.png | The network sees the noisy image, the step number and the text, and predicts the noise.
 
-This is called the *forward process*, and it needs no learning at all. It's just arithmetic. Each step nudges every pixel a tiny bit towards randomness, along a carefully chosen schedule so that after the final step the result is indistinguishable from pure Gaussian noise.
+The loss is about as plain as a loss gets. The network outputs a noise prediction of the same shape as the image, the true noise is subtracted from it, and the mean squared error of the difference is what gets minimised. The step number is sampled uniformly from one to a thousand for every example. The same photograph therefore teaches the network a thousand slightly different lessons, one for each amount of corruption it might be handed.
 
-The magic is in the other direction.
+The schedule that decides how much noise each step adds turns out to matter more than it looks. The linear schedule in the original paper destroys the image too quickly near the end, which wastes training on steps that carry almost no information. A cosine schedule published by Alexander Nichol and Prafulla Dhariwal in 2021 spreads the corruption more evenly and produces better samples for the same amount of training.
 
-## Learning to un-destroy
+Generation runs the same process backwards. Start from pure static, ask the network to predict the noise in it, subtract a fraction of that prediction, and repeat. The original paper used a thousand steps to get from noise to image, and a better class of solver published by Jiaming Song and colleagues in 2021 gets a similar result in fifty or fewer. Each of those steps is a full forward pass of the network, which is why a single image takes seconds rather than milliseconds on a graphics card.
 
-Now for the clever part. We take a huge dataset of real images, and for each one we:
+::fig /diagrams/generating-images/reverse.png | At generation time we walk the process backwards, starting from pure static.
 
-1. pick a random step in the forward process,
-2. add that much noise to the image,
-3. show the noisy result to a neural network and ask it: *what noise was added here?*
+::fig /diagrams/generating-images/loop.png | The sampling loop. Predict, subtract a small part, repeat.
 
-The network's job is to look at a noisy image and predict the noise. Since we know exactly what noise we added, we can score its answer precisely and train it with the same [gradient descent](/chapters/gradient-descent-and-backpropagation) machinery used everywhere else in deep learning.
+The order of the steps matters more than the number of them. Early steps, where the image is mostly noise, decide the layout and the pose, and late steps, where only a little noise remains, decide the fine detail. A sampler that skips too much of the middle produces something with the right shape and the wrong texture, which is why step count shows up as a quality setting rather than a speed setting.
 
-That's it. That's the whole training objective. A diffusion model is just a very good *noise predictor*.
+::fig /diagrams/generating-images/coarse.png | Early steps decide the layout. Late steps add the detail.
 
-At first this seems useless. Who cares if a network can predict noise? But think about what it means to be good at that task. To predict what noise was added to a slightly-noisy photo of a horse, the network has to know what a horse looks like. It has to know that this brownish smudge is probably a leg, and legs don't end in static. In learning to subtract noise, the network is forced to learn the structure of real images - that thin sliver of the space where photos live.
+::fig /diagrams/generating-images/samplers.png | Better solvers take fewer, larger steps with little loss of quality.
 
-## Generating from nothing
+The starting noise comes from a random seed, and once that seed is fixed the whole process is deterministic. The same prompt with the same seed and the same sampler produces the same image every time, which is why seeds get shared along with prompts. Change the seed and you get a different photograph rather than a different style, because the surface the model learned is the same and only the starting point moved.
 
-Once we have a trained noise predictor, generation works like this:
+::fig /diagrams/generating-images/seed.png | The seed picks the starting noise. Everything after it is repeatable.
 
-1. Start with pure random noise - a point picked entirely at random.
-2. Ask the network to predict the noise in it.
-3. Subtract a small step in that direction.
-4. Repeat a few dozen times.
+## How the prompt reaches the noise prediction
 
-Each step nudges the image slightly towards "whatever the network thinks real images look like". The first steps carve out the broad composition - a dark shape here, sky up there - and the later steps fill in texture and detail, until something sharp and coherent emerges.
+A prompt cannot be handed to the network as text. It is encoded first by a separate model into a sequence of vectors, one for each token. The encoder most image models use is CLIP, published by Alec Radford and colleagues at OpenAI in 2021, which was trained to put images and their captions into the same vector space.
 
-```
-  pure noise    after 5 steps   after 20 steps   final image
-┌──────────┐   ┌──────────┐    ┌──────────┐    ┌──────────┐
-│░▒▓█▓▒░▓█░▒│   │░░▒▒░░▒░░░│    │  __/‾‾\  │    │  /‾‾‾‾\  │
-│▓░▒█░▓▒░█▓░│──▶│▒░░▓▓▓▓░░▒│───▶│ ( blob  )│───▶│ ( horse )│
-│▒█▓░▒▓█░▒▓░│   │░▒▓▓▓▓▓▓▒░│    │  \__    │    │  ||  ||   │
-└──────────┘   └──────────┘    └──────────┘    └──────────┘
-        reverse process: predict noise, subtract, repeat
-```
+::fig /diagrams/generating-images/conditioning.png | The prompt is encoded into vectors, and the denoiser reads them through cross-attention at every step.
 
-This is why the sculptor analogy is so apt. The model never draws anything. It just keeps chiseling away whatever doesn't look like an image, and the image is what's left.
+Those vectors are read by the denoiser through cross-attention, which lets every patch of the image look at every token and decide which words matter to it. The word sky ends up influencing the top of the frame and the word shoes ends up influencing the bottom, without anyone having to tell the model where either of those things usually lives. The denoiser itself is usually a U-Net, an architecture published by Olaf Ronneberger and colleagues in 2015, which processes the image at several scales and passes detail between them.
 
-## Where the words come in
+::fig /diagrams/generating-images/unet.png | Many image models use a U-Net, which looks at the image at several scales and passes detail across with skip connections.
 
-So far we can generate *an* image, but we have no control over *which* image. For that, the model needs to know what we asked for.
+::fig /diagrams/generating-images/crossattn.png | Cross-attention weights: each patch of the image decides which words matter to it.
 
-The trick is to feed the network two things instead of one: the noisy image, and an embedding of the text prompt - the same kind of {{matrix-multiplication|vector-of-meaning}} encoding used in [language models](/chapters/embeddings-and-attention). During training, every image comes with a caption, so the network learns to predict the noise *given* the caption.
+Left alone, a model follows a prompt timidly, because the training data contains plenty of ambiguous images and the safest prediction sits close to the average of everything that could match. Classifier-free guidance, published by Jonathan Ho and Tim Salimans in 2022, fixes that by dropping the caption out of some training examples, so the same network learns both a conditional and an unconditional prediction. At sampling time the two predictions are combined and extrapolated past the conditional one with a scale factor of about 7.5 in most published settings.
 
-"Given the caption" is doing all the work here. To predict the noise well for a captioned image, the network has to use the caption. If the caption says astronaut and the image clearly contains a horse, the only way to explain the remaining noise is to know where the horse is. So the network learns to ground words in pixels.
+::fig /diagrams/generating-images/cfg.png | Guidance extrapolates from the unconditional prediction past the conditional one.
 
-In practice the text embedding is injected into the middle of the network through [attention](/chapters/embeddings-and-attention), letting every part of the emerging image "look at" every word of the prompt. It's how the model keeps track of which concepts it has already placed and which it hasn't.
+Raising that scale makes the model follow the prompt harder, which sharpens the subject and flattens the composition. Past about 15 it starts to burn, with clipped colours and waxy faces that look overexposed in a way that has nothing to do with light. The model is not being asked for more of what you want at that point, it is being pushed away from its own distribution.
 
-There's one more hack that makes a huge difference: *classifier-free guidance*. During training, the caption is randomly dropped some of the time, so the network learns to denoise both with and without text. At generation time we then run it twice - once with the prompt, once without - and exaggerate the difference between the two answers. It's like asking "what does the prompt add?" and then pushing extra hard in exactly that direction. Turn the dial up and the image matches the prompt more aggressively; turn it down and the model freelances.
+::fig /diagrams/generating-images/guidancescale.png | Raising the guidance scale makes the model follow the prompt harder, at the cost of variety.
 
-## Why generate in a compressed space?
+## What it costs, and what it cannot do
 
-There's a practical problem with everything I've described: pixels are expensive. Denoising a 1024x1024 image means running a giant network on 3 million values, dozens of times per image. The models that made this famous - DALL·E 2, Stable Diffusion, Midjourney - nearly all use the same workaround.
+Running every step at full resolution is expensive, because a 512 by 512 image is 786,432 values and each of fifty steps has to process all of them. Latent diffusion, published by Robin Rombach and colleagues in 2022, compresses the image first with a variational autoencoder. The whole loop then runs in a latent of 64 by 64 by 4, which is about one forty-eighth of the data. The result is decoded once at the end, and that single change is what made these models cheap enough to run on a consumer graphics card.
 
-First, train a separate, much simpler network (a *variational autoencoder*) that compresses an image down into a small latent representation - say 64x64 - and can decode it back with almost no visible loss. This is the same spirit as [image compression](/chapters/image-compression): most of the information in a photo is perceptually redundant.
+::fig /diagrams/generating-images/latent.png | A latent diffusion model compresses the image first, runs every step in the small space, and decodes once at the end.
 
-Then run the entire diffusion process in that small latent space. The model no longer denoises pixels; it denoises the compressed essence of the image. When it's done, we decode once, back to full resolution.
+::fig /diagrams/generating-images/cost.png | Where the compute goes. The denoising loop dominates.
 
-The result is the same quality at a fraction of the compute, which is why you can run Stable Diffusion on a gaming GPU at home.
+The compression has a visible cost. Anything the autoencoder cannot represent, the diffusion model can never produce, which is why small text, fine repeating patterns and thin structures come out mangled while the rest of the image is convincing. The same model that draws a photorealistic face will ruin a shop sign, and no amount of prompt engineering fixes it.
 
-## Why does any of this work?
+::fig /diagrams/generating-images/img2img.png | Add partial noise to an existing image, then denoise it with a new prompt.
 
-I want to end on the thing I find genuinely profound about diffusion models. On the surface, "predict the noise" sounds like a party trick. But it works because of what it forces the model to learn.
+The same loop handles more than text to image. Adding partial noise to an existing picture and denoising it with a new prompt gives image to image. Masking part of the latent and denoising only the rest gives inpainting. Feeding an extra control image into the network as well gives ControlNet, published by Lvmin Zhang and Maneesh Agrawala in 2023, and that is how a rough sketch can pin the layout of a generated photograph.
 
-To denoise images of everything - faces, landscapes, text, horses, astronauts - the network has to build an internal model of what the visual world looks like and how it fits together. Not a database of images, but the *rules* of images: how light falls, how fur clumps, how a leg connects to a body.
+::fig /diagrams/generating-images/inpaint.png | Inpainting changes only the masked region and keeps the rest fixed at every step.
 
-And because we can steer that model with language, we get to combine those rules in ways that have never existed. An astronaut on a horse was never in the training data. But "astronaut" and "horse" and "riding" were, and the model learned the rules well enough to compose them.
+::fig /diagrams/generating-images/control.png | Extra control inputs let a sketch, depth map or pose steer the layout.
 
-Which is a pretty good working definition of imagination, for a machine that only knows how to remove noise.
+The comparison worth keeping is with generative adversarial networks, which train two models against each other and produce an image in a single pass, and which for several years produced the sharpest results available. Diffusion won the argument on two things that matter in practice. The training objective is a stable regression rather than a competition that can collapse, and guidance gives a direct dial on how literally a prompt is followed.
 
----
-
-## The training objective, in one sentence
-
-Dan's chapter explains the trick well: you take an image, add noise to it in small steps until it is pure static, and train a network to undo one step. Do that a few hundred thousand times and the network learns the shape of the whole distribution of images, because the only way to reliably remove noise from a cat is to know what cats look like.
-
-The sentence worth adding is why the noise schedule matters. Each step adds a *small* amount of noise, and the network only ever has to predict the noise that was added at that step. If the steps were large, the network would be asked to jump from static to a face in one move, which is a much harder problem and one it cannot learn from a single example. Small steps mean the training signal is local, and local signals are what gradient descent is good at.
-
-That is also why sampling takes many steps: at generation time you start from pure noise and apply the reverse process one step at a time, using the same network you trained. Twenty to fifty steps is the usual range for a modern sampler, and each step is a full forward pass of the model, which is why image generation costs seconds rather than milliseconds.
-
-## Guidance, and why the prompt has a dial
-
-A text-to-image model is trained on pairs: an image and a caption. The network learns to predict noise conditioned on the caption, which means at sampling time you can hand it any caption you like and it will steer the denoising towards images that match.
-
-It works, but it is timid. If you ask for "a photo of a corgi in a spacesuit", the model will produce something that is plausibly a dog and plausibly in space, because the training data contains plenty of ambiguous cases and the model hedges towards the average of everything that could match.
-
-**Classifier-free guidance** is the fix, and it is one of the most consequential tricks in the field. During training, the caption is randomly dropped for some fraction of examples, so the same network learns both "denoise conditioned on this text" and "denoise with no text at all". At sampling time you run both predictions and extrapolate away from the unconditional one:
-
-```
-prediction = uncond + scale * (cond - uncond)
-```
-
-With a scale of 1 you get the plain conditional prediction. Above 1 you amplify the difference, which pushes the result further in the direction the prompt points. That is the "guidance scale" or "CFG" slider in every interface, and it is why a low value gives soft, average images and a high value gives saturated, over-literal ones. Push it past about 15 and the model starts to burn: colours clip, faces go waxy, and the composition collapses. You are not asking for more of what you want, you are asking for the model to leave its own distribution.
-
-## Latent space, and why it got cheap
-
-The first diffusion models worked directly on pixels, at 512 by 512, which means the network's input was three quarters of a million numbers and every sampling step processed all of them. It worked, and it was slow enough that only well-funded labs could run it.
-
-**Latent diffusion** moved the whole process into a smaller space. A separate network, a variational autoencoder, is trained to compress an image into a much smaller grid of numbers, a latent, and to decompress it back. At 512 by 512 the latent is typically 64 by 64 by 4, which is about a two-hundredth of the data. The diffusion model then runs entirely in that compressed space, and only the final result is decompressed to pixels.
-
-That is the change that made image generation something you can run on a laptop. It is also the source of a specific kind of artefact: if the autoencoder cannot represent something, the diffusion model can never produce it, no matter how good the prompt. Small text, fine repeating patterns and thin structures are all things a compressed latent struggles with, which is why the same model that draws a photorealistic face will mangle a shop sign.
-
-## What the sampler is actually doing
-
-The network predicts noise. Turning that into an image is a numerical integration, and there are several ways to do it.
-
-The original approach, DDPM, is stochastic: it takes a small random step at every stage, which is why the same prompt and seed give a slightly different image on a different run. **DDIM** and the samplers that followed are deterministic given a seed, which is why a seed reproduces an image exactly, and why the community can share "this prompt, this seed, this sampler, this step count" and get the same picture.
-
-The step count is a real trade. Fewer steps means a faster image and a coarser integration, which shows up as mushiness and lost detail. More steps means a better approximation and diminishing returns. Modern samplers get a usable image in four to eight steps, which is what makes real-time generation possible at all.
+::fig /diagrams/generating-images/gan.png | GANs make an image in one pass. Diffusion takes many, but trains more reliably and steers more easily.
 
 ::interactive denoise
 
-The widget above is the process, without a model: a target pattern buried in fixed noise, revealed as the "sampling" slider moves. The real thing replaces the interpolation with a network prediction at every step, but the shape of the process is the same, and it makes the two failure modes obvious. Stop early and you have static with a hint of structure. Push the guidance too hard and you get the visual equivalent of shouting.
-
-## What is actually being learned
-
-It is tempting to read the process as "the model draws". It does not. It predicts noise, and the image falls out of the prediction being right.
-
-That distinction explains a lot of the behaviour people find strange. It explains why negative prompts work: they are the unconditional branch being replaced with a specific unwanted caption, so the model is steered away from it. It explains why the model is bad at counting and at spatial relations, because "three cats" and "cats" produce very similar noise predictions. And it explains why the same prompt at the same seed with a different sampler gives a different picture: the model's knowledge is fixed, but the path through it is not.
-
-If you want the part underneath, [neural nets and transformers](/chapters/neural-nets-and-transformers) is the architecture, [gradient descent and backpropagation](/chapters/gradient-descent-and-backpropagation) is how it learns, and [embeddings and attention](/chapters/embeddings-and-attention) is how the text gets into the noise prediction at all.
+Everything in this chapter is one idea repeated. A network that can say what noise was added to an image knows what images look like, and a loop that subtracts that prediction one step at a time can walk from static to something that has never existed. The prompt, the guidance scale, the sampler and the seed are all dials on that single loop, which is why they compose so predictably once you know what each one is doing.
