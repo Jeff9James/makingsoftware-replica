@@ -137,6 +137,8 @@ When a QR code is generated, the data is split into blocks and each block gets i
 
 Interleaving is the detail that makes the tolerance spatial. After the blocks are computed, the codewords are interleaved so that consecutive bytes in the symbol belong to different blocks. A scratch that destroys a run of modules then damages one codeword in each of many blocks rather than many codewords in one block. Each block can only repair a limited number, so spreading the damage is what keeps it repairable. A code with damage concentrated in one block fails even when the total number of damaged codewords is inside the symbol's budget.
 
+::interactive capacity
+
 There is one more subtle problem, which is that the data itself might produce awkward patterns. A payload can contain a long run of identical modules, or a shape that looks like a finder pattern, and either would confuse a decoder. So before writing the modules, the data is XORed with a mask pattern. Eight standard masks exist, each flipping a different subset of modules according to a simple rule on the row and column numbers, and the encoder tries all eight, scores each result against four penalty rules, and keeps the best.
 
 ::fig /diagrams/qr-and-barcodes/masks.png | The eight mask patterns (0 to 7) |
