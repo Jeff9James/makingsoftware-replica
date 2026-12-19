@@ -7,7 +7,7 @@ It is easy to think of the internet as a big amorphous blob of computers connect
 
 ---
 
-If you have not read the chapter on [sending and receiving data](/chapters/sending-and-receiving-data) you might want to give it a once over. We are going to pick up where that chapter left off, and dig into the protocols and systems that transmit the data around the world.
+If you have not read the chapter on [sending and receiving data](/chapters/sending-and-receiving-data) you might want to give it a once over. We are going to pick up where that chapter left off. From the voltage on a cable to the routing tables that decide which ocean a packet crosses, the rest of this chapter is about the protocols and systems that transmit the data around the world.
 
 ## The OSI model
 
@@ -15,7 +15,7 @@ In the previous [chapter](/chapters/sending-and-receiving-data) we learned about
 
 ::fig /networking-and-the-web/how-the-internet-works/osi-model.png | The OSI model is a conceptual model that describes how data is transferred between devices. | 2400x1344
 
-You can think of this as a stack of nested protocols, where each layer wraps the data in a protocol that has the information it needs to do its job. An Ethernet frame wraps an IP packet, which wraps a TCP packet, which wraps an encrypted {{http|HTTP}} message, and so on down to the wire.
+You can think of this as a stack of nested protocols, where each layer wraps the data in a protocol that has the information it needs to do its job. An Ethernet frame wraps an IP packet, which wraps a TCP packet, which wraps an encrypted {{http|HTTP}} message, and so on down to the wire. Each wrapper adds a header that its own layer reads and the layers above never look at.
 
 ### Internet protocol
 
@@ -27,7 +27,7 @@ We also have a bunch of computers in Port Elizabeth, Durban and Bloemfontein and
 
 ::fig /networking-and-the-web/how-the-internet-works/sa-internet-2.png | A map of South Africa with two local ethernet networks in Cape Town and Joburg. | 2400x1344
 
-When we send an ethernet frame, we specify the destination {{mac-address|MAC address}} of the computer we want to receive that message. If our computer in Joburg sends a frame to the MAC address of a computer in Cape Town, the frame will not leave the local network, because that address does not match any machine on it.
+When we send an ethernet frame, we specify the destination {{mac-address|MAC address}} of the computer we want to receive that message. If our computer in Joburg sends a frame to the MAC address of a computer in Cape Town, the frame will not leave the local network. That address does not match any machine on it, so nothing answers and nothing forwards.
 
 ::fig /networking-and-the-web/how-the-internet-works/routing-1.png | Because the MAC address of computer B doesn't match any of the local addresses it won't leave the network. | 2400x1524
 
@@ -59,7 +59,7 @@ What we really need is the MAC address of the router, so the frame can be addres
 
 ::fig /networking-and-the-web/how-the-internet-works/arp-request.png | A computer sends an ARP request to the network to find the MAC address of a specific IP address. | 2400x978
 
-Computer A sends out an ARP frame inside an Ethernet frame, which every computer on the network receives. Any computer with that IP address then answers with another ARP frame containing the MAC address it was asked for.
+Computer A sends out an ARP frame inside an Ethernet frame, which every computer on the network receives. Any computer with that IP address then answers with another ARP frame containing the MAC address it was asked for. The whole exchange is a broadcast, which is why it stays inside one network and never crosses a router. It is also why the first packet to a new machine on a local network is always slower than the second.
 
 ::fig /networking-and-the-web/how-the-internet-works/arp-response.png | A computer responds to the ARP request with an ARP response containing the MAC address of the computer. | 2400x978
 
@@ -75,7 +75,7 @@ Next up is the Type of Service field which is used by routers to prioritize pack
 
 Fragmentation is worth a word, because it is born of a simple mismatch. Different links allow different maximum packet sizes, so a router that receives a packet too big for the next hop may chop it into pieces, which the destination reassembles from the identification and offset fields. It works, but everyone hates it - a lost fragment sinks the whole packet - so modern systems mostly negotiate a size that survives the whole path and avoid fragmenting at all.
 
-Then comes one of my favorite fields in all of networking: the Time To Live, or TTL. It's a counter, usually starting at 64 or 128, and every router that forwards the packet subtracts one. When it hits zero, the packet is destroyed. This exists for one reason: networks can contain loops, and without a TTL a misdirected packet would circle forever, multiplying until the network choked. The TTL is a fuse - every packet on the internet is born with a death sentence, just in case. (It's also how the `traceroute` tool works: send packets with TTL 1, 2, 3... and each router along the path tattles on itself by sending back the "your packet died here" notice.) After the checksum - yes, even IP packets {{error-correction|check their own integrity}} - we finally reach the two fields that started this whole adventure: the source and destination {{ip-address|IP addresses}}, 32 bits each.
+Then comes one of my favorite fields in all of networking: the Time To Live, or TTL. It's a counter, usually starting at 64 or 128, and every router that forwards the packet subtracts one. When it hits zero, the packet is destroyed. This exists for one reason: networks can contain loops, and without a TTL a misdirected packet would circle forever, multiplying until the network choked. The TTL is a fuse - every packet on the internet is born with a death sentence, just in case. (It's also how the `traceroute` tool works: send packets with TTL 1, 2, 3... and each router along the path tattles on itself by sending back the "your packet died here" notice.) The checksum comes next, which even IP packets use to {{error-correction|check their own integrity}}. After that we reach the two fields that started this whole adventure. Those are the source and destination {{ip-address|IP addresses}}, 32 bits each.
 
 The model that most people learn first is the seven-layer OSI model, and the model the internet actually uses is a four-layer one that grew up alongside it. The internet's version is worth knowing because it is the one that matches the packets, and the difference between the two explains why engineers talk about layer two and layer three without ever mentioning the other five.
 
@@ -111,9 +111,37 @@ Latency is not one number. There is the time for a signal to travel the fibre, w
 
 Content delivery is the industry's answer to distance. A large site puts copies of its content in hundreds of locations and uses anycast or DNS to send each user to the nearest one, so the packet travels a few hundred kilometres rather than a few thousand. The internet did not get faster for the user; the content moved closer. That is also why a site can be fast in one country and slow in another for reasons that have nothing to do with its servers.
 
+The routing table on a real router is the clearest evidence that the internet is a set of agreements rather than a machine. A core router carries close to a million prefixes, each one a network and a next hop, and the table is not computed from a map of the world. It is assembled from what neighbouring networks have said, filtered by policy, and ranked by how specific the prefix is. A default route catches everything else and sends it to whoever sold you transit.
+
+Peering is the part of that system that decides how far a packet travels. Two networks that exchange a lot of traffic will connect directly, because it is cheaper for both of them than paying a third party to carry it. Two networks that do not will pay one that does. The result is a topology that nobody designed, that changes daily, and that is close to optimal for the traffic that actually exists rather than for the traffic someone imagined.
+
+Measurement is the other half of understanding a path. Traceroute works by sending packets with a small time to live and waiting for the router that drops them to complain, which reveals one hop at a time. That is a clever abuse of the error message in the protocol, and it is also why traceroute output can be misleading, since a router is free to rate limit the complaints or to route them differently from the data.
+
+Congestion control deserves one more paragraph because it is the part of the internet that most people have never heard of and that keeps it working. Every sender is guessing how much capacity is available, and the guess is corrected by loss. When everyone does that, the network shares itself roughly fairly, and a single aggressive sender is punished by the same mechanism. The whole thing is a control system with a feedback loop measured in round trips, and it is why a video call degrades when a large download starts rather than simply stopping.
+
+The last thing to say is that the internet is not a cloud. It is a set of physical buildings, cables and agreements, and every one of them can fail. A cut cable off the coast of Egypt slows traffic between Europe and Asia. A fire in a building in Virginia takes a large slice of the web offline. Understanding that is the difference between treating the network as magic and treating it as infrastructure, which is the first step to designing software that behaves sensibly when part of it is missing.
+
+Address allocation is worth one more paragraph because it explains a lot of what looks arbitrary. The original split gave large blocks to institutions that asked early, which is why a university can own more addresses than a country. The current system hands out blocks of decreasing size from regional registries, and a network that can justify a block gets it. The consequence is that the address space is not a map of the world and never was, which is why a company's address says nothing about where its servers are.
+
+Encryption sits between the transport layer and the application, and it is the reason a public network can carry private traffic. The handshake proves the server's identity with a certificate signed by someone the client already trusts, agrees a shared secret, and derives keys for the conversation. Everything after that is encrypted, including the request line and the host name, which is why an observer on the path can see that you connected to an address but not what you asked for.
+
+The certificate system is the part of that design that gets the most criticism, and it deserves a paragraph of its own. Trust is delegated to a few hundred organisations, and any one of them can issue a certificate for any name if it is careless. That is a single point of failure by design, chosen because the alternative is a trust model where every client keeps its own list. The web has been trying to narrow that hole for a decade, and the effort has produced transparency logs rather than a replacement.
+
+Domain name security is the same story in a different layer. A lookup is unauthenticated by default, which means an attacker on the path can answer before the real server does. DNSSEC signs the answers, and it is deployed unevenly because it makes every zone operator responsible for key management. The result is a system that is secure where it is convenient and insecure where it is not, which is a fair description of a lot of the internet.
+
+The practical lesson for anyone writing software is that the network is not reliable at any layer, and every layer has its own way of hiding that. A request can fail because a cable is cut, because a router dropped it, because a server refused it or because a name resolved to the wrong address. Knowing which layer to blame is most of the debugging, and the tools that show you the path are worth learning before you need them.
+
+The last mile deserves a mention because it is where most of the frustration lives. A fibre backbone moves a terabit a second between cities, and the connection into a house is often the slowest and least reliable part of the path. Copper telephone lines, coaxial cable and mobile radio all share a medium with other users. That is why a connection slows at eight in the evening when the neighbourhood is streaming, and why the number a provider advertises is a peak rather than a promise.
+
+Wireless adds the complication that the medium is shared by everything in range. A microwave, a baby monitor and a neighbour's router all occupy the same spectrum, and the protocol spends much of its effort on deciding who talks when rather than on moving data. That is why a connection can show full bars and still be slow, and why the advice to move closer to the router is real advice rather than a support script.
+
+The overall shape is a hierarchy of networks that each solve one problem and hand the rest upward. The cable moves symbols, the link moves frames, the network moves packets between networks, the transport makes a stream reliable, and the application decides what the stream means. Each layer can be replaced without the others noticing, which is why the internet has absorbed fibre, mobile radio and satellite without changing what a web page is.
+
+That is the honest answer to how the internet works. It is not one system but a set of agreements, each one small enough that a person can hold it in their head, and the whole is held together by the fact that everyone benefits from speaking the same protocol. The cables are impressive and the protocols are clever, and the thing that actually makes it work is that a few thousand organisations have agreed to keep talking to each other.
+
 ## The journey of a packet
 
-Now the packet is complete, and the router has it. The router's job is the next thing to understand.
+Now the packet is complete, and the router has it. The router's job is the next thing to understand, and it is far smaller than the job of building the packet. A router does one thing, and it does it millions of times a second, which is why the hardware inside one is a very fast memory and very little else.
 
 Conceptually, almost nothing. It looks at the destination IP, consults its forwarding table, which is a list of rules saying that addresses in a given range go out a given port, and sends the packet to the next router. That router then does exactly the same thing. And again. A packet crossing the internet might hop through fifteen or twenty routers, each one knowing nothing about your message, your application, or even where the packet started - just "which way is roughly towards this address?"
 
@@ -121,7 +149,7 @@ This is the deepest design decision in the internet, and it's easy to miss how w
 
 ## Where the addresses come from
 
-Two things remain to explain. The first question is how your computer knows the destination's IP address. The second is how the whole world agrees on these ranges in the forwarding tables.
+Two things remain to explain. The first is how your computer knows the destination's IP address in the first place. The second is how the whole world agrees on the ranges in those forwarding tables, given that nobody is in charge of it. Both answers are older than the web and neither has been replaced.
 
 The first is DNS - the Domain Name System. When you type `makingsoftware.com`, your computer asks a DNS resolver to translate the name into an IP address. The resolver walks a global hierarchy: it asks a root server who handles `.com`, asks that server who handles `makingsoftware.com`, and asks that server for the address. It's one of the largest distributed databases on Earth, and it works mostly because everybody caches aggressively - your laptop, your router, your ISP all remember recent answers, so the root servers aren't pounded into dust.
 
