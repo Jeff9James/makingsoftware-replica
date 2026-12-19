@@ -4,6 +4,7 @@
 usage: python3 lint_voice.py [slug ...]      (default: every tools/content/<slug>.md)
 """
 import json, os, re, statistics, sys
+from pathlib import Path
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(TOOLS, 'content')
@@ -42,17 +43,63 @@ def prose_blocks(md):
     return out
 
 
-def credited_opening(md):
-    """Blocks of the credited original opening, which is quoted text rather than our prose.
+PREVIEW_DIR = Path(__file__).resolve().parent / 'previews'
 
-    A chapter whose banner says the opening is Dan's own text must not be scored on his
-    sentences: the register rules are for the writing we add. Returns the set of prose
-    blocks that sit before the first heading when such a banner is present.
-    """
+
+def norm_text(t):
+    t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)
+    t = re.sub(r'\{\{[a-z0-9-]+\|(.+?)\}\}', r'\1', t)
+    t = t.replace('*', '').replace('`', '').replace('#', '')
+    return re.sub(r'\s+', ' ', t).strip().lower()
+
+
+def credited_lines(slug):
+    if not slug:
+        return set()
+    p = PREVIEW_DIR / f'{slug}.txt'
+    if not p.exists():
+        return set()
+    out = set()
+    for line in p.read_text().split('\n'):
+        n = norm_text(line)
+        if len(n.split()) >= 3:
+            out.add(n)
+    return out
+
+
+def credited_opening(md, slug=None):
+    """Prose blocks that are Dan's published text rather than ours."""
     if '::banner' not in md or 'Dan Hollick' not in md:
         return set()
-    pre = md.split('\n## ', 1)[0]
-    return set(prose_blocks(pre))
+    credited = set(prose_blocks(md.split('\n## ', 1)[0]))
+    lines = credited_lines(slug)
+    if lines:
+        for b in prose_blocks(md):
+            n = norm_text(b)
+            if n in lines or any(l.startswith(' '.join(n.split()[:10])) for l in lines):
+                credited.add(b)
+    return credited
+
+
+def our_headings(md, slug=None):
+    lines = credited_lines(slug)
+    count = 0
+    for m in re.finditer(r'^#{1,6} (.+)$', md, flags=re.M):
+        if norm_text(m.group(1)) in lines:
+            continue
+        count += 1
+    return count
+
+
+def boxes_outside_credit(md, slug=None):
+    lines = credited_lines(slug)
+    txt = md
+    if lines:
+        def repl(m):
+            first = norm_text(m.group(1).split('\n')[0])
+            return '' if first and first in lines else m.group(0)
+        txt = re.sub(r'```\n(.*?)```', repl, txt, flags=re.S)
+    return sorted({c for c in txt if c in BOX})
 
 
 def sentences(text):
@@ -72,7 +119,7 @@ def clean_inline(s):
 
 
 def lint(slug, md):
-    opening = credited_opening(md)
+    opening = credited_opening(md, slug)
     blocks = [b for b in prose_blocks(md) if b not in opening]
     prose = []
     italics = bold = 0
@@ -89,8 +136,8 @@ def lint(slug, md):
 
     body = '\n'.join(prose).lower()
     banned = [b for b in BANNED if b in body]
-    boxes = sorted({c for c in md if c in BOX})
-    headings = len(re.findall(r'^#{1,6} ', md, flags=re.M))
+    boxes = boxes_outside_credit(md, slug)
+    headings = our_headings(md, slug)
     questions = sum(s.count('?') for s in all_sent)
 
     mean = statistics.mean(lens) if lens else 0

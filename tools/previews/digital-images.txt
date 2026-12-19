@@ -1,0 +1,58 @@
+PIXELS AND COLOR / DIGITAL IMAGES
+
+3473 WORDS | DAN HOLLICK
+
+Digital images.
+
+How image sensors work, and why they are mostly lying to you about the colors they capture.
+
+╌╌╌╌
+
+I have this theory that digital images are mostly made up - well the colors are anyway. That's because at almost every step in the process of creating a digital image, we are making approximations about color.
+
+Right from the way an image sensor captures color information, to how we store that information in a file, to how we display it on screen, we are making guesses about what the original color looked like.
+
+╌╌╌╌
+
+Capturing images
+
+I always thought that an image was a literal snapshot of a moment in time - an imprint of the photons that were there at that exact moment. Disappointingly, with digital images at least, this isn't quite true.
+
+It used to be true - the way film works exploits a property of silver halide crystals, silver combined with a halogen, that when exposed to light releases electrons. Those electrons combine with silver ions to form dark metallic silver atoms where the film has been exposed to light, creating a negative image. In the dark room, you fix these silver atoms in place and wash away the unused crystals to develop the image.
+
+As you'll see later on, throughout the history of photography color has always been much more difficult to figure out. The problem is that silver halides aren't very sensitive to some wavelengths of light, in fact they are mostly sensitive to blue light, which makes them pretty useless for color photography.
+
+Luckily, we can essentially dye silver halide by mixing it with compounds that are sensitive to specific wavelengths and borrow their sensitivity. We stack multiple layers of crystals, mixed with different color sensitive compounds, and sandwich color filter layers between them.
+
+The top layer is only sensitive to blue light and below it is a layer that blocks any extra blue light from passing through because the silver halide in subsequent layers will always be sensitive to blue light. Below that is the green sensitive layer - which is only exposed to red and green light - with the last red sensitive layer only receiving red light.
+
+Digital camera sensors actually mimic the way film works by exploiting a property of silicon photo-diodes that make them sensitive to photons. In the simplest form, a silicon photo-diode has a positively charged electron well at the bottom and when a photon hits the negatively charged top layer, it causes these electrons to move from the bottom layer to the top layer.
+
+This movement of electrons causes an electric charge to occur, known as a photoelectric effect. The camera sensor has circuitry that can measure this charge and amplify it into a signal. The capacity of electrons in the diode dictate the sensitivity of the sensor and therefore its dynamic range.
+
+In a CMOS3 (Complementary Metal-Oxide-Semiconductor) sensor, each pixel has its own circuitry for measuring this charge, and thus the whole image can be read and captured at once. This wasn't true for earlier CCD2 (Charge-Coupled Device) sensors, which read the pixels in series.
+
+Here's the problem—these silicon diodes are inherently monochromatic because they are only detecting the presence and intensity of photons. They don't know anything about the specific wavelength, and therefore color, of those photons. To get around this, they use something called a Bayer filter1, which is a layer of colored filters that sit above the sensor.
+
+The idea behind the Bayer filter is to separate out different wavelengths of light before they hit the pixel. It's a mosaic of red, green, and blue filters arranged in a very specific pattern. 50% of the filters are green, 25% blue and 25% red and the first row is ordered Green-Red-Green-Red, with the second row being Blue-Green-Blue-Green.
+
+We are more sensitive to the green spectrum and green also has a higher peak luminance. So the idea behind sampling green at twice the frequency is to capture more luminance information.
+
+You might have noticed a new problem. Any given pixel now only knows how much green, red, or blue light has hit it depending on which filter is above it. This means that each channel has an incomplete picture of the image - the red and blue channels only have 25% of the total pixel data they need and the green channel only has 50%, resulting in this patchwork of color data.
+
+So we need to perform a process called demosaicing4, or as I like to call it guessing, to fill in the missing color values for each channel. Yes, half of the color data in a digital image is completely made up or, to use the technical term, approximated. I was genuinely shocked when I first learned this, but this process just leverages the fact that we aren't actually very good at distinguishing between small differences in color.
+
+Where this demosaicing happens is variable, sometimes the camera itself does it, and sometimes your RAW photo editor will do it. There are a bunch of different algorithms for demosaicing and they range in complexity and efficiency. The simplest approach is called Nearest Neighbor Interpolation, where we look at the closest neighboring pixel that has the color we need and copy it. So for a green pixel that needs a blue and red value, we look at the closest red and blue pixels and steal their values.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+CAPTURING IMAGES
+0.00

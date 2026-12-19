@@ -1,0 +1,126 @@
+FONTS AND VECTORS / HOW TO MAKE A FONT
+
+6058 WORDS | DAN HOLLICK
+
+How to make a font.
+
+Everything that goes into making a digital font, from vector outlines to hinting.
+
+╌╌╌╌
+
+Let's get this out of the way - I'm not a type designer. I've never made a typeface, it's way too much work. And this is coming from a guy writing a hundred thousand words about software.
+
+On the face of it, a font is just a collection of vectors for each character and making a font is just the process of painstakingly drawing those vectors. But creating the actual glyphs is sort of the easy part, there's so much more to consider when you have to make those individual characters work with each other, at different sizes, cases and weights.
+
+╌╌╌╌
+
+What is a font?
+
+Type designers are very sensitive about terminology so let's spend some time getting the lay of the land. In practice, people use the terms font and typeface interchangeably but a typeface18 is the family - Inter, in all its weights and styles - and a font7 is a specific instance: Inter Regular at 12pt, or Inter Bold Italic.
+
+From a technical perspective, a font file is a structured database made up of tables. Only one of the tables in this database contains the outline data for each glyph8, which is what we typically think of as the font.
+
+The other tables contain all the stuff that actually makes the font render correctly, like spacing metrics that define how much room each character takes up, kerning11 tables that adjust spacing for specific letter pairs, hinting9 instructions for rendering at small sizes, and metadata like the font's name, license, and supported languages.
+
+The format of this container has evolved significantly over the decades. In the early days of digital type, Adobe created PostScript Type 1 fonts in 1984. These used cubic Bézier curves↗ to describe glyph outlines and became the professional print standard. But they were limited - each font file could only hold 256 glyphs (not nearly enough for many languages) and required two separate files to work.
+
+Apple responded in the late 1980s with TrueType, which used quadratic Bézier curves3 instead. Quadratic curves are simpler (three control points instead of four) but require more points to achieve the same shapes. TrueType's big advantage was its built-in hinting system, which gave type designers precise control over how glyphs snapped to the pixel grid at small sizes. Microsoft adopted TrueType for Windows, and it quickly became ubiquitous.
+
+In the late 1990s, Microsoft and Adobe joined forces to create OpenType - a unified format that could contain either TrueType or PostScript outlines. OpenType was a massive step forward: it supports up to 65,536 glyphs per font (enough for full Unicode19 coverage across dozens of languages), and it introduced layout tables that enable advanced typographic features like ligatures13, small caps, stylistic alternates, and contextual substitutions, all embedded directly in the font file.
+
+The most recent evolution is variable fonts20, which pack an entire design space into a single file. Instead of shipping separate files for Light, Regular, Medium, Bold, and Black, a variable font defines one or more axes - weight, width, slant, optical size - and interpolates10 between master designs at runtime. You can request any point along those axes, not just the predefined stops. This is a huge win for the web, where loading five separate font files for different weights means five separate network requests.
+
+If we dig into the contents of an OpenType font file we can get a sense for just how complex a font is. First we have the glyph tables which have a different format depending on the flavor of font, either TrueType (.ttf) or vanilla OpenType (.otf).
+
+TrueType-flavored fonts use glyf and loca tables. The glyf data is a series of points that describe the shape of the glyph using quadratic Bézier curves. Each point has two parameters: an x,y position and a flag that indicates if the point is on a curve or if it's a control point.
+
+This format is kind of clever. If there are two consecutive on-curve points, that's a straight line. If we have an on-curve → off-curve → on-curve sequence, it forms a quadratic Bézier segment, where the off-curve point is the control point. If there are two consecutive off-curve points, the rasterizer14 inserts a virtual on-curve point halfway between them, which allows us to construct the Bézier segment without explicitly storing every anchor point.
+
+The loca table simply stores the byte offsets for each glyph so the system knows exactly where one glyph ends and another begins.
+
+OpenType-flavored fonts use either a CFF or CFF2 table to store the glyph data. Instead of storing points, a glyph is described by a sequence of drawing operators such as rmoveto, rlineto or rrcurveto. These operators use numbers from a stack to move the draw point the correct amount, very similar to the SVG path data format. Because the numbers are relative, they are smaller and more easily compressed.
+
+The CFF2 format is a modern version of this designed for variable fonts, which adds offsets for the base characters depending on the weight, width or optical size. When the system draws a variable glyph it processes the base points and then adds offsets from these tables based on the current settings.
+
+The glyph data is translated to actual characters using a cmap table which maps them to Unicode character codes. When you type an A your computer recognizes that as U+0041 and looks up the glyph for that character code in the font file.
+
+The head table is a header that contains metadata like the version, global bounding box and the grid scale in Units Per em (UPM). The UPM defines how many font units correspond to one em square6 in the font's design space and allows the renderer to scale the glyphs correctly for different sizes. Typically, this value is 1000 for CFF fonts or 1024 for TrueType fonts.
+
+Next we have the hhea table which is a header that stores the global metrics for the horizontal languages (ltr and rtl). This stores stuff like the maximum ascender2 and descender5 heights and recommended leading12 distances as well as the Max Advance Width, which is the widest glyph in the file. There's an optional vertical version of this table, vhea.
+
+We also have a hmtx table (vmtx for vertical languages) that stores all the specific per-letter spacing data. They define three critical spatial zones mapped to every single glyph in the font: Advance Width / Height, Left Side Bearing (LSB) and Right Side Bearing (RSB).
+
+The Advance Width1 is basically like the bounding box for each letter and is pretty crucial for the system to allocate space accurately when constructing a text run16. The LSB is the amount of left padding in the bounding box and RSB is the right padding, which is usually calculated using the width and the LSB.
+
+There are a few other tables that store the memory requirement for the font (maxp) and the textual information related to the font (name), but the last really important table is the OS/2 table. Its name originally comes from the OS/2 operating system from the late 1980s but today it's used for storing all the information a given operating system or application needs to render the font.
+
+This is where the font weight and width ranges are stored as well as the family style (e.g., Serif, Sans-Serif, Script, Monospace). It also contains the optical alignment information the renderers need to align the text, the x-height21 and cap height4.
+
+More importantly, this table contains a bunch of cross-platform metrics for the font. Because different platforms have different ways of rendering a font they can draw different clipping boundaries. This table has some platform-specific metrics to make that work on Windows, macOS and the web consistently. It also contains the cmap table we spoke about earlier.
+
+Text shaping
+
+When your computer lays out some text it goes through a bunch of steps that we generally call text shaping17.
+
+Before any actual glyphs are rendered, your computer needs to know how to lay out the text by dividing it up into chunks called runs. A single run is a segment of text that shares the same font, size, color and language. If anything changes, like an italicized word in a sentence, the run ends and a new run is started.
+
+Characters are generally classifiable into strong and weak. A strong character is one that strongly belongs to a specific alphabet, like Latin "A" or Greek "Δ", and they tell the renderer what language it belongs to. Weak characters are things like spaces, numbers, and punctuation (like "?" or " "). They don't belong to any specific language and so they don't cause a run to be stopped.
+
+These runs are important because the computer treats them as completely isolated from each other. If a Greek letter is in Run #1 and a Latin letter is in Run #2, the computer cannot create smooth spacing (kerning) between them, because it refuses to look across the border of a run.
+
+After the text has been divided into these runs, each run goes through a 4-step process. The first step is the dictionary lookup, where it takes the Unicode value for A U+0041 and uses the cmap table to get a Glyph ID for that character.
+
+It then takes that ID and checks the GSUB table to see if it needs to make any substitutions to that character based on context. For example, if you type the letters "f" and "i" next to each other, this step automatically swaps those two individual boxes for a single, beautifully merged "fi" ligature box.
+
+After that, it needs to apply any specific spacing rules for pairs of letters using the GPOS table. If it sees a capital T next to a lowercase "o", the GPOS table tells it to slide the "o" leftward so it sits snugly underneath the crossbar of the "T". This is context-aware kerning for letter pairs.
+
+Up until this point, the computer has actually just been moving invisible, empty geometric boxes around but the final step is to actually render the glyphs in those boxes by fetching the data associated with each ID and drawing it at the selected scale. Remember that each glyph has a specific set of sidebearings15 that place it in this box.
+
+When you use a variable font all that happens is the weight is determined at the beginning of this process, before the text is sliced into runs, basically selecting that weight as the font.
+
+This whole process is quite similar to the way HTML and CSS are laid out by your browser. The Unicode text is the raw HTML content, the font selection and colors are the CSS styling, and the 4-step process is the browser building the layout blocks and painting them onto your screen.
+
+Font hinting
+
+Earlier I mentioned that TrueType's big advantage was its built-in hinting system and now we know enough to explain what that actually means. Our glyphs are drawn on a grid of ~1000 units but when text is rendered at small sizes, that entire coordinate system gets squeezed into a handful of pixels.
+
+At 11px, a stem that is 100 units wide works out to just over one pixel and it almost never lands cleanly on the pixel grid. One stem of an H might rasterize as a single crisp column of pixels while the other smears across two gray ones, making the letter look blurry and lopsided.
+
+Hinting is a set of instructions stored in the font that distort the outlines at specific sizes so they snap to the pixel grid before being rasterized. The goal isn't to preserve the true shape of the letter, it's to betray it slightly in exchange for crispness - rounding stems to whole pixel widths, forcing both stems of an H to be identical, and keeping the x-height consistent across every letter on the line.
+
+The two flavors of font handle this very differently. TrueType hints are literally tiny programs, stored as bytecode in the fpgm, prep and glyf tables and executed by a little virtual machine inside the rasterizer. This gives the type designer control over every pixel at every size, and in the era of low-resolution CRTs that control really mattered - fonts like Verdana and Georgia were hand-hinted pixel by pixel, which is a big part of why they were so readable on the screens of the time.
+
+CFF-flavored fonts take a declarative approach instead. Rather than programming the exact result, the font just marks where the important features are - the positions and widths of the stems, plus a set of horizontal alignment zones called blue zones for the baseline, x-height and cap height - and leaves the actual grid-fitting decisions to the rasterizer.
+
+Hinting matters a lot less than it used to. High-resolution displays mean stems are several pixels wide and anti-aliasing smooths over the rest, so macOS ignores most hinting entirely and just renders the faithful outline. Most fonts today are hinted automatically by the font editor or tools like ttfautohint, and hand-hinting has become something of a lost art.
+
+The language of type
+
+Because type design is actually an incredibly old craft, it has its own language of terminology used to describe the various parts and properties of a typeface. In fact, most of these names and concepts come from the physical medium we used long before computers needed to render letters.
+
+The word font itself comes from the French fondre, "to melt/cast", and a font was originally a complete casting of a typeface in one particular size. Each letter was called a sort and they were stored in cases, with the capitals stored in the upper case and the other letters stored in the lower case because they were used more and it was closer.
+
+Typesetters would use thin strips of lead to space rows of letters apart, which is where we get the term leading to describe line spacing. Kerns were pieces of a letter that overhung the metal body to compensate for spacing and now we use kerning to describe the digital process of letter spacing.
+
+Anyway, there are a lot more terms that have very specific meanings in type design.
+
+Sizing and proportions
+
+Each glyph is designed against a reference square area called an Em and when we discussed the contents of the font file earlier, you'll remember that we set the unit scale (Units Per eM) for this area, typically at 1000. Everything we'll come to define is based on this coordinate system but we aren't limited to this area - glyphs can extend outside of the square.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+WHAT IS A FONT?
+TEXT SHAPING
+FONT HINTING
+THE LANGUAGE OF TYPE
+SIZING AND PROPORTIONS
+0.00

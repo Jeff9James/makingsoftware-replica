@@ -1,0 +1,44 @@
+PIXELS AND COLOR / TOUCH SCREENS
+
+1384 WORDS | DAN HOLLICK
+
+Touch screens.
+
+How a screen can be a high resolution display and a precise input device at the same time.
+
+╌╌╌╌
+
+There are so many absolutely bonkers pieces of technology compressed into a smartphone that I think if you truly understood everything happening in your phone, it would drive you slightly mad. A small example of that is the touch screen.
+
+It's not super complicated to understand—just a bunch of layers of transparent electrodes1—but the fact that a screen can be both a high-resolution display and a high-resolution input device at the same time is pretty wild.
+
+╌╌╌╌
+
+If you remember stabbing your finger into an ATM screen to try to get it to work, then you, like me, are old enough to remember an era where touch screens sucked. Probably the biggest innovation of the first iPhone is that it had a touch screen that for the very first time wasn't completely awful to use. In fact, it was actually a joy to use—super responsive and precise with multi-touch gestures like pinch to zoom.
+
+A big part of that is that it was one of the first phones to use a capacitive touch screen, rather than a resistive one. Technically, I think that honor belongs to the LG Prada, which is not a phone that history particularly remembers otherwise. You might be forgiven for thinking that resistive touch displays must, therefore, have been invented first, but that's not true.
+
+It's another case of the superior technology being invented too early, leaving us to use the spongy and clumsy resistive displays for decades.
+
+Resistive touch screens
+
+As you can tell, I'm not a great fan of this technology but let's put my personal vendetta aside for a second and talk about how they work.
+
+The one thing capacitive and resistive touch screens have in common is something called Indium Tin Oxide2, which is a transparent conductive material. Being transparent is super important because it allows us to put thin layers of conductive material above the display.
+
+In a resistive display, there are two conductive layers, each coated with something like Indium Tin Oxide, which is resistive in nature. The top layer is made of something flexible while the bottom layer is rigid, and they are separated by small spacers placed every few millimeters that keep them from touching.
+
+While the screen is powered on, a voltage is applied to the bottom layer. When you touch the screen, you force these two layers to touch and create a closed circuit. This is why you have to actively apply pressure when you interact with them, to make sure that the two layers touch and the circuit completes.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+RESISTIVE TOUCH SCREENS
+0.00

@@ -1,0 +1,23 @@
+AI AND ML / GENERATING IMAGES
+
+72 WORDS | DAN HOLLICK
+
+Generating images.
+
+How diffusion models generate completely novel images out of random noise.
+
+╌╌╌╌
+
+Compared to predicting the next text token, generating images seems like an impossibly difficult task and it still amazes me that we are able to do it at all, let alone with the fidelity current models can achieve.
+
+The mind blowing thing is that they literally create images out of a bunch of Gaussian noise, like a sculptor slowly chiseling a figure out of rock.
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00

@@ -1,0 +1,25 @@
+AI AND ML / NEURAL NETS AND TRANSFORMERS
+
+102 WORDS | DAN HOLLICK
+
+Neural nets and transformers.
+
+How LLMs work: The fundamentals of neural networks and transformers.
+
+╌╌╌╌
+
+At the core of how modern Large Language Models work is an idea that was first described all the way back in 1943, the perceptron. The idea is that we can teach computers how to learn by can mimicking how the human brain works, with artificial neurons connected together in a network.
+
+But if this idea has been around since the Second World War, why has it taken until the last decade for AI to really take off?
+
+This is part one of a three part series explaining how LLMs actually work under the hood.
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00

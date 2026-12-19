@@ -1,0 +1,27 @@
+DATA AND COMPRESSION / ENTROPY AND COMPRESSION
+
+5149 WORDS | DAN HOLLICK
+
+Entropy and compression.
+
+The incredibly clever ways we represent information with as few bits as possible.
+
+╌╌╌╌
+
+I know I say this about a lot of stuff, but compression is truly one of my favorite pieces of computer science. It's just so clever and elegant, and it has such a huge impact on how we use technology every day.
+
+The idea that you can reduce a piece of information down to its smallest possible form, and then reconstruct it perfectly later, is just mind-blowing to me. Not to mention that some of the algorithms we use to do this are just pure genius.
+
+╌╌╌╌
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+0.00

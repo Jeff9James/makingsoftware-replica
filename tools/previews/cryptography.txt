@@ -1,0 +1,76 @@
+DATA AND COMPRESSION / CRYPTOGRAPHY
+
+3438 WORDS | DAN HOLLICK
+
+Cryptography.
+
+Obscuring information in a deterministic way so that only the right people can read it.
+
+╌╌╌╌
+
+Cryptography is the practice of encoding information in such a way that it can only be decoded by an intended recipient, disguising the message to others. So much of what we do online these days just wouldn't be possible without it - allowing us to have at least a modicum of privacy and security when we're using the internet.
+
+╌╌╌╌
+
+What is cryptography?
+
+To get some terminology out of the way, we refer to the message we want to protect as the plaintext11 and the scrambled version as the ciphertext6. The algorithm that converts between the two is a cipher5, and the secret ingredient the cipher needs to do its job is the key9.
+
+The classic example is the Caesar cipher, supposedly used by Julius himself, where you encrypt a message by shifting every letter a fixed number of places down the alphabet. Shift by 3 and "HELLO" becomes "KHOOR" and to decrypt it, the recipient just shifts back by 3. The cipher here is "shift the alphabet" and the key is the number 3.
+
+The obvious problem is that there are only 25 possible keys, so you can break it by just trying them all. We can do much better with a substitution cipher, where instead of shifting the alphabet we scramble it, mapping each letter to some other random letter. Now there are around 400 septillion possible alphabets and trying them all is out of the question, even for a computer.
+
+Unfortunately, there's a shortcut. Letters don't appear in text with anywhere near the same frequency - in English, E makes up about 13% of all letters while Z barely registers. So if you tally up the symbols in a long enough sample of ciphertext, the most common one is probably an E, the next is probably a T, and before long the message reveals itself.
+
+This technique is called frequency analysis7, described by the Arab mathematician Al-Kindi in the 9th century, and it breaks every simple substitution cipher without needing to check any keys.
+
+The history of cryptography from that point on is basically an arms race between cipher makers and codebreakers. Ciphers got more elaborate - the Vigenère cipher used a keyword to shift each letter by a different amount, and held out for three centuries before someone noticed its patterns too.
+
+The Enigma machine mechanized this idea with rotors that changed the substitution alphabet on every single keypress, but the system contained a fatal flaw: an input letter would never be substituted with itself. This meant that eavesdroppers could look for repeated messages, like the word "weather-report" in German, and perform a type of frequency analysis to work out that day's rotor configuration.
+
+Polish mathematicians actually figured this out before the war (you could just buy them) but as the Germans made the machines more complex it became impractical to crack by hand. Eventually Alan Turing and a team at Bletchley Park could reliably break the changing codes every day using a giant electromechanical machine that would test thousands of settings per second, eliminating impossible combinations until the correct daily key was found.
+
+All of this proves the single most important idea in cryptography, known as Kerckhoffs' principle8: a cryptographic system should remain secure even if everything about it, except the key, is public knowledge. If your security depends on the enemy not knowing how your cipher works, you basically have no security. Methods can leak, machines can get captured, people can defect, and so all of the secrecy has to live in the key because it's the only part you can easily change.
+
+This is why modern encryption algorithms are published openly and picked apart by researchers for years before anyone trusts them. An algorithm that has survived decades of the world's best cryptographers trying to break it is a much safer bet than something proprietary and secret.
+
+XOR and the one-time pad
+
+Modern cryptography doesn't work on letters, it works on bits↗, and its favorite tool is the humble XOR13 operation which you might remember from the chapter on boolean operations↗. XOR compares two bits2 and outputs 1 if they are different and 0 if they are the same.
+
+XOR has a property that makes it perfect for encryption, it's reversible. If you XOR your plaintext with a key, you get scrambled ciphertext. XOR that ciphertext with the same key again and the key cancels itself out, handing you back the original plaintext. Encryption and decryption are the exact same operation.
+
+This gives us the simplest cipher imaginable - generate a completely random key that's as long as your message and XOR them together. This is called a one-time pad10, and it's mathematically impossible to break because every bit of the key is random and so the ciphertext is also completely random noise. A given ciphertext could decrypt to literally any message of the same length depending on the key and nothing about the ciphertext tells you which.
+
+Claude Shannon, who you may remember from the chapter on entropy and compression↗, proved this formally in 1949, calling it perfect secrecy. So why aren't we all using one-time pads? Because the requirements are impractical. The key has to be truly random, as long as the message itself, and can never be reused.
+
+If you use the same key on two different plaintexts, the ciphertexts they produce will have a property that can be used to read the plaintexts. If an attacker takes the two ciphers and XORs them together, the key that was used for both of them will be canceled out (anything XORed with itself is zero) leaving the two plaintexts XORed together.
+
+This then becomes a frequency-analysis-style problem, where the attacker can unzip the messages from each other. This actually happened. Soviet intelligence reused pad pages after the Second World War and American codebreakers spent decades happily reading their cables.
+
+But the biggest issue is that both sides need the same pad, which means you need to deliver a key that's as long as the message over some secure channel. And if you have a secure channel for delivering something that big, there would be no need to obscure it anyway.
+
+Symmetric encryption
+
+To solve part of the problem, we need something with a key of a sensible, fixed size that we can use to encrypt any amount of data. This is what modern symmetric ciphers12 do, and the undisputed champion is AES1 (Advanced Encryption Standard).
+
+AES has a pleasingly democratic origin story. In 1997, the US standards body NIST held an open competition for a new encryption standard. All the entrants spent years attacking each other's designs in public, and the winner was an algorithm called Rijndael by two Belgian cryptographers, Joan Daemen and Vincent Rijmen. It became AES in 2001 and now runs inside effectively every phone, laptop, and server on Earth.
+
+AES is a block cipher3, which means it chops your data into 16-byte blocks and scrambles each block using a key of 128, 192, or 256 bits.
+
+The scrambling happens over a series of rounds, and each round does a few simple things - substitute bytes4 for other bytes using a lookup table, shuffle the positions of bytes around, mix the columns of the block together, and fold in material derived from the key. Any single round would be easy to unpick, but AES runs 10 to 14 of them, and the layers compound.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+WHAT IS CRYPTOGRAPHY?
+XOR AND THE ONE-TIME PAD
+SYMMETRIC ENCRYPTION
+0.00

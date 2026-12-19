@@ -1,0 +1,51 @@
+PIXELS AND COLOR / BLENDING MODES
+
+1902 WORDS | DAN HOLLICK
+
+Blending modes.
+
+The maths behind every blending mode you've ever used, and some you haven't.
+
+╌╌╌╌
+
+If you're like me, the main way you've used blending modes in Photoshop or Figma is to just try them all until one looks right. Well that probably isn't going to change after reading this, but at least you'll have a better idea of what they are actually doing under the hood.
+
+Of course, like with anything color related, it contains a lot of math but I promise it's actually pretty simple.
+
+╌╌╌╌
+
+What is a blending mode?
+
+In essence, a blending mode is a way of mixing a new color based on two input colors. More specifically, a blending mode determines how a blend color is blended with a base color. We tend to call the blend the BLEND or SOURCE layer and the base the BASE or BACKDROP layer. For the sake of this chapter, I'll stick with BLEND and BASE.
+
+Ever since the concept of a digital image existed, we've been looking for ways to blend them together and edit them in interesting ways. In 1984, two guys from Lucasfilm, Thomas Porter and Tom Duff, wrote a paper called Compositing Digital Images1 in which they described ways to composite two images together.
+
+In this paper they described 12 composition operations - for any given pixel where two images overlap we can choose one of four possible states for that pixel and the 12 operations are the result of mixing between these different states.
+
+These aren't the blending modes we know today, but they form the basis of all modern blending modes.
+
+Probably the biggest day in blending mode history, came a decade later in September 1994 when Adobe released Photoshop 3.0 which introduced the concept of layers. For the first time, users could stack images onto to different layers without permanently merging them allowing for non-destructive editing.
+
+Photoshop 3.0 launched with 12 blending modes — Normal, Dissolve, Multiply, Screen, Overlay, Difference, Darken, Lighten, Hue, Saturation, Color, and Luminosity, all of which were developed by Thomas Knoll. These blending modes inadvertently became the standard and every graphics editing app that has come since uses a reverse engineered version of these.
+
+These early blend modes were heavily inspired by their physical analogue, the dark room, where the amount of light you introduced to a piece of film could lighten or darken the final result. We typically group them by the dark room effect they were designed to mimic:
+
+Over the years we've added some blending modes to this list but they still all fit into the same categories. Let's dig into how each of them actually work and what makes them different from each other.
+
+Darken and Lighten
+
+Darken and Lighten are the simplest blending modes and, as their names suggest, they just produce a slightly darker or lighter new color. First, we split the blend and base layers up into their RGB2 components and compare them against each other. In the case of Darken, we select whichever one of the two is components is darker and create a new color with those values.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+WHAT IS A BLENDING MODE?
+DARKEN AND LIGHTEN
+0.00

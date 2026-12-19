@@ -1,0 +1,25 @@
+AI AND ML / EMBEDDINGS AND ATTENTION
+
+111 WORDS | DAN HOLLICK
+
+Embeddings and attention.
+
+How LLMs work: Encoding meaning with embeddings, and attention.
+
+╌╌╌╌
+
+One of the most difficult parts of human language is that a word's meaning changes depending on the other words around it. We often use the same word to express multiple distinct ideas, and we intuitively understand which idea is being expressed because we just know it.
+
+So how the hell do you teach a computer to understand the vagaries of language and encode the various meanings of any given word? Well the answer is delightfully elegant, if not a bit difficult to wrap your head around.
+
+This is part three of a three part series explaining how LLMs actually work under the hood.
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00

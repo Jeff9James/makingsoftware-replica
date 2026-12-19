@@ -1,0 +1,61 @@
+3D AND GRAPHICS / BLURS, NOISE AND OTHER EFFECTS
+
+2803 WORDS | DAN HOLLICK
+
+Blurs, noise and other effects.
+
+Using kernel convolution to create blurs, sharpen images and add noise.
+
+╌╌╌╌
+
+Have you ever wondered why we call it a Gaussian blur4? How are shadows actually rendered by the browser? What is dithering3? How do we generate noise?
+
+All of these effects are based on some pretty simple techniques - taking a set of pixels and manipulating them in some way. But the results can be pretty stunning.
+
+╌╌╌╌
+
+Kernel convolution
+
+If you've been poking around some of the other chapters, especially the ones to do with images and interpolation5, you'll recognize the concept of kernel convolution2. It crops up a bunch when talking about images and signal processing because it's quite a useful tool for transforming sequences of numbers.
+
+Imagine we have a sequence of numbers, maybe they represent the pixel intensities in a row of an image, and we have another sequence of three numbers which is called a kernel6. The idea is that we can slide this kernel across our sequence and every time we stop on a new pixel, we multiply the values that fall into the window by the kernel and sum the result.
+
+This process, of moving the kernel, multiplying the values by the weights of the kernel and summing the result to produce a new sequence is called kernel convolution. The values and size of the kernel depend on how we want to transform the original data.
+
+If we create a kernel and make the weights add up to one, we can slide this kernel over the data to produce a rolling average, effectively smoothing any steep changes.
+
+We can also do this for two dimensional data like images, the only difference is our kernel is also 2D. Instead of sampling data from the left and right of the target pixel, we sample data from all directions. We call the size of this kernel its radius and changing the size changes the number of neighbors that are included in the calculation.
+
+Obviously, this gets a bit strange when we are near the edges where we don't actually have values to contribute to the calculation. We basically have two options: we can just use 0 for those values or we can use the data we do have to fill in the blanks. We can extend the edge values out, or reflect the whole block - it's up to us to decide what works best for the convolution we are doing.
+
+If you've been paying close attention, you might have also started to wonder how we handle kernels with even lengths which don't have a center point. Well, typically we set an anchor point and use the value that falls under that point as the center of the kernel. As long as we do this consistently, it doesn't matter which side of the anchor point we use.
+
+Kernel convolution forms the basis of a few different image effects, most notably any sort of blur, but we also use it to process images for computer vision - pulling out edges and other features.
+
+Blurs
+
+The averaging kernel we spoke about earlier is actually a box blur1 kernel which is a very simple kind of blur. All the weights in our kernel are equal and add up to 1 so the bigger the radius the smaller the impact of each neighbor on the calculation. A 5x5 box blur kernel has the value 1/25 in every cell - each output pixel is just the average of itself and its 24 neighbors.
+
+Box blurs are fast and simple but they produce pretty harsh results because every pixel in the kernel contributes equally regardless of how far it is from the center.
+
+A Gaussian blur fixes this by weighting the kernel values according to a Gaussian (bell curve) distribution - pixels closer to the center contribute more than pixels at the edges. The values of the kernel still all add up to 1 but the result is a much smoother, more natural-looking blur.
+
+There are two variables that control the strength of the blur: the size of the kernel and the standard deviation of the Gaussian distribution (sigma). But larger kernels are more expensive because there are more multiplications per pixel. A 3x3 kernel requires 9 multiplications for every single pixel in the image but a 20x20 kernel means 400 multiplications.
+
+There's a clever trick that makes Gaussian blurs much faster: because the Gaussian function is separable, we can split a 2D blur into two 1D passes. Instead of convolving with a 20x20 kernel, we first blur horizontally with a 1x20 kernel and then blur the result vertically with a 20x1 kernel. The result is identical but we only need 40 operations per pixel instead of 400.
+
+This is actually how most blur implementations work in practice, including CSS filter: blur() and the blur filters in Photoshop. As long as the kernel is symmetric it can usually be separated.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+KERNEL CONVOLUTION
+BLURS
+0.00

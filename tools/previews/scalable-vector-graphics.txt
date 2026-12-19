@@ -1,0 +1,121 @@
+FONTS AND VECTORS / SCALABLE VECTOR GRAPHICS
+
+4411 WORDS | DAN HOLLICK
+
+Scalable Vector Graphics.
+
+Everything you ever wanted to know about SVG, and a lot you didn't.
+
+╌╌╌╌
+
+There's basically no reason to be able to read or write SVG code directly - that's a job for vector editing software like Figma or Illustrator. But I think it's still useful to understand how SVG works under the hood, especially if you ever need to tweak something that your vector editor can't do for you.
+
+It's also an incredibly powerful format that can do way more than just static icons. You can create animations, interactive graphics, and even really complex image filters.
+
+╌╌╌╌
+
+An incomplete history of SVG
+
+In the early days of the web, if you wanted any kind of graphic displayed on your website you used a raster file like a JPEG or a GIF. If you needed an icon, you used an image - if you remember using the internet back then you'll know that means it loaded in slowly, line by line.
+
+The only way around this at the time was to use something like Macromedia Flash which allowed you to embed scripted vector files into your website. The bummer is that the end-user needed to install a Flash plugin in their browser to be able to view it which seems insane to say now but this is how large parts of the internet worked for ages. Flash lived on long after the invention of the SVG format and it only really died off because Apple never supported it on iOS, making devs look for alternatives.
+
+Anyway, in the late 90s there was clearly a demand for the W3C to add a vector format to the web and a few companies, growing impatient, created their own proposals and specs. Two of the most notable were Vector Markup Language (VML), developed by Microsoft, Macromedia, HP, and Autodesk, and Precision Graphics Markup Language (PGML), developed by Adobe, IBM, Netscape, and Sun Microsystems.
+
+VML was designed primarily as a way to convert stuff like a Microsoft Word Document into HTML, using CSS for positioning, and was implemented in Internet Explorer already. Part of that interchange was a vector format that used a micro syntax to draw paths.
+
+PGML was based off PostScript, which is a layout and rendering engine that Adobe invented, mainly for print but later adapted for the PDF format. PGML was aimed at preserving graphical fidelity with a strict floating-point coordinate system, favoring precision over brevity or transmission size.
+
+In the end, the W3C looked at all of the submissions and said "thanks, but no thanks", choosing to develop its own spec by cherry picking the best parts of each proposal. Like with every open standard, they had to make tradeoffs when making design decisions. One of those was choosing to use XML, which prioritized interoperability over pure raw file size efficiency.
+
+Extensible Markup Language (XML) is an open markup language that allows you to define a schema that the markup can be validated against. This is why SVGs include the xmlns="http://www.w3.org/2000/svg" attribute - this defines the namespace for the XML and validates it against the SVG specification.
+
+This was an important decision - XML is a human readable text file, with nodes for each element. These nodes create nodes in the DOM which mean they are scriptable just like any other HTML element. They can also expose semantic information for screen readers so unlike other image formats, they aren't just a black box.
+
+Initially, SVGs had to be embedded in web page with a <object>, <embed> or <iframe> but the spec was later added to the HTML5 parser which meant you could inline them directly in your HTML. This also enabled direct control over the styles and states with CSS rather than relying on attributes like fill=red or inline styles like style="fill:red"
+
+It's easy to take this all for granted now, but it was a long slow path to the full integrated vector format we have today.
+
+Viewport and viewbox
+
+One of the most powerful, and simultaneously confusing, aspects of the design of SVG is the coordinate system. It's designed to make SVGs responsive and there are two distinct concepts that make this work.
+
+First, there is the viewport1 which is the area that is allocated to the SVG on the page usually by CSS but also by the width and height attributes of the SVG. The common metaphor for the viewport is a window onto the SVG canvas which could conceivably be much larger than the viewport.
+
+The viewport sets the default coordinate system for the SVG, starting from the top left corner of the viewport. If we specify a width and height, width="40" height="24" the viewport size will be 40 x 24 pixels and this will be the default coordinate system for the SVG.
+
+The next concept is the viewbox which is essentially a way of overriding the default coordinate system for the SVG by creating a user space coordinate system. When you specify the viewbox you set four numbers, viewBox="0 0 40 24", and those four numbers correspond to the following parameters:
+
+The x coordinate of the top-left of the viewbox
+The y coordinate of the top-left of the viewbox
+The width of the viewbox
+The height of the viewbox
+
+Let's start with the first two - these effectively set the origin of the 'window' onto the SVG canvas by setting the x and y coordinates of the top-left corner of the viewbox in viewport units.
+
+We can set these to be negative too, so a viewbox like this viewBox="-3 -2 40 24" will move the origin of the viewbox to the point -3 -2 in viewport units.
+
+If we imagine the SVG as an infinite canvas, setting the origin is like panning around the canvas which effectively crops anything outside of the viewport.
+
+The width and height of the viewbox establish the scale of the coordinate system used by all the shapes in the SVG. In our example so far, the width and height of the viewbox have matched the width and height of the viewport. This means for every 1px of the viewport we have 1 viewbox, or user, unit.
+
+If we change the viewport size to 20px by 12px, each viewport unit is 2 actual screen pixels which effectively scales the SVG by a factor of 2. This is what enables SVG to be responsive, we can decouple the viewport size from the scale of the coordinate system.
+
+If we shrink the viewbox size to 80px by 48px, each viewport unit is 0.5 screen pixels, scaling by 0.75.
+
+So that all makes sense because we've kept the numbers nice and simple, and more importantly we've kept the aspect ratio of the viewport and viewbox the same. If we change the aspect ratio of the viewbox to be 0 0 40 12, you'd expect that the heart will be sort of squashed because the x-axis scale is different from the y-axis scale.
+
+This doesn't happen because by default viewbox tries to preserve its internal aspect ratio and fit the viewbox into the viewport. This is handled with an attribute called preserveAspectRatio that allows us to set the anchor point and the cropping behavior. If we set this to none, we get the scaling behavior we expected earlier.
+
+Like I mentioned, the first parameter of the preserveAspectRatio sets the anchor point for the x and y coordinate, each with three options min, mid, and max. If you imagine a 3 vertical lines and 3 horizontal lines drawn over the viewbox, we can move the anchor point to any intersection on this grid.
+
+By default this aspect ratio anchor point is set to XMid YMid which is the mid point for both x and y, which means the middle of the viewbox is aligned with the middle of viewport. If we set it to the XMax YMid, then the right edge of the viewbox aligns to the right edge of the viewport, sort of like right: 0 when using absolute position in CSS. Here's what each combination looks like.
+
+The second parameter in preserveAspectRatio sets the scaling behavior. By default, it is set to meet which automatically scales the viewbox to meet the size of the viewport while preserving its aspect ratio. This is sort of like when you set an image to fit it's container.
+
+The other option here is slice, which behaves more like fill in image terms. This scales the viewbox so that it fills the viewport while preserving the aspect ratio. In practice this allows the viewbox to be cropped by the viewport which won't happen with meet.
+
+Shapes and paths
+
+There are 7 main primitives for drawing shapes and paths with SVGs:
+
+<rect> - a rectangle from the top left with width and height.
+<circle> - a circle with a radius from a center point.
+<ellipse> - an ellipse with two radii from a center point.
+<line> - a line between two points.
+<polygon> - a closed shape of connected line segments.
+<polyline> - an open shape of connected line segments.
+<path> - an arbitrary path.
+
+The core shape elements are pretty straight forward, we set their coordinates and sizes with some attributes in user units which positions them in the viewbox. We can set these as absolute units or we can set them as relative percentage units so that their size is always relative to the width and height of the viewbox.
+
+The interesting element is here <path> which allows us to draw any shape we want. We can actually recreate any of the other shape primitives using <path> making it by far the most versatile element. It takes one primary attribute d, or data, that is a series of draw commands and the way these commands work is quite clever.
+
+Each draw command uses a letter of the alphabet, followed by a series of numbers. The letter is basically a function call, telling the renderer which command to use, and the numbers are the parameters being passed to that function. If you know a little bit about these commands, you can actually start to read SVG path data.
+
+Command Type	SVG Command	Description
+Move	M / m	Moves the pen without drawing.
+Line	L / l	Draws a straight line.
+Quad Curve	Q / q	Curve with one control point.
+Smooth Quad Curve	T / t	Curve with automatic control point.
+Cubic Curve	C / c	Curve with two control points.
+Smooth Cubic Curve	S / s	Curve with automatic control point.
+Arc curve	A / a	A curve segment of an ellipse or circle.
+Close Path	Z / z	Closes the shape with a straight line.
+
+The best analogy for the way these commands works is imagine you are drawing something by hand with a pen on paper but you are following some instructions. You start at the origin and each instruction tells you what to draw and where your pen should be at the end of that instruction. The next instruction assumes you are in the right place, so it doesn't tell you where you should be.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+AN INCOMPLETE HISTORY OF SVG
+VIEWPORT AND VIEWBOX
+SHAPES AND PATHS
+0.00

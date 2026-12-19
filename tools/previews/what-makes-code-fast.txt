@@ -1,0 +1,99 @@
+CODE AND COMPILATION / WHAT MAKES CODE FAST?
+
+3231 WORDS | DAN HOLLICK
+
+What makes code fast?
+
+How to think about performance in terms of time or space complexity and trading one for the other.
+
+╌╌╌╌
+
+How do we think about the performance of code across thousands of different programming languages running on arbitrary hardware? Well, we have ways of thinking about the speed of code in a theoretical way but as we'll see there's a difference between code that's fast in theory and code that is fast in the real world.
+
+╌╌╌╌
+
+Time complexity
+
+Before we can evaluate the performance of a piece of code we need to figure out a way to measure it in a uniform way. Measuring the time a program takes to execute might be directionally correct but it's actually fairly crude.
+
+The same program will run at completely different speeds on different hardware but it will also run at different speeds on the same hardware under different conditions, like thermal throttling. Even under ideal conditions on the same hardware we'll get slightly different durations every time it runs.
+
+The duration of a program in seconds is a proxy for the thing we are actually interested in, which is the number of steps it takes. If a program loops over a list of 10 items and does one thing to each of them, that's 10 steps regardless of what machine it runs on. The underlying hardware dictates how quickly each step happens but the program dictates how many steps are required.
+
+We also don't actually care how many steps a program requires on its own, rather we are interested in how the number of steps grows as the input size grows. If it takes a hundred steps to iterate through a list of a hundred items, that doesn't really matter because you have to do the work at some point. But what happens to the number of steps if you suddenly double the input?
+
+Put differently we care about the relationship between the input size and the number of steps, not the actual numbers involved in either. This is a hardware-agnostic way of describing the performance of algorithms and programs known as time complexity5 and we use something called Big O notation2 to describe it.
+
+The O here stands for Order (Ordnung in the original German) because the notation is designed to show the order of a function's growth rate. More specifically it describes the worst-case upper bound of an algorithm's time complexity relative to the input size (n).
+
+Because it's only concerned with the order, Big O is deliberately imprecise. If an algorithm takes exactly 2n + 3 steps, we just describe it as O(n). We throw away any constants or smaller terms because they don't matter when n gets really big. By the time n is a million, the difference between n and 2n + 3 is a rounding error on the chart, but the difference between n and n² is the difference between a million steps and a trillion.
+
+In other words, Big O doesn't tell you how fast an algorithm is rather it tells you the shape of the curve as it scales and we typically classify these curves into the following:
+
+Notation	Name	Meaning
+O(1)	Constant	The time stays exactly the same, no matter how big the data gets.
+O(log n)	Logarithmic	The time grows very slowly, for example by cutting the problem in half at each step.
+O(n)	Linear	The time grows in direct proportion to the size of the data.
+O(n log n)	Linearithmic	Linear work repeated a logarithmic number of times, the cost of good sorting algorithms.
+O(n²)	Quadratic	The time grows with the square of the data size, common in nested loops.
+O(1) - constant time
+
+An O(1) algorithm takes the same number of steps no matter how big the input is. The classic example is looking up an item in an array1 by its index: because arrays store their items in one contiguous block of memory, the computer can calculate exactly where item 500 lives and jump straight to it. It doesn't matter if the array has ten items or ten million, the lookup time is constant.
+
+O(log n) - logarithmic time
+
+With logarithmic algorithms the time grows by a small additional amount as the input grows. The classic example of this is the binary search3 algorithm which halves the search space with every step.
+
+Because the search space halves with every step, doubling the input only adds one extra step which makes this an incredible algorithm at scale. Searching a sorted list of a thousand items takes at most 10 steps. A million items takes 20. A billion items takes about 30.
+
+This is what makes databases fast at scale. Their indexes are actually trees designed so every lookup is a walk from the root that halves the search space at each level.
+
+The word doing the heavy lifting here is sorted. Binary search only works if our entries are already in some sort of order and the process of sorting a list is far from free.
+
+O(n) - linear time
+
+Linear algorithms grow linearly with input typically because they need to process each item in the input once. Doubling the input doubles the number of steps required.
+
+Classic examples of this are things like summing numbers in an array or counting the occurrences of a word in a passage of text. Both things where the very nature of the problem requires visiting every item in a list and checking it.
+
+But sometimes an O(n) is a consequence of the data being unsorted. Some tasks, like finding the biggest number in an array or counting the occurrences of a word can be done much faster if the list is sorted along those properties.
+
+O(n log n) - linearithmic time
+
+Speaking of sorting, linearithmic (which I honestly thought was just a made-up word) algorithms are those where linear work is repeated a logarithmic number of times. This is maybe a bit confusing but a great example of this is the merge sort4 algorithm, one of the better sorting algorithms in terms of time complexity.
+
+To sort our list, we split it in half and then split those segments in half again. We do this recursively until we can't divide any further and we only have individual items.
+
+Then we merge the halves back together, sorting them each time we perform a merge. This slowly builds the list back in sorted order.
+
+The time complexity of this comes from the two parts of the algorithm. The first part is the number of times you can halve a list of size (n) before you get to single items, which is log₂ n. This means the number of divisions grows slowly as the list increases. A list of 8 items is 3 levels, a list of 1,000 items is about 10 levels, and a list of 1,000,000 is about 20 levels.
+
+The second part comes from merging the levels back together where we need to visit every item in the list at least once, which costs O(n). If we multiply these two costs together, we get O(n log n).
+
+So if sorting reliably costs O(n log n), is it worth sorting a list just so you can binary search it? Well if you're searching once, the sort costs more than the scan it saves. If you're searching over and over again, you pay the sorting cost once and every search afterwards is nearly free.
+
+O(n²) - quadratic time
+
+Quadratic algorithms compare everything with everything else, and they're almost always a nested loop. Humans don't have a natural intuition for how these types of problems scale.
+
+A good example is the birthday paradox where we consider how many people would need to be in a room for the odds of any two sharing a birthday to be above 50%. Intuitively, you'd think there would need to be around 180 (365/2) people but the answer is actually about 23.
+
+Let's scale it down. If there are only 2 people in this room we can work out the probability of them sharing a birthday to be around 1 in 365 (~0.27%). If we add another person, instead of making one comparison we need to make three - which makes the probability 3x higher (~0.82%).
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+TIME COMPLEXITY
+O(1) - CONSTANT TIME
+O(LOG N) - LOGARITHMIC TIME
+O(N) - LINEAR TIME
+O(N LOG N) - LINEARITHMIC TIME
+O(N²) - QUADRATIC TIME
+0.00

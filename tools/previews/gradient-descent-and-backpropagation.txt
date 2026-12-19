@@ -1,0 +1,25 @@
+AI AND ML / GRADIENT DESCENT AND BACKPROPAGATION
+
+87 WORDS | DAN HOLLICK
+
+Gradient descent and backpropagation.
+
+How LLMs work: Training neural networks using gradient descent and backpropagation.
+
+╌╌╌╌
+
+How do neural networks actually learn? You'll often hear people say that we tweak the weights and biases based on some cost function, and intuitively this makes sense, but if you really interogate that thought it's pretty vague.
+
+What is this cost function? How do we know which of the millions and billions of weights and biases to adjust, and in which direction?
+
+This is part two of a three part series explaining how LLMs actually work under the hood.
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00

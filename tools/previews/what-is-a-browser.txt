@@ -1,0 +1,23 @@
+NETWORKING AND THE WEB / WHAT IS A BROWSER?
+
+103 WORDS | DAN HOLLICK
+
+What is a browser?
+
+The inner workings of one of the most complex pieces of software you use on a daily basis, your web browser.
+
+╌╌╌╌
+
+I feel pretty confident in saying that the browser you are using to read this article is the most complex piece of software you use on a daily basis. It is essentially an entire operating system running inside another operating system.
+
+At it's core, a browser is an engine for parsing HTML, CSS and JavaScript, and rendering web pages according to a set of standards. That would be complex enough on its own, but they also have to handle networking, security, caching, executing JavaScript - and they need to do all of this super, super fast.
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00

@@ -1,0 +1,66 @@
+FONTS AND VECTORS / BOOLEAN OPERATIONS
+
+3210 WORDS | DAN HOLLICK
+
+Boolean operations.
+
+Using logical operations to combine shapes and create complex vector graphics.
+
+╌╌╌╌
+
+Have you ever wondered what actually happens when you combine two shapes in Figma or Illustrator? Or what the difference is between a union and an exclusion? These are all examples of Boolean operations, which are a fundamental part of how vector graphics work.
+
+They are called Boolean operations because they are based on the principles of Boolean algebra1, which is a branch of mathematics that deals with logical operations. They are actually the very same operations that make your computer work at a fundamental level.
+
+╌╌╌╌
+
+Boolean algebra
+
+I'm no mathematician, so forgive me for what might end up being a bit of a ham fisted explanation but Boolean algebra is a branch of algebra that deals with sets.
+
+You can think of sets as classes of things - the actual things don't matter as much as the fact that they all share some fundamental property that groups them together. In traditional algebra we care about numbers or quantities but in Boolean algebra we really only care about membership to a set.
+
+Imagine for a second, a parking lot full of cars, we can divide the cars into different sets based on some quality they share. We can put all the electric cars into set E, all the petrol (gas, if you are American) cars into set P and all the hybrids into set H.
+
+We can also divide them on other qualities - all the front-wheel drive cars in set F, all the rear-wheel drive in set R and the all-wheel drive cars into set A. Of course, they can have different colors too but let's imagine they are all yellow Y or blue B.
+
+In traditional algebra when we use the + operator we add quantities together but in Boolean algebra + creates unions3 of sets. So if we want to find all the cars with some form of electrification we can write E + H.
+
+The x operator finds intersections2 between sets, or put differently where two sets overlap. So to find all the yellow petrol cars we can create an intersection with P x Y or PY for short.
+
+Somewhat unintuitively, if we want to represent all of the cars in the parking lot, or the universe of cars, we use the number 1 in the equation, so Y + B = 1. To subtract a set we use the - operator, so if we want all the yellow cars we could write 1 - B.
+
+Of course, we can have some mutually exclusive sets and to represent an empty set we use 0. Because all our cars are either blue or yellow the intersection of those two sets is empty, B x Y = 0. In some ways this behaves like normal algebra, the intersection of no cars and yellow cars is no cars, 0 x Y = 0 and the intersection of all cars and yellow cars is yellow cars 1 x Y = Y.
+
+But other times it behaves differently, for instance the union of all cars and yellow cars is all cars 1 + Y = 1. This makes sense when you think about it, you can't exceed the number of cars in the parking lot. Similarly the intersection of yellow cars and yellow cars is, well, yellow cars Y x Y = Y. Again, it makes sense in Boolean algebra but looks a little weird.
+
+If you're a programmer, you already recognize these concepts because they are deeply ingrained in the way programming works. The main difference is programming doesn't use these operators, they would obviously conflict with traditional algebra, and instead we use the terms like AND, OR, and NOT.
+
+If we treat our parking lot like a database where we want to fetch the registration plates of cars that meet our search criteria, we can use these terms to describe our query. OR is a union, so to fetch all the blue cars and all the rear-wheel drive cars we would return B OR R.
+
+AND is an intersection, so B AND R would fetch only cars that are blue and rear-wheel drive.
+
+And NOT can be used as a subtraction, so to fetch all the blue cars we can return NOT Y.
+
+We can, of course, combine these filters together using parenthesis to indicate the order that operations should take place. So to fetch all the front-wheel drive cars with some electrification that aren't yellow we can write ((E OR H) AND F) NOT Y.
+
+There's an easier way to visualize these operations, if we think of membership to a set as either being true or false we can describe the OR (union) operator in this table.
+
+There are four possible states for the output, depending on the value of the input. The output is true when either of the inputs are true and false when neither of the inputs is true. This is, of course, a union.
+
+We can substitute true and false with 1 and 0 respectively to slightly alter the table. The result is now 1 when both the inputs are 1 and 0 if either input is 0.
+
+The AND (intersect) operator table looks as follows, where the output is 1 only when both of the inputs are 1 and for all other cases it is 0.
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+BOOLEAN ALGEBRA
+0.00

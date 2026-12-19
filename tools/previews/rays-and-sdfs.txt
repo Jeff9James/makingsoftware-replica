@@ -1,0 +1,27 @@
+3D AND GRAPHICS / RAYS AND SDFS
+
+1957 WORDS | DAN HOLLICK
+
+Rays and SDFs.
+
+Using rays and signed distance fields to draw complex 3D shapes without any models.
+
+╌╌╌╌
+
+We know from the chapters so far that GPUs1 think in triangles and so we build complicated geometries out of meshes of triangles. But it takes a lot of data to store all those vertices5 and pass them between shader3 stages.
+
+Well, turns out we can use a clever piece of maths called a Signed Distance Function4 combined with a technique called raymarching2 to render shapes without the overhead of storing meshes.
+
+╌╌╌╌
+
+This chapter is locked — get early access to read it or log in here.
+
+$99
+
+GET EARLY ACCESS
+
+Want some free chapters? Join the mailing list
+
+╌╌ END ╌╌
+
+0.00

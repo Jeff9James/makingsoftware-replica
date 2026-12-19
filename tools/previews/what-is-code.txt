@@ -1,0 +1,23 @@
+CODE AND COMPILATION / WHAT IS CODE?
+
+2163 WORDS | DAN HOLLICK
+
+What is code?
+
+How do we go from bits and bytes, to high level programming languages that we can actually understand?
+
+╌╌╌╌
+
+Before we can understand how code runs, we first need to understand what code actually is. At its most basic level, code is just a set of instructions that a computer can understand and execute.
+
+These instructions are typically written in a programming language - which is an abstraction that allows us to express the instructions in a way we can easily read. But why are there so many different programming languages? And what makes some of them better suited to certain tasks than others?
+
+╌╌╌╌
+
+This chapter isn't ready yet — sign up to the mailing list for updates when it's released.
+
+JOIN MAILING LIST
+
+╌╌ END ╌╌
+
+0.00
