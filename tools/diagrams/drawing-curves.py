@@ -431,4 +431,12 @@ def figs():
         d.text(ox + 250, 620, ['1. THE CORNER', '2. A CIRCLE OF RADIUS R', '3. THE TANGENT POINTS', '4. THE ARC BETWEEN THEM'][i], 15)
     f['arc'] = d
 
+    try:
+        import os as _os, sys as _sys
+        _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+        _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+        import dc_extra
+        dc_extra.add(f)
+    except Exception as _e:
+        print('extra figures failed:', _e)
     return f

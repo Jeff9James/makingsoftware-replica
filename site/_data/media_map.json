@@ -1209,5 +1209,19 @@
  "/diagrams/generating-images/alphabar.png": "/media/dg-generating-images-alphabar.png",
  "/diagrams/generating-images/lora.png": "/media/dg-generating-images-lora.png",
  "/diagrams/generating-images/tokens.png": "/media/dg-generating-images-tokens.png",
- "/diagrams/generating-images/seam.png": "/media/dg-generating-images-seam.png"
+ "/diagrams/generating-images/seam.png": "/media/dg-generating-images-seam.png",
+ "/diagrams/drawing-curves/decasteljau.png": "/media/dg-drawing-curves-decasteljau.png",
+ "/diagrams/drawing-curves/bernstein.png": "/media/dg-drawing-curves-bernstein.png",
+ "/diagrams/drawing-curves/quadvcubic.png": "/media/dg-drawing-curves-quadvcubic.png",
+ "/diagrams/drawing-curves/continuity.png": "/media/dg-drawing-curves-continuity.png",
+ "/diagrams/drawing-curves/arclength.png": "/media/dg-drawing-curves-arclength.png",
+ "/diagrams/drawing-curves/offset.png": "/media/dg-drawing-curves-offset.png",
+ "/diagrams/drawing-curves/joins.png": "/media/dg-drawing-curves-joins.png",
+ "/diagrams/drawing-curves/pentool.png": "/media/dg-drawing-curves-pentool.png",
+ "/diagrams/drawing-curves/flatten.png": "/media/dg-drawing-curves-flatten.png",
+ "/diagrams/drawing-curves/fillrule.png": "/media/dg-drawing-curves-fillrule.png",
+ "/diagrams/drawing-curves/comb.png": "/media/dg-drawing-curves-comb.png",
+ "/diagrams/drawing-curves/pathsegs.png": "/media/dg-drawing-curves-pathsegs.png",
+ "/diagrams/drawing-curves/fourcubics.png": "/media/dg-drawing-curves-fourcubics.png",
+ "/diagrams/drawing-curves/spline.png": "/media/dg-drawing-curves-spline.png"
 }

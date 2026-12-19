@@ -127,6 +127,8 @@ This is exactly what the `S` command in an SVG path does for you: it mirrors the
 
 The circle is the easy case because it has a closed form. Every point on it is a fixed distance from the centre, so drawing one is a matter of walking an angle and computing a sine and cosine. Almost nothing else in a drawing tool has a closed form, which is why the rest of this chapter is about the curve that does not need one.
 
+::fig /diagrams/drawing-curves/fourcubics.png | A circle drawn as four cubic segments, which is what every vector format does. | 2400x760
+
 A rectangle with rounded corners is really four straight lines and four quarter circles, and the drawing tool builds it by trimming the lines back by the radius and joining the ends with arcs. That is why the radius cannot be larger than half the shorter side. Once it is, the arcs overlap and the shape has to decide what to do, and different tools make different choices, which is why a card with a very large radius looks different in Figma, CSS and Illustrator.
 
 A Bezier curve is defined by control points, and the reason it is the standard is that it is easy to evaluate, easy to split, easy to join and easy to bound. Those four properties matter more than any aesthetic, and a curve family that has three of them and not the fourth tends not to survive in a drawing tool.
@@ -135,23 +137,41 @@ The cubic has four points: a start, an end and two handles. The curve starts at 
 
 De Casteljau's algorithm is the clearest way to evaluate one, and it is nothing but repeated linear interpolation. Take the three lines between the four points, and put a point at the same fraction along each. That gives three points. Take the two lines between those and put a point at the same fraction along each. That gives two points. Take the line between those two and put a point at the same fraction, and that is the point on the curve. Do it for every fraction between zero and one and you have the curve.
 
+::fig /diagrams/drawing-curves/decasteljau.png | Three levels of interpolation, and the last one lands on the curve. | 2400x900
+
 The algorithm is worth knowing because it explains three things at once. It explains why the curve is smooth, since every step is a linear interpolation and linear interpolations do not introduce corners. It explains why the curve stays inside the shape formed by its control points, since every interpolated point is between two points that were already inside. And it explains how to split a curve, since the intermediate points from one evaluation are exactly the control points of the two halves.
 
 The polynomial form is what the hardware actually evaluates. The same curve is written as a weighted sum of the four control points, where the weights are the Bernstein polynomials, and the weights for a given fraction sum to one. That is the form a shader uses, because it is four multiplies and three adds rather than six interpolations, and it is the form the SVG specification describes.
 
+::fig /diagrams/drawing-curves/bernstein.png | The four Bernstein weights over the whole curve. They sum to one at every t. | 2400x800
+
 Quadratic curves have three points and are what a TrueType font uses for its outlines. Cubic curves have four and are what PostScript, SVG and every modern design tool uses. The reason the cubic won is that a quadratic cannot represent an S shape with a single segment, so a font needs more segments to describe a letter and a designer needs more clicks to draw a curve.
+
+::fig /diagrams/drawing-curves/quadvcubic.png | One quadratic and one cubic with the same endpoints. Only the cubic can make an S. | 2400x820
 
 Continuity is the property that makes a chain of curves look like one curve. Two segments meeting at a point are continuous in position, which is called C zero. They are continuous in direction if the incoming and outgoing handles are collinear, which is called C one and is what a pen tool enforces when you drag through a point. They are continuous in curvature if the handles also have the right lengths, which is called C two and is what a spline solver arranges automatically.
 
+::fig /diagrams/drawing-curves/continuity.png | Three joins with three amounts of continuity. | 2400x760
+
 That distinction explains a lot of what looks wrong in a drawing. A shape made of C zero joins looks like a series of straight-ish segments with visible corners in the shading, even when the outline seems smooth. A shape made of C one joins looks smooth in the outline and still has a subtle kink in the curvature, which shows up as a highlight that changes direction abruptly. Only a C two join is smooth in every derivative, and that is why a font designer spends so much time on handle lengths.
+
+::fig /diagrams/drawing-curves/comb.png | A curvature comb. A spike is a tight bend, and a jump in the comb is a C1 join. | 2400x800
 
 Arc length is the property that a Bezier does not have. There is no closed form for the length of a cubic, so every tool that needs one approximates it. The usual approach is to sample the curve at many points and sum the segments, or to split it into pieces small enough that a straight line is a good enough approximation. That is why an animation that travels along a path at constant speed needs a lookup table of arc lengths rather than a formula.
 
+::fig /diagrams/drawing-curves/arclength.png | Equal steps in t bunch up where the curve is slow. | 2400x820
+
 Offsetting is the other property a Bezier does not have. The curve parallel to a Bezier at a fixed distance is not a Bezier, so a stroke of a given width around a curve cannot be described exactly by the same four control points. Every renderer approximates it, which is why a thick stroke around a tight curve has slightly uneven width at the tightest point. It is also why a design tool's outline stroke feature sometimes produces a shape with more points than you started with.
+
+::fig /diagrams/drawing-curves/offset.png | The offset of a Bezier is not a Bezier, and a tight bend is where it shows. | 2400x800
 
 Joins and caps are where a stroke's character comes from. A miter join extends the two edges until they meet, which gives a sharp corner and can shoot off to infinity at a shallow angle, which is why every graphics API has a miter limit. A round join fills the gap with an arc, a bevel join cuts it with a straight line, and the choice is visible at any corner in a logo. The cap at the end of an open path has the same three options, and a round cap is why a line drawn with a pen tool looks like it was drawn with a pen.
 
+::fig /diagrams/drawing-curves/joins.png | The four join types, and what the miter limit does to a shallow corner. | 2400x700
+
 The pen tool is a UI built on top of those facts. Clicking places a corner point, which is a C zero join. Clicking and dragging places a smooth point and sets the two handles symmetrically, which is a C one join. Alt-dragging breaks the symmetry and gives you a cusp, which is what you need to draw a corner that is also curved on one side. Every pen tool in every application is that same three-gesture vocabulary.
+
+::fig /diagrams/drawing-curves/pentool.png | The pen tool is three gestures and nothing else. | 2400x760
 
 Font outlines are the place where all of this matters most, because a glyph is a set of contours. Every contour is a chain of curves whose joins have to survive being scaled from eight pixels to eight hundred. That is why a font is designed on a grid with integer coordinates and hinted. It is also why a type designer cares about where the extremes of a curve fall, since those are the points where the outline's direction is horizontal or vertical and where the rasteriser has the least room for error.
 
@@ -159,15 +179,23 @@ Easing curves in CSS and animation are cubic Beziers with the two endpoints fixe
 
 Splines are what you use when the curve has to pass through its points rather than near them. A Catmull-Rom spline is defined by the points it passes through, and it is converted to Beziers by computing handles from the neighbouring points. That is why a charting library can draw a smooth line through data with a handful of arithmetic. The conversion is exact for the curve family and is the standard trick for going from data points to a drawable path.
 
+::fig /diagrams/drawing-curves/spline.png | A Catmull-Rom spline through five points, with handles computed from the neighbours. | 2400x760
+
 NURBS are the industrial version, and they add a weight to each control point so that a curve can represent a circle exactly. That exactness is why CAD software uses them and why a drawing tool does not, since a designer does not need a circle to be a single segment and an engineer does. A rational curve with the right weights is a conic section, and the whole family of shapes a mechanical part needs falls out of that. None of this is visible when you drag a handle, and all of it is what makes the drag feel predictable. The tool is a thin layer over an algorithm that has been stable for sixty years, and the reason it has been stable is that the properties it needs are the properties the curve already had.
 
 The reason the pen tool feels like drawing rather than like programming is that the handle positions are a local edit. Moving one handle changes the curve near that end and leaves the other end almost untouched, which is the property that makes direct manipulation possible. A curve defined by sampled points would jump everywhere when you moved one, and that is why nobody draws with polylines.
 
 There is one more piece of vocabulary worth having, which is the difference between a curve and a path. A curve is a single segment with its own control points. A path is a list of segments with a fill rule and a stroke, and every drawing format is a path rather than a curve. The path is what the renderer flattens into a polygon, and the flattening tolerance is what decides how many straight lines a curve becomes before it is filled.
 
+::fig /diagrams/drawing-curves/pathsegs.png | A path is segments with a fill rule and a stroke. | 2400x760
+
 Flattening is where the abstract maths meets the pixel grid. A renderer samples the curve at intervals small enough that the straight line between two samples is within half a pixel of the true curve, and then fills the resulting polygon. A tight tolerance means more samples and a smoother edge, a loose one means fewer samples and a visible faceting on a shallow curve. That tolerance is a quality setting in some tools and a fixed constant in others, and it is why the same shape can look different in two renderers at the same size.
 
+::fig /diagrams/drawing-curves/flatten.png | The same curve flattened at two tolerances. | 2400x820
+
 The joins between segments are also where a fill can go wrong. A path that crosses itself needs a fill rule to decide what counts as inside, and the two rules, nonzero and even-odd, disagree exactly where the path overlaps. A star drawn as five crossing lines is a hole in the middle under one rule and a solid shape under the other, which is why every vector format lets you choose.
+
+ ::fig /diagrams/drawing-curves/fillrule.png | One path, two fill rules, two different shapes. | 2400x760
 
 None of this is exotic to anyone who has written an SVG by hand, and all of it is invisible to someone who has only dragged a pen tool. The tool is a good one precisely because it hides the arithmetic without hiding the control, and the arithmetic is what the rest of this chapter has been about. Learn the four control points and the tool stops being a magic pen and becomes a way of writing the numbers down.
 
