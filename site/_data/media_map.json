@@ -1205,5 +1205,9 @@
  "/diagrams/touch-screens/incell.png": "/media/dg-touch-screens-incell.png",
  "/diagrams/rays-and-sdfs/lipschitz.png": "/media/dg-rays-and-sdfs-lipschitz.png",
  "/diagrams/rays-and-sdfs/approx.png": "/media/dg-rays-and-sdfs-approx.png",
- "/diagrams/rays-and-sdfs/eps.png": "/media/dg-rays-and-sdfs-eps.png"
+ "/diagrams/rays-and-sdfs/eps.png": "/media/dg-rays-and-sdfs-eps.png",
+ "/diagrams/generating-images/alphabar.png": "/media/dg-generating-images-alphabar.png",
+ "/diagrams/generating-images/lora.png": "/media/dg-generating-images-lora.png",
+ "/diagrams/generating-images/tokens.png": "/media/dg-generating-images-tokens.png",
+ "/diagrams/generating-images/seam.png": "/media/dg-generating-images-seam.png"
 }

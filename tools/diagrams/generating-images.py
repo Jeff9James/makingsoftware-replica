@@ -12,6 +12,11 @@ def draw(d,x,y,m,cell=11,label=None):
             d.raw(f'<rect x="{x+c*cell}" y="{y+r*cell}" width="{cell+.4}" height="{cell+.4}" fill="rgb({g},{g},{min(255,g+20)})"/>')
     d.raw(f'<rect x="{x}" y="{y}" width="{16*cell}" height="{16*cell}" fill="none" stroke="#000"/>')
     if label: d.text(x+8*cell,y+16*cell+22,label,11)
+def _ab(t):
+    p=1.0
+    for i in range(int(t)):
+        p*=(1-(1e-4+(0.02-1e-4)*i/999))
+    return p
 def figs():
     F={}
     levels=[0,0.2,0.45,0.7,0.9,1.0]
@@ -215,4 +220,55 @@ def figs():
     d.table(120,50,rows,[300,380,260],58,13)
     d.text(600,310,'MOST OF THE TIME GOES INTO THE LOOP, WHICH IS WHY FEWER STEPS = FASTER IMAGES',12)
     F['cost']=d
+    # alpha bar curve
+    d=D(1200,440)
+    d.axes(110,50,800,300,'DIFFUSION STEP','FRACTION OF IMAGE LEFT')
+    d.plot(110,50,800,300,_ab,1,1000,0,1.02,fill=LBLUE)
+    d.line(110+800*500/1000,50,110+800*500/1000,350,dash='5 5')
+    d.circle(110+800*500/1000,50+300*(1-_ab(500)),7,'#d33')
+    d.text(110+800*500/1000+14,50+300*(1-_ab(500))-16,'STEP 500: ALPHA BAR = 0.08',12,'start')
+    d.text(950,120,'ONE LINE GIVES\nANY STEP:\n\nIMG x SQRT(A)\n+ NOISE x SQRT(1-A)',12,'start')
+    d.text(510,410,'CUMULATIVE ALPHA OVER A LINEAR SCHEDULE',11)
+    F['alphabar']=d
+    # lora
+    d=D(1200,320)
+    d.rect(80,90,200,140,WHITE); d.rect(80,90,200,140,'none')
+    d.text(180,255,'FROZEN WEIGHT  W',12)
+    d.rect(400,120,90,80,LBLUE); d.rect(400,120,90,80,'none'); d.text(445,220,'A',12)
+    d.rect(510,60,90,200,LBLUE); d.rect(510,60,90,200,'none'); d.text(555,285,'B',12)
+    d.text(930,95,'A IS 200 x 8,\nB IS 8 x 140:\nABOUT 1% OF\nTHE PARAMETERS',12,'start')
+    d.arrow(300,160,390,160); d.arrow(600,160,690,160)
+    d.rect(700,90,200,140,'none'); d.rect(700,90,200,140,'none')
+    d.text(800,255,'W + AB',12)
+    d.text(600,40,'A LOW RANK ADAPTER CHANGES THE UPDATE, NOT THE WEIGHT',12)
+    F['lora']=d
+    # latent tokens
+    d=D(1200,340)
+    for k,(n,lab) in enumerate([(64,'512 x 512  =  4,096 TOKENS'),(128,'1024 x 1024  =  16,384 TOKENS')]):
+        cell=200.0/n
+        x=60+k*300
+        d.rect(x,60,200,200,WHITE); d.rect(x,60,200,200,'none')
+        for i in range(n):
+            for j in range(n):
+                if (i+j)%2==0: d.raw(f'<rect x="{x+i*cell}" y="{60+j*cell}" width="{cell+.3}" height="{cell+.3}" fill="#cfe3f7"/>')
+        d.text(x+100,285,lab,11)
+    d.text(700,140,'4x THE PIXELS\n= 16x THE ATTENTION',13,'start')
+    F['tokens']=d
+    # mask seam
+    d=D(1200,420)
+    for k,soft in enumerate([False,True]):
+        x=60+k*300
+        d.rect(x,60,240,200,'#cfe3f7'); d.rect(x,60,240,200,'none')
+        hx,hy,hw,hh=x+90,110,90,100
+        d.raw(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" fill="#fff"/>')
+        if not soft:
+            d.raw(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" fill="none" stroke="#000"/>')
+        else:
+            for i in range(9):
+                op=0.95*(9-i)/9
+                for (rx,ry,rw,rh) in [(hx+i*3,hy,3.2,hh),(hx+hw-3-i*3,hy,3.2,hh),(hx,hy+i*3,hw,3.2),(hx,hy+hh-3-i*3,hw,3.2)]:
+                    d.raw(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" fill="#cfe3f7" opacity="{op:.3f}"/>')
+        d.text(x+120,285,'HARD EDGE: SEAM' if not soft else 'SOFT EDGE: NO SEAM',12)
+    d.text(700,120,'THE MASK IS BLURRED\nA FEW PIXELS SO EVERY\nSTEP HAS A BORDER IT\nCAN MATCH',12,'start')
+    F['seam']=d
     return F
