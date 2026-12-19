@@ -214,3 +214,63 @@ In 1984, Ken Thompson gave a famous lecture, *Reflections on Trusting Trust*, wh
 Knowing all this changes the way you see the tools you use. When you hit "build" and wait, you're waiting for a pipeline that is lexing, parsing, type checking, lowering to IR, running a hundred optimisation passes and then selecting instructions, allocating registers and linking. When you run a Python script, you're running a bytecode virtual machine written in C. And when a web page runs fast, there's an engine behind the scenes that has watched your JavaScript, bet on what it will do next, and rewritten it into machine code while you weren't looking.
 
 All of these systems exist because of the same problem we started this chapter with: people want to write in a language that makes sense to *them*, and machines only understand a language that makes sense to *silicon*. The compiler and the interpreter are two answers to that, and the really remarkable thing is just how much cleverness has gone into making the translation, which most of us never think about, invisible.
+
+---
+
+## What a grammar actually is
+
+A parser is not magic and it is not a language model. It is a program that walks a fixed set of rules, and the rules are written down in a notation that is barely more than arithmetic.
+
+A grammar says what a valid program looks like, in terms of smaller pieces:
+
+```
+expression := term (('+' | '-') term)*
+term       := factor (('*' | '/') factor)*
+factor     := NUMBER | '(' expression ')'
+```
+
+Read the first line as "an expression is a term, followed by any number of plus-or-minus terms". That single definition is why `2 + 3 * 4` is 14 and not 20: the grammar puts multiplication inside `term`, which is inside `expression`, so `3 * 4` has to be consumed as a term before the addition can happen. Precedence is not a special rule bolted on top; it is a consequence of how the grammar nests.
+
+::interactive parser
+
+The widget above runs exactly this grammar. Type an expression and watch it split into tokens, build a tree, and evaluate. Change the brackets and watch the tree change shape, which is the whole point: the tree is the meaning, and the text is just an encoding of it.
+
+There are two big families of parser. **Recursive descent**, which is what the widget does, is a function per rule that calls the rules below it. It is easy to write by hand, easy to read, and what almost every production compiler uses for the outer layers of the language. **Table-driven** parsers, generated from a grammar by a tool like yacc or ANTLR, handle more complex grammars automatically but are harder to give good error messages, which is why hand-written parsers have made a comeback: the error message is the user interface of a compiler, and it is worth the extra code.
+
+## The symbol table is the compiler's memory
+
+A parser can tell you that `x + 1` is well-formed. It cannot tell you whether `x` exists.
+
+That is the job of the next pass, which walks the tree with a **symbol table**: a map from names to what they mean in the current scope. Enter a function and you push a new scope; leave it and you pop. Look up a variable and you search from the innermost scope outwards, which is exactly the rule the language spec describes, and exactly why shadowing works the way it does.
+
+This is also where types are checked, arity is verified, and names are resolved to storage. The output is usually the same tree with annotations attached - this identifier is a local in slot 3, this call targets that function - which the later stages rely on.
+
+## SSA, and why every optimiser uses it
+
+Somewhere in the middle of a good compiler, the program gets rewritten into a form where every variable is assigned exactly once. That form is called **static single assignment**, and it makes almost every optimisation easier to express.
+
+The reason is that in ordinary code, `x = 1` and later `x = 2` are the same name referring to different values, so to know what `x` means at a given line you have to reason about every path that could have reached it. In SSA, each assignment gets a fresh name, so `x1 = 1` and `x2 = 2` are different variables and the data flow is explicit in the names.
+
+The one awkward case is a join: after an if-else, which version of `x` do you use? SSA answers with a **phi node**, a pseudo-instruction that says "this value is x1 if we came from the left and x2 if we came from the right". With that in place, optimisations become local rewrites on a graph: constant folding, dead code elimination, common subexpression elimination, and inlining all become "find a pattern, replace it".
+
+## Registers are the scarce resource
+
+A CPU has a handful of registers and a program has thousands of values. Deciding which values live in registers and which spill to memory is **register allocation**, and it is one of the few parts of a compiler that is provably hard in the worst case: it is graph colouring, which is NP-complete.
+
+Real compilers use heuristics that are good enough: build a graph where two values are connected if they are alive at the same time, then colour it with the number of registers available, spilling the values that do not fit. The spills are cheap and the alternative - keeping everything in memory - is not, which is why a well-allocated loop can be several times faster than the same loop compiled naively.
+
+## What a JIT actually does
+
+An interpreter reads the program and does what it says, one operation at a time. A compiler translates the program once and runs the result. A just-in-time compiler does both, and the reason is that neither is good enough on its own.
+
+Interpreted code is slow because every operation costs a dispatch: read the next bytecode, jump to its handler, do the work, repeat. Compiled code is fast but you pay for compilation up front, which is a bad trade for a script that runs for 200 milliseconds.
+
+A JIT starts by interpreting, then watches. It profiles which functions are hot, which types actually show up at each call site, and which branches are taken. When a function crosses a threshold it compiles that function with the observed types baked in as assumptions - this call site always sees a string, so skip the type check - which is called speculative optimisation.
+
+The assumptions are the interesting part. They can be wrong: the next call might pass a number. So the compiled code has a **guard** that checks the assumption, and a **deoptimisation** path that bails out to the interpreter when it fails. That is why a JavaScript function can run fast for a thousand iterations and then suddenly slow down when you pass it a different type, and it is why "warm up the JIT" is a real thing in benchmarks.
+
+## Reading the output
+
+The most useful thing you can do with this knowledge is look at what a compiler actually produced. Put a small function into [Compiler Explorer](https://godbolt.org), pick a compiler and an optimisation level, and read the assembly side by side with the source. Turn the optimisation off and on and watch the loop disappear, the bounds checks vanish, the function call get inlined.
+
+That exercise teaches more about performance than any amount of theory, because it shows you the gap between what you wrote and what runs. And it explains the advice you have heard for years: the compiler is not stupid, it is working with the information your code gives it. If you want to know why some code is fast, [what makes code fast](/chapters/what-makes-code-fast) is the chapter next door, and if you want to know what the machine is doing with the result, [how a GPU works](/chapters/how-does-a-gpu-work) is the same story with more cores.
