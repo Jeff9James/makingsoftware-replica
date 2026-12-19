@@ -1200,5 +1200,7 @@
  "/diagrams/drawing-curves/glyph.png": "/media/dg-drawing-curves-glyph.png",
  "/diagrams/drawing-curves/path.png": "/media/dg-drawing-curves-path.png",
  "/diagrams/drawing-curves/bisector.png": "/media/dg-drawing-curves-bisector.png",
- "/diagrams/drawing-curves/arc.png": "/media/dg-drawing-curves-arc.png"
+ "/diagrams/drawing-curves/arc.png": "/media/dg-drawing-curves-arc.png",
+ "/diagrams/touch-screens/stylus.png": "/media/dg-touch-screens-stylus.png",
+ "/diagrams/touch-screens/incell.png": "/media/dg-touch-screens-incell.png"
 }
