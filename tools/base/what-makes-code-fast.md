@@ -153,6 +153,8 @@ The last thing to say about measurement is that a user's perception of speed is 
 
 That is the thread that ties the whole chapter together. Complexity tells you how work grows, constants tell you what each unit of work costs, and perception tells you which of those two a person will actually feel. A program that is fast in all three senses is the goal, and the only way to know whether you have one is to measure the thing the person is waiting for.
 
+A final word on the tools, because the tools shape what people find. A profiler that samples the stack tells you where the time went and says nothing about why. A trace that follows a request across services tells you where the latency accumulated and says nothing about the algorithm. A complexity argument tells you what will happen at ten times the data and says nothing about today. Each answers a different question, and the mistake is to treat one of them as the whole answer.
+
 ## So what makes code fast?
 
 If there's a single thread running through all of this, it's that fast code is mostly about doing less work, and only secondarily about doing work faster. Pick the algorithm that does fewer things. Don't recompute what you already know. Keep the data the hardware can reach quickly. Measure before you optimise, because your intuition about where the time goes is wrong more often than you'd like to admit. None of this is as glamorous as the clever trick. But the clever trick is usually just one of these, found by someone patient enough to look.
