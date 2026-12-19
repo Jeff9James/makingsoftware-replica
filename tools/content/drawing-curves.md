@@ -195,7 +195,7 @@ Flattening is where the abstract maths meets the pixel grid. A renderer samples 
 
 The joins between segments are also where a fill can go wrong. A path that crosses itself needs a fill rule to decide what counts as inside, and the two rules, nonzero and even-odd, disagree exactly where the path overlaps. A star drawn as five crossing lines is a hole in the middle under one rule and a solid shape under the other, which is why every vector format lets you choose.
 
- ::fig /diagrams/drawing-curves/fillrule.png | One path, two fill rules, two different shapes. | 2400x760
+::fig /diagrams/drawing-curves/fillrule.png | One path, two fill rules, two different shapes. | 2400x760
 
 None of this is exotic to anyone who has written an SVG by hand, and all of it is invisible to someone who has only dragged a pen tool. The tool is a good one precisely because it hides the arithmetic without hiding the control, and the arithmetic is what the rest of this chapter has been about. Learn the four control points and the tool stops being a magic pen and becomes a way of writing the numbers down.
 
