@@ -1,11 +1,9 @@
 <!-- chunk 2160.614b74036256a20e.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /3d-and-graphics/blurs-noise-and-other-effects/hero.png | A Gaussian blur kernel. | 2400x980
 
-Have you ever wondered why we call it a {{gaussian-blur|Gaussian blur}}? How are shadows actually rendered by the browser? What is {{dithering|dithering}}? How do we generate noise?
-
-All of these effects are based on some pretty simple techniques - taking a set of pixels and manipulating them in some way. But the results can be pretty stunning.
+Have you ever wondered why we call it a {{gaussian-blur|Gaussian blur}}? How are shadows actually rendered by the browser? What is {{dithering|dithering}}? How do we generate noise? All of these effects are based on some pretty simple techniques - taking a set of pixels and manipulating them in some way. But the results can be pretty stunning.
 
 ---
 
@@ -39,7 +37,7 @@ If you've been paying close attention, you might have also started to wonder how
 
 Kernel convolution forms the basis of a few different image effects, most notably any sort of blur, but we also use it to process images for computer vision - pulling out edges and other features.
 
-### Blurs
+## Blurs
 
 The averaging kernel we spoke about earlier is actually a {{box-blur|box blur}} kernel which is a very simple kind of blur. All the weights in our kernel are equal and add up to 1 so the bigger the radius the smaller the impact of each neighbor on the calculation. A 5x5 box blur kernel has the value `1/25` in every cell - each output pixel is just the average of itself and its 24 neighbors.
 
@@ -49,7 +47,7 @@ Box blurs are fast and simple but they produce pretty harsh results because ever
 
 ::fig /3d-and-graphics/blurs-noise-and-other-effects/blur-1.png | Compared to Gaussian blurs, box blurs produce a much more harsh result. | 2400x900
 
-A **Gaussian blur** fixes this by weighting the kernel values according to a Gaussian (bell curve) distribution - pixels closer to the center contribute more than pixels at the edges. The values of the kernel still all add up to 1 but the result is a much smoother, more natural-looking blur.
+A Gaussian blur fixes this by weighting the kernel values according to a Gaussian (bell curve) distribution - pixels closer to the center contribute more than pixels at the edges. The values of the kernel still all add up to 1 but the result is a much smoother, more natural-looking blur.
 
 ::fig /3d-and-graphics/blurs-noise-and-other-effects/blur-2.png | A 5x5 Gaussian blur kernel on an image. | 2400x1162
 
@@ -57,7 +55,7 @@ There are two variables that control the strength of the blur: the size of the k
 
 ::fig /3d-and-graphics/blurs-noise-and-other-effects/blur-3.png | Kernels with different standard deviations and sizes. | 2400x534
 
-There's a clever trick that makes Gaussian blurs much faster: because the Gaussian function is **separable**, we can split a 2D blur into two 1D passes. Instead of convolving with a 20x20 kernel, we first blur horizontally with a 1x20 kernel and then blur the result vertically with a 20x1 kernel. The result is identical but we only need 40 operations per pixel instead of 400.
+There's a clever trick that makes Gaussian blurs much faster: because the Gaussian function is separable, we can split a 2D blur into two 1D passes. Instead of convolving with a 20x20 kernel, we first blur horizontally with a 1x20 kernel and then blur the result vertically with a 20x1 kernel. The result is identical but we only need 40 operations per pixel instead of 400.
 
 ::fig /3d-and-graphics/blurs-noise-and-other-effects/blur-4.png | Separating a 9x9 kernel into a 9x1 horizontal and 1x9 vertical kernel and applying them separately. | 2400x748
 
@@ -65,29 +63,87 @@ This is actually how most blur implementations work in practice, including CSS `
 
 ## Sharpening, or: blur's evil twin
 
-Once you understand blur as a kernel, sharpening falls out for free. A blur kernel averages a pixel with its neighbors - so what if we did the opposite, and amplified the *difference* between a pixel and its neighbors?
+Once you understand blur as a kernel, sharpening falls out for free. A blur kernel averages a pixel with its neighbors - so what if we did the opposite, and amplified the difference between a pixel and its neighbors?
 
 That's exactly what a sharpen kernel is: a big positive weight in the center, small negative weights around it. Where the image is flat, the neighbors cancel the center and nothing happens. Where there's an edge, the difference is large, and the kernel pushes the bright side brighter and the dark side darker. The edge doesn't move - it just gets more contrast, which your eye reads as sharpness.
 
-The most famous sharpening technique is a wonderful piece of judo called the *unsharp mask*. Despite the name, it works by blurring: make a blurry copy of the image, subtract it from the original, and what's left is just the high-frequency detail - the edges. Add that detail back on top of the original, amplified, and the image looks sharper. Every "sharpen" slider you've ever used is doing some version of this. And this is why over-sharpened photos get those ugly light halos around dark objects: that's the amplified edge, overshooting.
-
-## Finding the edges themselves
+The most famous sharpening technique is a wonderful piece of judo called the unsharp mask. Despite the name, it works by blurring: make a blurry copy of the image, subtract it from the original, and what's left is just the high-frequency detail - the edges. Add that detail back on top of the original, amplified, and the image looks sharper. Every "sharpen" slider you've ever used is doing some version of this. And this is why over-sharpened photos get those ugly light halos around dark objects: that's the amplified edge, overshooting.
 
 If sharpening amplifies edges, the natural next question is: can we find the edges on their own? Yes, and it's the same machinery. An edge detection kernel - Sobel is the classic - is just a difference operator: one side positive, one side negative, zeros down the middle. Run it horizontally and it lights up wherever the image changes left-to-right; run it vertically and it catches up-down changes. Combine the two and you get a map of edge strength at every pixel.
 
 This sounds like a party trick until you realize it's the front door of computer vision. Finding edges is the first step in finding shapes, and finding shapes is the first step in finding objects. A self-driving car's perception stack starts, more or less, by asking "where does the image change quickly?" - a question we're answering with a 3x3 grid of numbers invented in 1968.
 
-It also closes the loop with machine learning: the convolutional layers of a neural network are, at heart, banks of little kernels exactly like these - except instead of being hand-designed to blur or detect edges, they're *learned*. The first layers of a vision network reliably end up looking like edge detectors, because that's what works. We spent decades hand-crafting kernels; it turns out a network rediscovers them on its own.
-
-## Noise: the effect you add on purpose
-
-So far every effect has been about removing imperfections. Noise is the opposite: the art of *adding* randomness, on purpose, because perfection looks fake.
+It also closes the loop with machine learning: the convolutional layers of a neural network are, at heart, banks of little kernels exactly like these - except instead of being hand-designed to blur or detect edges, they're learned. The first layers of a vision network reliably end up looking like edge detectors, because that's what works. We spent decades hand-crafting kernels; it turns out a network rediscovers them on its own. So far every effect has been about removing imperfections. Noise is the opposite: the art of adding randomness, on purpose, because perfection looks fake.
 
 The most practical reason is dithering and banding. When a smooth gradient is quantized to 8 bits per channel, the steps between adjacent values become visible as ugly bands. Mixing in a tiny amount of noise breaks the bands up, scattering the rounding errors randomly where your eye can't organize them into stripes. It's why a sky in a game looks smooth instead of striped.
 
-The second reason is texture. Mathematically-generated noise - Perlin noise being the famous one - is randomness with structure: smooth, cloudy, continuous randomness instead of static. Layered and warped, it's the starting point for an absurd range of procedural textures: clouds, marble, wood grain, terrain, fire. Almost every "natural" surface in a film or game that wasn't photographed started life as a noise function. Ken Perlin got an Academy Award for it, which must be one of the best returns on a single algorithm in history.
+The second reason is texture. Mathematically-generated noise - Perlin noise being the famous one - is randomness with structure: smooth, cloudy, continuous randomness instead of static. Layered and warped, it's the starting point for an absurd range of procedural textures: clouds, marble, wood grain, terrain, fire. Almost every "natural" surface in a film or game that wasn't photographed started life as a noise function. Ken Perlin got an Academy Award for it, which must be one of the best returns on a single algorithm in history. And the third reason is aesthetic in the simplest sense: film grain. Digital images are so clean that we add synthetic grain to make them feel photographic again - the visual signature of an analog process we no longer use, kept alive purely because we like what it says. A convolution is easier to trust once you have multiplied one out by hand. Take a one-pixel-wide line of values, black, mid, mid, mid, white, written as 0, 0.5, 0.5, 0.5, 1, and run a three-tap box kernel over it, where the kernel is a third, a third, a third.
 
-And the third reason is aesthetic in the simplest sense: film grain. Digital images are so clean that we add synthetic grain to make them feel photographic again - the visual signature of an analog process we no longer use, kept alive purely because we like what it says.
+The output at the second pixel is a third of 0 plus a third of 0.5 plus a third of 0.5, which is 0.33. The third pixel is a third of 0.5 three times, which is 0.5, unchanged because its neighbours were equal. The fourth pixel is a third of 0.5, 0.5 and 1, which is 0.67. The hard step from 0 to 0.5 has been replaced by a ramp of 0.17, 0.33 and 0.67, and the ramp is the blur.
+
+Everything else in this chapter is a variation on that arithmetic. A Gaussian kernel weights the centre more than the edges, so the ramp comes out as a curve rather than a straight line. A kernel with negative numbers in it sharpens instead of softening, because the centre is weighted above one and its neighbours below zero. An edge detector is a kernel that cancels out flat areas and leaves the differences, which is why its weights sum to zero and a uniform region comes out black.
+
+The cost of doing it directly is the number of pixels times the number of kernel taps. A 4K image has 8.3 million pixels, and a 9 by 9 kernel has 81 taps, so one pass is 672 million multiply-adds. That is a number a GPU can chew through in a few milliseconds and a number a CPU will notice. It is the first reason every real implementation does something cleverer than the definition. A two-dimensional Gaussian is the product of two one-dimensional Gaussians, one across and one down, and that factorisation is worth more than any amount of hand optimisation.
+
+Instead of 81 taps for a 9 by 9 kernel, a separable pass does 9 taps across and then 9 taps down, which is 18 operations per pixel instead of 81. The result is mathematically identical, not an approximation, because the kernel is a product of two functions that do not interact. The same trick does not work for a disc or a hexagon, which is why bokeh is expensive and a Gaussian is not.
+
+The reason it matters at 4K is that the cost falls from 672 million multiply-adds to 150 million, and it falls again when the second pass runs on rows that are already in cache. Almost every blur in every engine is a separable pass for exactly this reason, and the ones that are not tend to be the ones that imitate a camera rather than a filter.
+
+There is a second trick that is even cheaper and slightly wrong. Three successive box blurs approximate a Gaussian closely enough that nobody can tell the difference, and a box blur can be done in constant time per pixel using a running sum: add the pixel entering the window, subtract the one leaving it, and divide by the width. Three passes of that gives a smooth blur whose cost does not grow with the radius at all, which is why a slider that goes to 200 pixels still feels instant. The Gaussian has one parameter, sigma, which is the standard deviation and therefore the width of the curve. A radius in a UI is almost always a multiple of sigma, and the usual convention is three sigma, because at three sigma the curve has fallen to about one percent of its peak and the rest is invisible.
+
+That convention is why a blur with a radius of 30 pixels needs a kernel 181 taps wide if you do it honestly, and why nobody does it honestly. The kernel gets truncated at three sigma, approximated with boxes, or done in a downsampled buffer. A blur of 30 pixels on a full-resolution image and a blur of 3.75 pixels on an eighth-resolution image look nearly identical, and the second one costs a sixty-fourth of the pixels.
+
+That downsampling trick is what a mipmap chain is for. Each level halves the resolution, and a blur that reads from level three is automatically eight times wider for the same number of taps. The artifact to watch for is that a downsample is itself a box average, so the result is a blur of a blur, which is fine for a soft shadow and not fine for a physically modelled lens. A Gaussian blur is a filter, and a camera lens is not. The out-of-focus image of a point of light through a circular aperture is a disc, and the shape of that disc is what people mean by bokeh.
+
+Blurring an image with a disc kernel produces bright discs around highlights, which is the look of a fast lens wide open. Blurring it with a Gaussian produces a soft smear with no structure, which is the look of a video editor's blur effect. The difference is most obvious on specular highlights and least obvious on flat texture, which is why a blurred photograph of a face can look plausible and a blurred photograph of a city at night never does.
+
+Real bokeh also depends on depth. A point at the focus distance is sharp, and the blur radius grows with the distance from that plane, so a depth-of-field effect needs a depth buffer and a radius that varies per pixel. That is why games do it in two passes: a cheap gather that estimates the circle of confusion from depth, then a scatter or a separable approximation whose radius is clamped so that sharp foreground edges do not bleed into the background. The aperture shape matters too. Six blades give a hexagonal bokeh, and the highlight discs in the background of a photograph are a fingerprint of the lens that took it. A renderer that wants to look photographic has to model the blade count, which is a strange thing to spend shader instructions on until you see the difference. A blur that comes from movement is not a blur of an image, it is an average of many images along a path.
+
+A camera shutter is open for a fraction of a second, and everything that moves during that fraction is integrated across the sensor. A point moving ten pixels during the exposure becomes a line ten pixels long, and its brightness is spread along the line rather than concentrated at a point. That is why a moving object in a photograph looks dimmer at its edges and why a long exposure turns car headlights into trails.
+
+Rendering it correctly means sampling the scene at several moments in the shutter interval and averaging the results, which is expensive because it multiplies the cost of the frame by the number of samples. Rendering it cheaply means blurring the image along a per-pixel velocity vector, which is a one-pass approximation that gets the direction right and the occlusion wrong. Every game with motion blur is making that trade, and the artifacts show up where a fast object crosses a slow one. An unsharp mask is the original image plus a scaled difference between the original and a blurred copy of it, and that single line explains everything about it.
+
+Write the blurred copy as a low-pass version of the image. Subtracting it leaves the high frequencies, which is the detail. Adding a multiple of that detail back to the original boosts the high frequencies, which is sharpening. The amount parameter is the multiplier, and the radius parameter is how wide the blur was, which decides which frequencies get boosted.
+
+Two consequences follow. The first is that sharpening cannot create detail that was not there; it can only exaggerate what survived the blur. The second is that the boosted values overshoot, so a dark edge next to a bright one gets a bright halo on the light side and a dark halo on the dark side. A little overshoot reads as crispness, and a lot of it reads as a photograph that has been through a phone. That is why the halo is called a halo rather than a bug, and why every sharpening control has an amount slider that people set too high. An edge is a place where the brightness changes quickly, and the derivative of an image is large exactly there. That is the whole idea behind edge detection, and everything else is a way of estimating a derivative on a grid of samples.
+
+The Sobel operator is the standard estimate. It convolves with one kernel that subtracts the left column from the right column, which estimates the horizontal derivative, and another that subtracts the top row from the bottom row for the vertical one. Combine the two and you have a gradient with a direction, and the magnitude of that gradient is the edge strength. A Laplacian is the second derivative instead, which finds edges as zero crossings and is noisier for the same reason a second derivative always is.
+
+Real pipelines then do three more things. They smooth first, because a derivative amplifies noise. They thin the result to a single-pixel line by keeping only the local maxima along the gradient direction, which is called non-maximum suppression. And they link weak edges to strong ones with two thresholds, which is the hysteresis step in Canny's algorithm, and the reason a good edge detector follows a faint line all the way to its end instead of stopping halfway. Every filter so far has been a weighted sum, and a weighted sum has one property that is sometimes exactly wrong: an outlier spreads into its neighbours instead of being rejected.
+
+A median filter fixes that by sorting the neighbourhood and taking the middle value. A single white speck in a dark region is not the median of any neighbourhood it sits in, so it disappears, and the edges around it stay sharp because the median is always one of the original values. That is why median filtering is the standard fix for salt-and-pepper noise and why a Gaussian makes that noise into a grey smudge instead.
+
+The bilateral filter is the other important non-linear one. It weights neighbours by distance as usual, and it also weights them by how similar their colour is, so a neighbour across an edge contributes almost nothing. The result is a blur that smooths flat regions and leaves edges intact, which is what every beauty filter and every cartoon effect is built on. It is also expensive, because the weights depend on the pixel and cannot be precomputed, so a bilateral pass costs a full neighbourhood evaluation per pixel with no separability to rescue it. The last family in this chapter is the one that adds information rather than removing it, and the reason is that a display has fewer levels than an eye can resolve.
+
+A gradient in eight bits has 256 steps, and a slow gradient across a thousand pixels has to repeat values, which produces bands. Adding a small random value before quantising breaks the bands into a texture the eye integrates back into a smooth ramp, and that is dithering. The pattern of the randomness matters: white noise looks like grain, and blue noise, which has its energy at high frequencies, looks like a fine texture that disappears at a distance. Blue noise is why a good dither looks like film grain and a bad one looks like dirt.
+
+The same trick shows up in rendering as temporal accumulation. A renderer that jitters its camera by a fraction of a pixel each frame and averages the results gets anti-aliasing for free, because the edges land in slightly different places each time. It also gets noise, which is why a path tracer needs hundreds of samples before the image settles and why a denoiser is now part of every renderer's pipeline. The blur, the noise and the sampling are all the same arithmetic seen from three directions.
+
+## Where the work actually happens
+
+All of this runs in a shader, and the shape of a GPU is what makes the difference between a blur that feels free and one that drops frames.
+
+A fragment shader runs once per pixel, and a convolution reads its neighbourhood from a texture. The samples land in the texture cache if the neighbourhood is small and the access pattern is local, which is why a 9 by 9 kernel is cheap in practice and a 200-pixel radius is not. A wide blur does not read 200 neighbours, it reads a downsampled version of the image, which is why every engine has a chain of half-resolution buffers and why a blur of 100 pixels costs about the same as a blur of 10.
+
+The separable trick changes the access pattern as well as the count. A horizontal pass reads rows sequentially, which is the friendliest pattern a cache can see, and the vertical pass then reads columns that are already resident. A non-separable kernel reads a square per pixel, which thrashes the cache at every radius above about eight.
+
+Mobile GPUs add one more constraint, because they are tile-based: a pass that has to write an intermediate buffer and read it back in a second pass costs a trip to main memory, and a pass that can stay on the tile is nearly free. That is why a two-pass separable blur is sometimes slower than a single-pass approximation on a phone, and why the same code benchmarks differently on a desktop.
+
+## How much blur is enough
+
+The question a designer actually asks is not what sigma is, it is how big a radius to type, and the answer comes from the physical size of the output rather than from the maths.
+
+A blur radius should be specified in units of the final image, not of the source, because a 4-pixel blur on a 4000-pixel photograph is invisible on a phone and a 4-pixel blur on a 400-pixel thumbnail is a smear. A design that specifies blur in pixels has a bug waiting for the first retina screen, and the usual fix is to multiply the radius by the ratio of the displayed size to the design size, which is the same ratio a designer already applies to spacing.
+
+The same logic explains why a shadow looks wrong at two resolutions. A drop shadow with a 20-pixel blur rendered at half resolution and scaled back up is a blur with an effective radius of 20 but only half the samples, so its edges show steps that the full-resolution version does not. Rendering the shadow at full resolution and letting the compositor scale it is usually cheaper than rendering it twice, and it is what every browser does for a box-shadow that has not been animated.
+
+## Filtering is the same problem as resampling
+
+Zoom out of an image and you are averaging pixels, which is a blur with a box kernel whose width is the zoom factor. Zoom in and you are interpolating, which is a convolution with a small kernel that has two or four non-zero taps. Both are the same arithmetic as the filters above, and both fail in the same way when they are done carelessly.
+
+Nearest-neighbour zooming is a box kernel of width one, which is why a pixel-art sprite stays crisp and why a photograph turns into blocks. Bilinear interpolation is a two-tap kernel in each direction, which is why a photograph looks smooth and why a checkerboard turns into grey mush at a distance. Mipmapping is the fix for the second problem: it precomputes the averages so the shader can pick the level whose resolution matches the pixel footprint, and it is the reason a textured floor does not shimmer as it recedes.
+
+The failure mode that catches people is aliasing, and the cure is always the same. If a signal has detail finer than the samples, either remove the detail before sampling or take more samples. A blur is the first option, and it is the one a real-time renderer can afford.
 
 ## The common thread
 

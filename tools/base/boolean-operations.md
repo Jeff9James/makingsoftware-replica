@@ -1,5 +1,5 @@
 <!-- chunk 8954.39a5e05f9f213008.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /fonts-and-vectors/boolean-operations/hero.png | A table showing the results of different Boolean operations on two overlapping shapes. | 2400x922
 

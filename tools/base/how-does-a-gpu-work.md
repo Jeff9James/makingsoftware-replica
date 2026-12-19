@@ -1,5 +1,5 @@
 <!-- chunk 1900.2948c68de8358ecc.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /3d-and-graphics/how-does-a-gpu-work/hero.png | A GPU printed circuit board. | 2400x1240
 

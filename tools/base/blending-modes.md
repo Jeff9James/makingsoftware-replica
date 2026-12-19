@@ -1,5 +1,5 @@
 <!-- chunk 1107.1d3f26336ad9bd13.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /pixels-and-color/blending-modes/hero.png | Blending modes grouped by their function. | 2400x1776
 

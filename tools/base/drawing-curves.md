@@ -1,5 +1,5 @@
 <!-- chunk 6922.a2e0c2c67d97c47f.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /diagrams/drawing-curves/hero.png | One cubic Bezier, which is the shape the pen tool draws. The curve starts and ends on the black points and only bends towards the blue handles.
 

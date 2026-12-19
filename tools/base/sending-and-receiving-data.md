@@ -1,5 +1,5 @@
 <!-- chunk 923.c7f0f2383699bd69.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /networking-and-the-web/sending-and-receiving-data/hero.png | An ethernet cable. | 2400x884
 

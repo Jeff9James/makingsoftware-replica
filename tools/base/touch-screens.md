@@ -1,5 +1,5 @@
 <!-- chunk 7112.3639f11ed9190db4.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /pixels-and-color/touch-screens/hero.png | A cross section of a touch screen display | 2400x1042
 

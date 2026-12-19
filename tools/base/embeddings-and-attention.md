@@ -1,5 +1,5 @@
 <!-- chunk 8573.b93c872d5a079c28.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /ai-and-ml/embeddings-and-attention/hero.png | A comparison of an OLED and LCD display | 2400x1244
 

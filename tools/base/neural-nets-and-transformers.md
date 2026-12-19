@@ -1,5 +1,5 @@
 <!-- chunk 4869.258f41ce70ad7970.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /ai-and-ml/neural-nets-and-transformers/hero.png | A multi-layer perceptron. | 2400x1193
 

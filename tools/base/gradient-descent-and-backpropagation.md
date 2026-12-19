@@ -1,5 +1,5 @@
 <!-- chunk 2313.3293c51d156f45ba.js -->
-::banner Unofficial completion. The opening of this chapter is Dan Hollick’s original text; the rest was written by Instinct for Jeff, as a guess at what Dan might have written.
+::banner Unofficial completion. This chapter was written by Instinct for Jeff, in the style of Dan Hollick’s chapters.
 
 ::fig /ai-and-ml/gradient-descent-and-backpropagation/hero.png | A 3D representation of gradient descent. | 2400x1049
 
